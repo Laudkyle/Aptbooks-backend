@@ -1,6 +1,6 @@
 const { createModuleBodyContract } = require("../../../shared/http/requestValidation");
 const router = require("express").Router();
-router.use(createModuleBodyContract(['addressLine1', 'city', 'contactEmail', 'contactPhone', 'country', 'document_type_id', 'entity_type', 'fullName', 'inventoryCostMethod', 'locked', 'method', 'settings']));
+router.use(createModuleBodyContract(['addressLine1', 'city', 'contactEmail', 'contactPhone', 'country', 'fullName', 'inventoryCostMethod', 'approvalRequired', 'creatorCanApprove', 'creatorCanPost', 'requireCommentOnRejection', 'notifyCreatorOnApproval', 'notifyCreatorOnRejection', 'locked', 'method', 'settings', 'document_type_id', 'entity_type', 'creator_can_approve', 'creator_can_post', 'allow_self_approval', 'require_comment_on_rejection', 'notify_creator_on_approval', 'notify_creator_on_rejection']));
 const { authRequired } = require("../../../middleware/auth.middleware");
 const { requirePermission } = require("../../../middleware/permission.middleware");
 const { pool } = require("../../../db/pool");
