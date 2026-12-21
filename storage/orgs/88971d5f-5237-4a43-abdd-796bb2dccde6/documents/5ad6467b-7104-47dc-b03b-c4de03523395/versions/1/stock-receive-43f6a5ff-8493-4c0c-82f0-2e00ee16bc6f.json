@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "43f6a5ff-8493-4c0c-82f0-2e00ee16bc6f",
+  "snapshot_at": "2026-12-21T11:25:56.290Z",
+  "header": {
+    "id": "43f6a5ff-8493-4c0c-82f0-2e00ee16bc6f",
+    "txnType": "receipt",
+    "txnDate": "2026-10-31T00:00:00.000Z",
+    "periodId": "ca387d5f-b1e0-4ea4-97a1-d2ae2daa0878",
+    "reference": "BILL-001458",
+    "memo": "Goods received from Ghana Cocoa Processing Co",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "9879f360-a58d-4fea-9ef7-686ac2cbb025",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "2aa1c84c-7d58-4c6d-b303-de894c7bd477",
+      "itemId": "3b636fab-862d-4c65-b4f2-f87ec7b7aab0",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 160,
+      "direction": null,
+      "unitCost": 115,
+      "extendedCost": null
+    },
+    {
+      "id": "e25dd71a-df68-4208-ba24-53b23e13393d",
+      "itemId": "3099a0fd-bfde-429a-8e1e-a09644700bd8",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 292,
+      "direction": null,
+      "unitCost": 82,
+      "extendedCost": null
+    },
+    {
+      "id": "cdf26da0-dfc3-45f9-bef0-65462b0a6556",
+      "itemId": "e2907084-70be-4018-b5e2-28c7a7379c61",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 276,
+      "direction": null,
+      "unitCost": 210,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "entity_type": "leave_request",
+  "entity_id": "497f87ec-feb6-49f1-b008-6468f00c8697",
+  "snapshot_at": "2026-12-21T10:14:00.950Z",
+  "header": {
+    "id": "497f87ec-feb6-49f1-b008-6468f00c8697",
+    "organization_id": "7dc0eaad-06f6-4084-afb6-a22330c2aa3d",
+    "employee_id": "0ee888c5-bac4-4f90-b6b2-17d073979ecf",
+    "leave_type_id": "95c73150-35c2-4d22-a809-f0b90090e0f3",
+    "start_date": "2026-07-09T00:00:00.000Z",
+    "end_date": "2026-07-10T00:00:00.000Z",
+    "days": "2.00",
+    "reason": "Medical",
+    "status": "draft",
+    "document_id": null,
+    "created_by_user_id": "df9a5a9c-b835-49bc-97a2-80c2553c7891",
+    "created_at": "2026-12-21T10:14:00.921Z",
+    "updated_at": null,
+    "workflow_document_id": null,
+    "employee_no": "EMP0018",
+    "first_name": "Kwabena",
+    "last_name": "Annan",
+    "leave_type_code": "SICK",
+    "leave_type_name": "Sick Leave"
+  },
+  "lines": [],
+  "related": {
+    "employee_id": "0ee888c5-bac4-4f90-b6b2-17d073979ecf",
+    "leave_type_id": "95c73150-35c2-4d22-a809-f0b90090e0f3"
+  },
+  "meta": {
+    "status": "draft",
+    "start_date": "2026-07-09T00:00:00.000Z",
+    "end_date": "2026-07-10T00:00:00.000Z",
+    "days": "2.00"
+  }
+}

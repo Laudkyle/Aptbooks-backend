@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "f556e307-f865-41d8-945e-99d10071bed3",
+  "snapshot_at": "2026-12-21T10:33:05.650Z",
+  "header": {
+    "id": "f556e307-f865-41d8-945e-99d10071bed3",
+    "txnType": "receipt",
+    "txnDate": "2026-04-20T00:00:00.000Z",
+    "periodId": "04b56ff9-5917-4735-bd4c-4a419c1cf9a8",
+    "reference": "BILL-000318",
+    "memo": "Goods received from Interplast Ghana Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "9879f360-a58d-4fea-9ef7-686ac2cbb025",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "6725d264-6850-4cc5-8712-e0cd2d861f69",
+      "itemId": "3099a0fd-bfde-429a-8e1e-a09644700bd8",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 314,
+      "direction": null,
+      "unitCost": 82,
+      "extendedCost": null
+    },
+    {
+      "id": "f2d81851-7173-446c-9679-50867244d893",
+      "itemId": "bea89597-7409-49ef-8e50-7440d19eff8f",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 225,
+      "direction": null,
+      "unitCost": 95,
+      "extendedCost": null
+    },
+    {
+      "id": "16bca53a-8483-402e-89af-e2297fcec6c1",
+      "itemId": "eec3b6c0-6fd9-48de-a7ff-43499104f6de",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 274,
+      "direction": null,
+      "unitCost": 135,
+      "extendedCost": null
+    },
+    {
+      "id": "0470762e-9704-4b0e-aced-25d45254a1c1",
+      "itemId": "322b15f0-7d83-4880-ac1b-df1d8aa025af",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 187,
+      "direction": null,
+      "unitCost": 135,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

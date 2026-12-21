@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_adjustment",
+  "entity_id": "1f3aec9c-aab0-4029-bebd-c7d6261fd727",
+  "snapshot_at": "2026-12-21T08:20:15.205Z",
+  "header": {
+    "id": "1f3aec9c-aab0-4029-bebd-c7d6261fd727",
+    "txnType": "adjustment",
+    "txnDate": "2026-10-31T00:00:00.000Z",
+    "periodId": "7d5a5613-4d00-4013-8060-75f865edf396",
+    "reference": "COUNT-2026-10",
+    "memo": "Month-end count variance (damaged/expired)",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "d49eec5c-d64c-458d-bc81-ab92adea8573",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "78851a6d-6312-4825-856c-94b5a43b5bb8",
+      "itemId": "546ea6b4-83c9-4f40-b1d3-669b773a3c1f",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 5,
+      "direction": "decrease",
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

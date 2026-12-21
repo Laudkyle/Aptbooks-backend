@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "35be30ce-526a-4ca1-9a3f-63906254c4fb",
+  "snapshot_at": "2026-12-21T07:44:59.521Z",
+  "header": {
+    "id": "35be30ce-526a-4ca1-9a3f-63906254c4fb",
+    "txnType": "receipt",
+    "txnDate": "2026-03-09T00:00:00.000Z",
+    "periodId": "c9fccae0-1057-4259-a17d-38de2e7ff66a",
+    "reference": "BILL-000092",
+    "memo": "Goods received from Kasapreko Company Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "49b79c1a-4cf9-4093-9110-c010e41e9747",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "5421d6ba-c78a-4e4f-969e-c148c2665bb2",
+      "itemId": "f7152a28-ff40-4d7a-9e53-f9441f6dcb97",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 213,
+      "direction": null,
+      "unitCost": 420,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

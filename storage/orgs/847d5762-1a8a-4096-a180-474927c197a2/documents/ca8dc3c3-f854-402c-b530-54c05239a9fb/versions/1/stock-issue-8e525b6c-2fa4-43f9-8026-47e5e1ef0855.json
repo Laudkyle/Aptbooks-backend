@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "8e525b6c-2fa4-43f9-8026-47e5e1ef0855",
+  "snapshot_at": "2026-12-21T07:58:28.035Z",
+  "header": {
+    "id": "8e525b6c-2fa4-43f9-8026-47e5e1ef0855",
+    "txnType": "issue",
+    "txnDate": "2026-06-14T00:00:00.000Z",
+    "periodId": "bff6d43c-9a1c-4849-8383-63c3d48a2251",
+    "reference": "SALES-2026-06-14",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "d49eec5c-d64c-458d-bc81-ab92adea8573",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "84e1d5d2-d645-4446-a23a-77f9db2a1ef6",
+      "itemId": "379ed624-afcf-487d-926f-e8799ad90d28",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 8,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "6995af2c-6901-41c4-b4a5-de0238a16c5a",
+      "itemId": "fd79c6f5-811a-4334-a2e1-8663cfd57fa7",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 36,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "586d5f43-a5ba-4b70-b1d9-8e1e936b17b4",
+      "itemId": "5b902dcb-5f74-4c0e-a7c0-04cc1e5252bf",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 18,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "a4bec337-f426-4e6a-9b82-6e825156c0bc",
+      "itemId": "da1c317d-25af-49f7-ae9a-49f2effb4650",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 33,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "655ecc93-c004-47a5-b18f-694fe62e87b7",
+      "itemId": "b4b41859-b0d3-4027-b7f0-e5a3c8ea64a1",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 12,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "2290fbc3-8c21-463b-8d24-89d39578148e",
+      "itemId": "28503cca-0f3b-4c46-a83c-c0723a5d2271",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 38,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

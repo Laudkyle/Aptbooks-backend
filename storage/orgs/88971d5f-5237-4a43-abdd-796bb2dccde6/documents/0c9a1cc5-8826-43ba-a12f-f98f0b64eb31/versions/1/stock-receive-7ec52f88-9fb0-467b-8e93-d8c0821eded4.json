@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "7ec52f88-9fb0-467b-8e93-d8c0821eded4",
+  "snapshot_at": "2026-12-21T10:26:19.544Z",
+  "header": {
+    "id": "7ec52f88-9fb0-467b-8e93-d8c0821eded4",
+    "txnType": "receipt",
+    "txnDate": "2026-03-13T00:00:00.000Z",
+    "periodId": "04b56ff9-5917-4735-bd4c-4a419c1cf9a8",
+    "reference": "BILL-000111",
+    "memo": "Goods received from Interplast Ghana Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "9879f360-a58d-4fea-9ef7-686ac2cbb025",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "7c80b652-648b-40f5-a70b-28749bcc34d1",
+      "itemId": "10750cd6-3d5f-4b25-8bbd-c1eeaf673399",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 224,
+      "direction": null,
+      "unitCost": 420,
+      "extendedCost": null
+    },
+    {
+      "id": "77af8ea4-692f-403d-a042-fb487152f3a6",
+      "itemId": "5b2489ab-1983-475a-9655-b1466dfb3d60",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 206,
+      "direction": null,
+      "unitCost": 610,
+      "extendedCost": null
+    },
+    {
+      "id": "25829669-042a-42ae-b78a-672f1f41cede",
+      "itemId": "3099a0fd-bfde-429a-8e1e-a09644700bd8",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 205,
+      "direction": null,
+      "unitCost": 82,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "73964301-0583-4c57-b924-a63c0ec074ee",
+  "snapshot_at": "2026-12-20T17:11:16.903Z",
+  "header": {
+    "id": "73964301-0583-4c57-b924-a63c0ec074ee",
+    "txnType": "issue",
+    "txnDate": "2026-02-21T00:00:00.000Z",
+    "periodId": "99f8073c-071e-4d18-ae62-8fccd02dcb68",
+    "reference": "SALES-2026-02-21",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "43dcbe4e-6e61-4c63-a0e3-c4697c036ef5",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "df6ee68e-da80-445f-a2d0-69649e354ad1",
+      "itemId": "ef342f7e-38c7-456c-9218-3ea8a93e6595",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 44,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "a299beef-8a55-410d-a4e3-1be82f1973d9",
+      "itemId": "2b79adfa-8bb0-4e30-8720-aeda2d0fc000",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 12,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "ce4ae592-a27c-4331-847b-b94a901b1be4",
+      "itemId": "d562803a-1733-4800-a1b6-d07f4aa96820",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 33,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "455f68ec-ebea-4148-90d8-cb9548cce8fa",
+      "itemId": "4ee8c2df-b1b3-49d0-964d-b8f6167f2f60",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 5,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "793b3488-e40c-4548-aedb-d4565e280053",
+      "itemId": "0db7273e-7b13-4902-a6d8-512b76949b63",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 5,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "30613065-ec0b-47e9-bc81-dab5a4a077f4",
+      "itemId": "eb8859bb-d935-4383-b814-b5cb046d0570",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 44,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "a8c681e7-bd3d-4d58-85ec-b26323d22108",
+      "itemId": "13669b76-6fc1-4b13-8aae-54482cde6705",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 31,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_transfer",
+  "entity_id": "4083746c-bc4d-41a6-8346-6c17abd8c13c",
+  "snapshot_at": "2026-12-21T11:33:17.036Z",
+  "header": {
+    "id": "4083746c-bc4d-41a6-8346-6c17abd8c13c",
+    "txnType": "transfer",
+    "txnDate": "2026-12-02T00:00:00.000Z",
+    "periodId": "ca387d5f-b1e0-4ea4-97a1-d2ae2daa0878",
+    "reference": "TRF-2026-12-02",
+    "memo": "Weekly replenishment to Kumasi",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "9879f360-a58d-4fea-9ef7-686ac2cbb025",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": {
+      "id": "b2231b99-8cee-499c-be38-9276e793d8eb",
+      "code": "KSI",
+      "name": "Kumasi Branch Store (Adum)"
+    }
+  },
+  "lines": [
+    {
+      "id": "08fb1dd2-1f1f-4f02-8b6c-dd6ce34c2565",
+      "itemId": "10750cd6-3d5f-4b25-8bbd-c1eeaf673399",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 51,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "70840739-861c-42f6-b2ca-e6b8da6d7cf5",
+      "itemId": "3099a0fd-bfde-429a-8e1e-a09644700bd8",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 36,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "43d2de0b-0676-4223-85c8-aa32679f7a97",
+      "itemId": "bea89597-7409-49ef-8e50-7440d19eff8f",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 44,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "a746ba65-f64e-4940-862f-5511eabfe7c8",
+      "itemId": "5a54d624-62b6-4237-84b1-cf89b092f213",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 38,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

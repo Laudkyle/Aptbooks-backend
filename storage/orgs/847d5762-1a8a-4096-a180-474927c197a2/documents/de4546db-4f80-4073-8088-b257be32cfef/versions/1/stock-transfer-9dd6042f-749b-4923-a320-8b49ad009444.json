@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_transfer",
+  "entity_id": "9dd6042f-749b-4923-a320-8b49ad009444",
+  "snapshot_at": "2026-12-21T07:55:46.983Z",
+  "header": {
+    "id": "9dd6042f-749b-4923-a320-8b49ad009444",
+    "txnType": "transfer",
+    "txnDate": "2026-05-13T00:00:00.000Z",
+    "periodId": "29728482-5c47-4f1f-a8be-6b394c2ec332",
+    "reference": "TRF-2026-05-13",
+    "memo": "Weekly replenishment to Kumasi",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "d49eec5c-d64c-458d-bc81-ab92adea8573",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": {
+      "id": "c3feb18c-b44f-42ea-a7f0-74eaee431f9f",
+      "code": "KSI",
+      "name": "Kumasi Branch Store (Adum)"
+    }
+  },
+  "lines": [
+    {
+      "id": "462452d8-664b-4ee3-89fa-2f40a0c63a5c",
+      "itemId": "379ed624-afcf-487d-926f-e8799ad90d28",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 54,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "c406a328-e281-448c-b0c0-38d71b42f7ac",
+      "itemId": "fd79c6f5-811a-4334-a2e1-8663cfd57fa7",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 30,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "f1272758-ee1c-4345-8d34-a99b3aaa157e",
+      "itemId": "5b902dcb-5f74-4c0e-a7c0-04cc1e5252bf",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 46,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "efeb1773-234c-4cb5-9793-18f2bec3a578",
+      "itemId": "da1c317d-25af-49f7-ae9a-49f2effb4650",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 39,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

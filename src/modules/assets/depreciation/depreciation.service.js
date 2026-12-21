@@ -18,6 +18,8 @@ function sumMoney(lines) {
 }
 
 function dateUtc(value) {
+  // pg returns DATE columns as local-midnight JS Date objects; String(date) is not YYYY-MM-DD.
+  if (value instanceof Date) return new Date(Date.UTC(value.getFullYear(), value.getMonth(), value.getDate()));
   const [y, m, d] = String(value).slice(0, 10).split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d));
 }

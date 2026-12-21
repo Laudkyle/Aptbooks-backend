@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "226234a6-fe96-4722-99df-0aeb75be4c1d",
+  "snapshot_at": "2026-12-21T07:59:08.456Z",
+  "header": {
+    "id": "226234a6-fe96-4722-99df-0aeb75be4c1d",
+    "txnType": "receipt",
+    "txnDate": "2026-06-23T00:00:00.000Z",
+    "periodId": "bff6d43c-9a1c-4849-8383-63c3d48a2251",
+    "reference": "BILL-000668",
+    "memo": "Goods received from Kasapreko Company Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "d49eec5c-d64c-458d-bc81-ab92adea8573",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "a9d5e748-f4be-4599-8a41-28f71beb8793",
+      "itemId": "e29f8834-4059-4740-a9b8-78bd9b9e8c61",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 178,
+      "direction": null,
+      "unitCost": 590,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

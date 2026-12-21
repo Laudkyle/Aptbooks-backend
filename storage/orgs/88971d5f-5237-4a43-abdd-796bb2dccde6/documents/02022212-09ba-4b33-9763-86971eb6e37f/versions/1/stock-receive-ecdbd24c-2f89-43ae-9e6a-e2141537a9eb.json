@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "ecdbd24c-2f89-43ae-9e6a-e2141537a9eb",
+  "snapshot_at": "2026-12-21T10:31:02.271Z",
+  "header": {
+    "id": "ecdbd24c-2f89-43ae-9e6a-e2141537a9eb",
+    "txnType": "receipt",
+    "txnDate": "2026-04-08T00:00:00.000Z",
+    "periodId": "04b56ff9-5917-4735-bd4c-4a419c1cf9a8",
+    "reference": "BILL-000248",
+    "memo": "Goods received from Kasapreko Company Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "9879f360-a58d-4fea-9ef7-686ac2cbb025",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "fbb1f322-934f-4268-8d3b-397c31b543e7",
+      "itemId": "3b636fab-862d-4c65-b4f2-f87ec7b7aab0",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 315,
+      "direction": null,
+      "unitCost": 115,
+      "extendedCost": null
+    },
+    {
+      "id": "840fa9f2-fe5d-4b5f-a7f2-07ee717440a8",
+      "itemId": "5a54d624-62b6-4237-84b1-cf89b092f213",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 182,
+      "direction": null,
+      "unitCost": 160,
+      "extendedCost": null
+    },
+    {
+      "id": "05488e01-b4c8-4eff-8a1c-3aa240e03800",
+      "itemId": "e2907084-70be-4018-b5e2-28c7a7379c61",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 151,
+      "direction": null,
+      "unitCost": 210,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

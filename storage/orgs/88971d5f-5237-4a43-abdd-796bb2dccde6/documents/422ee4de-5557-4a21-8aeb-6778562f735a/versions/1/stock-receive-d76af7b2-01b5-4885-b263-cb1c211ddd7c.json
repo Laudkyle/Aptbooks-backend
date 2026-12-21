@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "d76af7b2-01b5-4885-b263-cb1c211ddd7c",
+  "snapshot_at": "2026-12-21T11:36:17.514Z",
+  "header": {
+    "id": "d76af7b2-01b5-4885-b263-cb1c211ddd7c",
+    "txnType": "receipt",
+    "txnDate": "2026-12-12T00:00:00.000Z",
+    "periodId": "ca387d5f-b1e0-4ea4-97a1-d2ae2daa0878",
+    "reference": "BILL-001781",
+    "memo": "Goods received from Kasapreko Company Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "9879f360-a58d-4fea-9ef7-686ac2cbb025",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "315c05f6-1f5f-42ac-9e86-55ee48506ecb",
+      "itemId": "10750cd6-3d5f-4b25-8bbd-c1eeaf673399",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 273,
+      "direction": null,
+      "unitCost": 420,
+      "extendedCost": null
+    },
+    {
+      "id": "3a88fc3c-594a-41f2-bd88-12790853da29",
+      "itemId": "bea89597-7409-49ef-8e50-7440d19eff8f",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 280,
+      "direction": null,
+      "unitCost": 95,
+      "extendedCost": null
+    },
+    {
+      "id": "4ae21f8d-b9c1-4482-98c7-3c4c61b153d2",
+      "itemId": "caf7768f-2902-4bbb-9d5f-9ec98a16d32b",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 163,
+      "direction": null,
+      "unitCost": 590,
+      "extendedCost": null
+    },
+    {
+      "id": "8760111d-3d98-486a-96eb-bb8f0fa967dc",
+      "itemId": "346022e8-5fc3-4f59-8a3c-bf4faaaa62a2",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 299,
+      "direction": null,
+      "unitCost": 38,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

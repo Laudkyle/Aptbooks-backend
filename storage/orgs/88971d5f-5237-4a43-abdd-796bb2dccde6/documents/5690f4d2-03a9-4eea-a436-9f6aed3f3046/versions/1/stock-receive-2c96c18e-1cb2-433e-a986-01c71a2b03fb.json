@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "2c96c18e-1cb2-433e-a986-01c71a2b03fb",
+  "snapshot_at": "2026-12-21T11:29:57.515Z",
+  "header": {
+    "id": "2c96c18e-1cb2-433e-a986-01c71a2b03fb",
+    "txnType": "receipt",
+    "txnDate": "2026-11-19T00:00:00.000Z",
+    "periodId": "ca387d5f-b1e0-4ea4-97a1-d2ae2daa0878",
+    "reference": "BILL-001592",
+    "memo": "Goods received from B5 Plus Steel Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "9879f360-a58d-4fea-9ef7-686ac2cbb025",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "df3c2363-dcd3-4849-a1e5-a850df8faab3",
+      "itemId": "10750cd6-3d5f-4b25-8bbd-c1eeaf673399",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 209,
+      "direction": null,
+      "unitCost": 420,
+      "extendedCost": null
+    },
+    {
+      "id": "b65ca26f-9ece-4499-8075-713365cae5de",
+      "itemId": "5b2489ab-1983-475a-9655-b1466dfb3d60",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 267,
+      "direction": null,
+      "unitCost": 610,
+      "extendedCost": null
+    },
+    {
+      "id": "8c0afbca-c622-46fa-b70c-80baf3689c9e",
+      "itemId": "e2907084-70be-4018-b5e2-28c7a7379c61",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 253,
+      "direction": null,
+      "unitCost": 210,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

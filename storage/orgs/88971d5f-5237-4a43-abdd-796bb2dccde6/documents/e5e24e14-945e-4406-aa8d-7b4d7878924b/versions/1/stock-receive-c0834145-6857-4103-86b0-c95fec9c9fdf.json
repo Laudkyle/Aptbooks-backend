@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "c0834145-6857-4103-86b0-c95fec9c9fdf",
+  "snapshot_at": "2026-12-21T11:07:41.043Z",
+  "header": {
+    "id": "c0834145-6857-4103-86b0-c95fec9c9fdf",
+    "txnType": "receipt",
+    "txnDate": "2026-08-20T00:00:00.000Z",
+    "periodId": "ca387d5f-b1e0-4ea4-97a1-d2ae2daa0878",
+    "reference": "BILL-001009",
+    "memo": "Goods received from Ghana Cocoa Processing Co",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "9879f360-a58d-4fea-9ef7-686ac2cbb025",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "cc4c611e-7cb2-49d7-8259-95dcac1e00a6",
+      "itemId": "2a065f7a-0c91-4099-82a0-3a882e20248a",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 209,
+      "direction": null,
+      "unitCost": 7,
+      "extendedCost": null
+    },
+    {
+      "id": "6abd3551-8a44-4133-8ac0-67e5f4e986c8",
+      "itemId": "38391778-6d04-4727-bdbf-95d606430805",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 231,
+      "direction": null,
+      "unitCost": 280,
+      "extendedCost": null
+    },
+    {
+      "id": "b6ddff9a-dfb8-470c-a66b-88ce2b28b65c",
+      "itemId": "076c4e02-0e22-4ca7-a756-3b6c328cfb10",
+      "sku": "DRINK-CTN",
+      "name": "Malt Drink (crate)",
+      "quantity": 198,
+      "direction": null,
+      "unitCost": 145,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

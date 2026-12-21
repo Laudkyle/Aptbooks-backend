@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "960be04a-6387-4d30-a484-5c679e475f6f",
+  "snapshot_at": "2026-12-21T08:47:51.276Z",
+  "header": {
+    "id": "960be04a-6387-4d30-a484-5c679e475f6f",
+    "txnType": "issue",
+    "txnDate": "2026-02-22T00:00:00.000Z",
+    "periodId": "10a40078-17f2-42a5-852e-5cb2b748177c",
+    "reference": "SALES-2026-02-22",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "0e0e706f-29ff-4b39-9918-0538a85e0dbe",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "c89d504f-c9a6-4c2e-aa4b-037f3ae5bb62",
+      "itemId": "8b300c39-7394-44d5-8081-423ef533a7d3",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 37,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "075b0585-218a-4007-8dbb-13a3a82823ea",
+      "itemId": "85fae243-e996-4ac6-8e0b-d75307c228e7",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 7,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "39e6b18b-4f5e-465c-b888-91fc1ad5df81",
+      "itemId": "537b7b76-d2f8-4d0a-835b-716a6b3bd728",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 10,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "d7e7cc3c-78a9-4d54-940c-8ff4f622bf9a",
+      "itemId": "e988e3f5-1b8c-4475-9370-d951e73c4828",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 61,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "9b5c6941-5445-4bd0-95ed-baa5e6bc8dbc",
+      "itemId": "ab36f1fb-02a6-4258-b9ad-1792ba5e01f3",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 18,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

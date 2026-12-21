@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "af5bcbbc-e64f-4a18-a40d-de95ff49ed00",
+  "snapshot_at": "2026-12-21T07:58:49.914Z",
+  "header": {
+    "id": "af5bcbbc-e64f-4a18-a40d-de95ff49ed00",
+    "txnType": "receipt",
+    "txnDate": "2026-06-19T00:00:00.000Z",
+    "periodId": "bff6d43c-9a1c-4849-8383-63c3d48a2251",
+    "reference": "BILL-000651",
+    "memo": "Goods received from Kasapreko Company Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "d49eec5c-d64c-458d-bc81-ab92adea8573",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "9a09cbb2-959d-4861-8c85-4152aeb82ff1",
+      "itemId": "546ea6b4-83c9-4f40-b1d3-669b773a3c1f",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 198,
+      "direction": null,
+      "unitCost": 420,
+      "extendedCost": null
+    },
+    {
+      "id": "7284c381-fa7a-4f66-a5e7-4b030563d038",
+      "itemId": "4f62538e-50ca-4cd3-9047-d249fc28af92",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 266,
+      "direction": null,
+      "unitCost": 115,
+      "extendedCost": null
+    },
+    {
+      "id": "a7ee7545-d806-4c29-899a-c2c7942aec5c",
+      "itemId": "28503cca-0f3b-4c46-a83c-c0723a5d2271",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 177,
+      "direction": null,
+      "unitCost": 135,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

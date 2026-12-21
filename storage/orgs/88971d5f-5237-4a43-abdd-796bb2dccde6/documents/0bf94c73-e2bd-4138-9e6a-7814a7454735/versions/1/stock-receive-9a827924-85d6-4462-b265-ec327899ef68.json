@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "9a827924-85d6-4462-b265-ec327899ef68",
+  "snapshot_at": "2026-12-21T10:48:00.801Z",
+  "header": {
+    "id": "9a827924-85d6-4462-b265-ec327899ef68",
+    "txnType": "receipt",
+    "txnDate": "2026-05-12T00:00:00.000Z",
+    "periodId": "04b56ff9-5917-4735-bd4c-4a419c1cf9a8",
+    "reference": "BILL-000445",
+    "memo": "Goods received from Nestle Ghana Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "9879f360-a58d-4fea-9ef7-686ac2cbb025",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "382e5470-c79a-4059-a49c-d2ce03768984",
+      "itemId": "bea89597-7409-49ef-8e50-7440d19eff8f",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 168,
+      "direction": null,
+      "unitCost": 95,
+      "extendedCost": null
+    },
+    {
+      "id": "12757612-e6b5-4d4e-b025-c3f73bb7b8fb",
+      "itemId": "2a065f7a-0c91-4099-82a0-3a882e20248a",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 229,
+      "direction": null,
+      "unitCost": 7,
+      "extendedCost": null
+    },
+    {
+      "id": "8c6e3df6-5c2d-43be-864c-d285352a9c40",
+      "itemId": "eec3b6c0-6fd9-48de-a7ff-43499104f6de",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 287,
+      "direction": null,
+      "unitCost": 135,
+      "extendedCost": null
+    },
+    {
+      "id": "086f8c9c-5542-40c6-b6b3-26f881e2f52f",
+      "itemId": "a715ce5a-f440-4097-aed6-d0743bc066be",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 164,
+      "direction": null,
+      "unitCost": 520,
+      "extendedCost": null
+    },
+    {
+      "id": "b6b8367e-b91d-4929-893d-31fb9211ff80",
+      "itemId": "346022e8-5fc3-4f59-8a3c-bf4faaaa62a2",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 282,
+      "direction": null,
+      "unitCost": 38,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

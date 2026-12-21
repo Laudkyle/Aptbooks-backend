@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "09b3992b-dd6a-4620-9d1e-8d08c9c67c6f",
+  "snapshot_at": "2026-12-21T10:07:37.938Z",
+  "header": {
+    "id": "09b3992b-dd6a-4620-9d1e-8d08c9c67c6f",
+    "txnType": "receipt",
+    "txnDate": "2026-07-10T00:00:00.000Z",
+    "periodId": "abead846-41da-4f61-bf4d-ab3f1add3879",
+    "reference": "BILL-000171",
+    "memo": "Goods received from Kasapreko Company Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "d2ee177d-0ed3-49b8-8258-3f0532578dc0",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "6cabd274-d45d-49f4-b90f-3b6320f5f58c",
+      "itemId": "c2be5ff2-d949-4467-a820-81bac8113c63",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 228,
+      "direction": null,
+      "unitCost": 135,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

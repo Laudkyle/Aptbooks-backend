@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "7b11c029-451a-4e73-a445-f4edb278862f",
+  "snapshot_at": "2026-12-21T08:12:47.008Z",
+  "header": {
+    "id": "7b11c029-451a-4e73-a445-f4edb278862f",
+    "txnType": "receipt",
+    "txnDate": "2026-09-18T00:00:00.000Z",
+    "periodId": "9aac93e4-9fab-4960-977b-12c8ef70ddda",
+    "reference": "BILL-001194",
+    "memo": "Goods received from Kasapreko Company Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "d49eec5c-d64c-458d-bc81-ab92adea8573",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "2f5f32e9-f8af-497a-9190-07db9fc1068b",
+      "itemId": "5b902dcb-5f74-4c0e-a7c0-04cc1e5252bf",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 309,
+      "direction": null,
+      "unitCost": 95,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

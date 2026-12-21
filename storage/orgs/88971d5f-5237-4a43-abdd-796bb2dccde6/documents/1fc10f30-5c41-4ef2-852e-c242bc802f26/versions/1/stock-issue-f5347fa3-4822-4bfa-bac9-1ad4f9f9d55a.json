@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "f5347fa3-4822-4bfa-bac9-1ad4f9f9d55a",
+  "snapshot_at": "2026-12-21T11:04:24.472Z",
+  "header": {
+    "id": "f5347fa3-4822-4bfa-bac9-1ad4f9f9d55a",
+    "txnType": "issue",
+    "txnDate": "2026-08-02T00:00:00.000Z",
+    "periodId": "ca387d5f-b1e0-4ea4-97a1-d2ae2daa0878",
+    "reference": "SALES-2026-08-02",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "9879f360-a58d-4fea-9ef7-686ac2cbb025",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "5b66803d-8a20-4c5e-894d-70abf0445651",
+      "itemId": "9417ab16-2910-454d-af43-634abf66d4ad",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 39,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "4ee7e7ec-8997-4545-af48-82a6c9445a33",
+      "itemId": "e2907084-70be-4018-b5e2-28c7a7379c61",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 54,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "76753f17-c1c7-4974-b331-83d0ef10328e",
+      "itemId": "346022e8-5fc3-4f59-8a3c-bf4faaaa62a2",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 24,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

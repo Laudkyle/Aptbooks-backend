@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "a7963df6-89d7-49bd-a78c-84b17224f1f0",
+  "snapshot_at": "2026-12-21T11:35:19.764Z",
+  "header": {
+    "id": "a7963df6-89d7-49bd-a78c-84b17224f1f0",
+    "txnType": "issue",
+    "txnDate": "2026-12-10T00:00:00.000Z",
+    "periodId": "ca387d5f-b1e0-4ea4-97a1-d2ae2daa0878",
+    "reference": "SALES-2026-12-10",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "9879f360-a58d-4fea-9ef7-686ac2cbb025",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "b5c45e53-c3b0-451f-90dc-0d94c67ea036",
+      "itemId": "10750cd6-3d5f-4b25-8bbd-c1eeaf673399",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 12,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "f4606a73-8049-4e94-a233-bdd74cb7a62c",
+      "itemId": "3b636fab-862d-4c65-b4f2-f87ec7b7aab0",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 32,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "c0d8943e-5df5-41b5-8a58-028518b9a1d4",
+      "itemId": "5b2489ab-1983-475a-9655-b1466dfb3d60",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 34,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "666295da-8642-4056-a05a-3749a53b3e06",
+      "itemId": "3099a0fd-bfde-429a-8e1e-a09644700bd8",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 25,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "f8245e5e-9de2-45be-9f0e-6c1faae8b926",
+      "itemId": "bea89597-7409-49ef-8e50-7440d19eff8f",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 82,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "ad477ed4-9d3f-4d94-9cab-c716b0ad80d3",
+      "itemId": "5a54d624-62b6-4237-84b1-cf89b092f213",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 45,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "1c63cece-bbf9-4355-a3da-06f20372c65d",
+      "itemId": "2a065f7a-0c91-4099-82a0-3a882e20248a",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 94,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "551e1c00-ea50-403c-8bee-c04b7a422d5c",
+      "itemId": "e2907084-70be-4018-b5e2-28c7a7379c61",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 30,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "57241e3f-77f9-4380-ba18-5d85d2e3a37c",
+      "itemId": "38391778-6d04-4727-bdbf-95d606430805",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 32,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "97ad2f54-0959-4e53-8f8f-458fadcf205c",
+      "itemId": "eec3b6c0-6fd9-48de-a7ff-43499104f6de",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 39,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "a00e729a-9edc-4991-b06e-18bd198e7e60",
+      "itemId": "caf7768f-2902-4bbb-9d5f-9ec98a16d32b",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 59,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "69ea0c65-9432-42ee-a804-c5d058cc05f0",
+      "itemId": "322b15f0-7d83-4880-ac1b-df1d8aa025af",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 2,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "03a01a1a-768d-45d7-9c97-e54845262d16",
+      "itemId": "346022e8-5fc3-4f59-8a3c-bf4faaaa62a2",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 1,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

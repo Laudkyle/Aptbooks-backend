@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "083eb83d-70b1-4144-9909-0badb30783ba",
+  "snapshot_at": "2026-12-21T11:10:47.976Z",
+  "header": {
+    "id": "083eb83d-70b1-4144-9909-0badb30783ba",
+    "txnType": "issue",
+    "txnDate": "2026-09-08T00:00:00.000Z",
+    "periodId": "ca387d5f-b1e0-4ea4-97a1-d2ae2daa0878",
+    "reference": "SALES-2026-09-08",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "9879f360-a58d-4fea-9ef7-686ac2cbb025",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "3ab55078-0349-4058-adec-8e0aaaf354f3",
+      "itemId": "3b636fab-862d-4c65-b4f2-f87ec7b7aab0",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 40,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "fad63fa6-4450-4357-958e-fffd64aa7d31",
+      "itemId": "9417ab16-2910-454d-af43-634abf66d4ad",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 12,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "2ebc2772-f19a-436f-b6af-9020ce1b6437",
+      "itemId": "3099a0fd-bfde-429a-8e1e-a09644700bd8",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 17,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "a6faba44-f453-4758-9e87-3552e6cb752e",
+      "itemId": "bea89597-7409-49ef-8e50-7440d19eff8f",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 26,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "1d2508f0-4437-4cbc-b375-5bb13da25861",
+      "itemId": "5a54d624-62b6-4237-84b1-cf89b092f213",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 50,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "79c5be0f-5748-46bb-b4f7-1e60e610dc0b",
+      "itemId": "2a065f7a-0c91-4099-82a0-3a882e20248a",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 7,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "ce9ec65b-35bc-439b-b74f-af1d1ec70e35",
+      "itemId": "e2907084-70be-4018-b5e2-28c7a7379c61",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 11,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "ec468908-3ac3-4f05-86ea-64210c117130",
+      "itemId": "38391778-6d04-4727-bdbf-95d606430805",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 71,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "66eb19f1-d6ff-4b22-b5f0-1788e326258a",
+      "itemId": "eec3b6c0-6fd9-48de-a7ff-43499104f6de",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 15,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "c789a300-082c-41f8-8f2a-49a70d06f7c5",
+      "itemId": "322b15f0-7d83-4880-ac1b-df1d8aa025af",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 30,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "77d65d72-8638-4a71-85f1-7b211ddf14b5",
+      "itemId": "a715ce5a-f440-4097-aed6-d0743bc066be",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 22,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "0d262033-ac25-42c4-b884-0a298c1f8cb3",
+      "itemId": "346022e8-5fc3-4f59-8a3c-bf4faaaa62a2",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 32,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "184ddc64-25ac-4232-ab6e-b403216f6b6b",
+  "snapshot_at": "2026-12-21T07:50:47.935Z",
+  "header": {
+    "id": "184ddc64-25ac-4232-ab6e-b403216f6b6b",
+    "txnType": "receipt",
+    "txnDate": "2026-04-02T00:00:00.000Z",
+    "periodId": "266aac8d-3438-4ff0-b1b9-597bba672810",
+    "reference": "BILL-000216",
+    "memo": "Goods received from B5 Plus Steel Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "d49eec5c-d64c-458d-bc81-ab92adea8573",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "311960fb-cdbc-4d0a-82ec-46ff90028210",
+      "itemId": "4f62538e-50ca-4cd3-9047-d249fc28af92",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 266,
+      "direction": null,
+      "unitCost": 115,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

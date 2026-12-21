@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "ea11195e-6f3a-48c0-a856-eed30b0621b4",
+  "snapshot_at": "2026-12-21T10:07:06.647Z",
+  "header": {
+    "id": "ea11195e-6f3a-48c0-a856-eed30b0621b4",
+    "txnType": "receipt",
+    "txnDate": "2026-07-08T00:00:00.000Z",
+    "periodId": "abead846-41da-4f61-bf4d-ab3f1add3879",
+    "reference": "BILL-000159",
+    "memo": "Goods received from Kasapreko Company Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "d2ee177d-0ed3-49b8-8258-3f0532578dc0",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "cefa78b2-1555-498d-b1bd-324e2cf850e5",
+      "itemId": "a5661fee-edbf-43fa-8224-c0eda6c618fe",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 247,
+      "direction": null,
+      "unitCost": 115,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

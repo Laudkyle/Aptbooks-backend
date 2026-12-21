@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "a4ce8fcd-53ae-48fa-99de-c3e074d2ca57",
+  "snapshot_at": "2026-12-21T10:02:09.943Z",
+  "header": {
+    "id": "a4ce8fcd-53ae-48fa-99de-c3e074d2ca57",
+    "txnType": "issue",
+    "txnDate": "2026-06-15T00:00:00.000Z",
+    "periodId": "63532815-c3b2-45bd-bd4a-d6ae3449d880",
+    "reference": "SALES-2026-06-15",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "d2ee177d-0ed3-49b8-8258-3f0532578dc0",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "31d374f7-8df6-4a20-9331-8b4053d407da",
+      "itemId": "4f8a5c34-cc50-495b-9668-c98a53d52260",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 18,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "8a253ccd-27cc-4b45-8ad2-e998ee72bde2",
+      "itemId": "a5661fee-edbf-43fa-8224-c0eda6c618fe",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 16,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "4cd0b246-9393-4f0c-b0c8-7e4d50affd15",
+      "itemId": "65fd72a9-c3e5-4ec5-ac39-e5e9113afbc0",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 30,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "fa336ff6-2b4e-4662-bf84-f28b8356ad67",
+      "itemId": "bc2ffa74-8e8e-446a-a327-1d26dd747ea2",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 69,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "7610bc67-2200-46ab-afb0-24b6d04e634a",
+      "itemId": "408d0d7d-ebf9-4687-bfac-30851a78ccd1",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 16,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "fefb1dbf-e0ce-4738-beec-c6ded8acc905",
+      "itemId": "ee3901a9-3a0d-4131-8169-48e60b6390c4",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 45,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "38af3149-799b-458b-9f17-9db0896c1b5f",
+      "itemId": "e24de26d-c96e-4e5f-af01-4d736cc4fcb0",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 17,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "94528680-7f71-4272-8dac-c4aead91200c",
+      "itemId": "29ed3341-ba67-42a5-917d-51bdab9d4dd7",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 20,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "d87cb0b6-435f-4e83-a8da-73f284be8008",
+      "itemId": "3df37f83-90ac-4111-af0e-6fe2dcac6993",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 37,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "430ba753-d779-45b7-8266-addab6321f0c",
+      "itemId": "995b06af-742b-4666-be41-abe5f157330c",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 23,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "b6c2c381-27e7-47e1-9120-c35099a458b1",
+      "itemId": "c2be5ff2-d949-4467-a820-81bac8113c63",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 45,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

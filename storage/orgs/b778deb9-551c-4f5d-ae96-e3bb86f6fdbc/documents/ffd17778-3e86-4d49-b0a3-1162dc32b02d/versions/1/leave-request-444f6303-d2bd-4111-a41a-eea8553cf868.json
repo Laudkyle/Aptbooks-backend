@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "entity_type": "leave_request",
+  "entity_id": "444f6303-d2bd-4111-a41a-eea8553cf868",
+  "snapshot_at": "2026-12-21T10:04:11.595Z",
+  "header": {
+    "id": "444f6303-d2bd-4111-a41a-eea8553cf868",
+    "organization_id": "b778deb9-551c-4f5d-ae96-e3bb86f6fdbc",
+    "employee_id": "7e0730cc-0721-49a8-9fa6-b8a4bdf208fa",
+    "leave_type_id": "eb7e5cd8-630f-41e1-a70e-b5160397ab27",
+    "start_date": "2026-07-03T00:00:00.000Z",
+    "end_date": "2026-07-08T00:00:00.000Z",
+    "days": "6.00",
+    "reason": "Personal",
+    "status": "draft",
+    "document_id": null,
+    "created_by_user_id": "01ad41d2-7ffd-42a9-8493-23761a9482a5",
+    "created_at": "2026-12-21T10:04:11.526Z",
+    "updated_at": null,
+    "workflow_document_id": null,
+    "employee_no": "EMP0021",
+    "first_name": "Elikem",
+    "last_name": "Dogbe",
+    "leave_type_code": "ANNUAL",
+    "leave_type_name": "Annual Leave"
+  },
+  "lines": [],
+  "related": {
+    "employee_id": "7e0730cc-0721-49a8-9fa6-b8a4bdf208fa",
+    "leave_type_id": "eb7e5cd8-630f-41e1-a70e-b5160397ab27"
+  },
+  "meta": {
+    "status": "draft",
+    "start_date": "2026-07-03T00:00:00.000Z",
+    "end_date": "2026-07-08T00:00:00.000Z",
+    "days": "6.00"
+  }
+}

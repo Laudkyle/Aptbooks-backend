@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "e965059b-84c1-41e4-9394-a65fd167d8e9",
+  "snapshot_at": "2026-12-21T10:04:59.179Z",
+  "header": {
+    "id": "e965059b-84c1-41e4-9394-a65fd167d8e9",
+    "txnType": "receipt",
+    "txnDate": "2026-06-29T00:00:00.000Z",
+    "periodId": "63532815-c3b2-45bd-bd4a-d6ae3449d880",
+    "reference": "BILL-000095",
+    "memo": "Goods received from Fan Milk Distributors",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "d2ee177d-0ed3-49b8-8258-3f0532578dc0",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "156f9ee0-0ed3-4e78-89d4-1e736fce58c3",
+      "itemId": "e24de26d-c96e-4e5f-af01-4d736cc4fcb0",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 236,
+      "direction": null,
+      "unitCost": 210,
+      "extendedCost": null
+    },
+    {
+      "id": "46805332-27cb-43ef-88fb-7c17fe56a088",
+      "itemId": "3df37f83-90ac-4111-af0e-6fe2dcac6993",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 155,
+      "direction": null,
+      "unitCost": 135,
+      "extendedCost": null
+    },
+    {
+      "id": "3ed59a69-a89b-42a6-869a-70f7932dd7cb",
+      "itemId": "c2be5ff2-d949-4467-a820-81bac8113c63",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 282,
+      "direction": null,
+      "unitCost": 135,
+      "extendedCost": null
+    },
+    {
+      "id": "1fc85b9b-08b9-44c1-ba16-b1c505ba1712",
+      "itemId": "cdbc9a67-1915-479e-a385-168a6eeb03d5",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 276,
+      "direction": null,
+      "unitCost": 520,
+      "extendedCost": null
+    },
+    {
+      "id": "bd0d6b83-702c-4d93-8c04-1af44d0217ea",
+      "itemId": "d71820de-3ed4-47ee-bd98-0ce15a0439bb",
+      "sku": "DRINK-CTN",
+      "name": "Malt Drink (crate)",
+      "quantity": 307,
+      "direction": null,
+      "unitCost": 145,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

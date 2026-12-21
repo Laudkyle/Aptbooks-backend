@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "0744c948-bbad-4a7b-a2aa-1afd45646847",
+  "snapshot_at": "2026-12-21T07:53:53.232Z",
+  "header": {
+    "id": "0744c948-bbad-4a7b-a2aa-1afd45646847",
+    "txnType": "receipt",
+    "txnDate": "2026-04-28T00:00:00.000Z",
+    "periodId": "266aac8d-3438-4ff0-b1b9-597bba672810",
+    "reference": "BILL-000359",
+    "memo": "Goods received from Ghana Cocoa Processing Co",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "d49eec5c-d64c-458d-bc81-ab92adea8573",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "f5cb2514-35f8-4df5-82e1-98bded676a40",
+      "itemId": "44bb08f7-88e3-4ee6-a0b3-22b97ad5febe",
+      "sku": "DRINK-CTN",
+      "name": "Malt Drink (crate)",
+      "quantity": 199,
+      "direction": null,
+      "unitCost": 145,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

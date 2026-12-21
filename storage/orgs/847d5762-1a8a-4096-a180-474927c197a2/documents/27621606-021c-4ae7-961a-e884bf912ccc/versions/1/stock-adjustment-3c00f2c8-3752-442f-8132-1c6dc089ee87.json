@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_adjustment",
+  "entity_id": "3c00f2c8-3752-442f-8132-1c6dc089ee87",
+  "snapshot_at": "2026-12-21T08:14:54.095Z",
+  "header": {
+    "id": "3c00f2c8-3752-442f-8132-1c6dc089ee87",
+    "txnType": "adjustment",
+    "txnDate": "2026-09-30T00:00:00.000Z",
+    "periodId": "9aac93e4-9fab-4960-977b-12c8ef70ddda",
+    "reference": "COUNT-2026-09",
+    "memo": "Month-end count variance (damaged/expired)",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "d49eec5c-d64c-458d-bc81-ab92adea8573",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "2165246b-b625-4db7-9d9c-916c395605b4",
+      "itemId": "e29f8834-4059-4740-a9b8-78bd9b9e8c61",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 4,
+      "direction": "decrease",
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "d8eb02f4-7e30-4c9e-b167-7f8749886c5f",
+  "snapshot_at": "2026-12-21T07:41:47.478Z",
+  "header": {
+    "id": "d8eb02f4-7e30-4c9e-b167-7f8749886c5f",
+    "txnType": "receipt",
+    "txnDate": "2026-04-06T00:00:00.000Z",
+    "periodId": "9e6dadf4-d3f6-4886-8268-9a9b957f22be",
+    "reference": "BILL-000235",
+    "memo": "Goods received from Interplast Ghana Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "05d4eab4-a953-4b64-ad18-ed627646f6b8",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "ba53e499-1c4a-46d1-8caf-ebb161875e1d",
+      "itemId": "b91003b7-d144-4d18-8a66-3952a29f5bdf",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 176,
+      "direction": null,
+      "unitCost": 38,
+      "extendedCost": null
+    },
+    {
+      "id": "5a5f2c2c-1761-4a9c-bb1d-7a96d90a2cc1",
+      "itemId": "514a0086-4018-4e85-a6c0-910abbd045bc",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 159,
+      "direction": null,
+      "unitCost": 95,
+      "extendedCost": null
+    },
+    {
+      "id": "3bf8dede-c981-4dc5-9479-227b55df20dd",
+      "itemId": "e7752615-45dc-474d-af68-b4042b1ec98f",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 217,
+      "direction": null,
+      "unitCost": 7,
+      "extendedCost": null
+    },
+    {
+      "id": "53ca1727-d827-41ed-bf6c-7d86f0e2fcf2",
+      "itemId": "036c102c-4efc-456a-8f88-379cd6507d5a",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 222,
+      "direction": null,
+      "unitCost": 590,
+      "extendedCost": null
+    },
+    {
+      "id": "8b44c759-4814-4685-b93a-44909065691b",
+      "itemId": "c48f5767-4630-4c89-ab98-855e02d51392",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 280,
+      "direction": null,
+      "unitCost": 135,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

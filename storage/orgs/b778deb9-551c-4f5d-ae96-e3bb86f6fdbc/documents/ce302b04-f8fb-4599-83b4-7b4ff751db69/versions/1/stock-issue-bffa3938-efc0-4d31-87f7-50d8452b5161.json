@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "bffa3938-efc0-4d31-87f7-50d8452b5161",
+  "snapshot_at": "2026-12-21T10:08:28.448Z",
+  "header": {
+    "id": "bffa3938-efc0-4d31-87f7-50d8452b5161",
+    "txnType": "issue",
+    "txnDate": "2026-07-14T00:00:00.000Z",
+    "periodId": "abead846-41da-4f61-bf4d-ab3f1add3879",
+    "reference": "SALES-2026-07-14",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "d2ee177d-0ed3-49b8-8258-3f0532578dc0",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "c0489e6f-0502-4c99-9714-8bb1a74dd89b",
+      "itemId": "a5661fee-edbf-43fa-8224-c0eda6c618fe",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 18,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "ff8ae656-f4d4-4f36-a6f6-3d633c3fae87",
+      "itemId": "65fd72a9-c3e5-4ec5-ac39-e5e9113afbc0",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 21,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "8eb77412-060c-460a-98ae-dc00eb6cfbe3",
+      "itemId": "bc2ffa74-8e8e-446a-a327-1d26dd747ea2",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 27,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "9af5aad3-ef4c-4c32-aa72-eb0100fdf1cc",
+      "itemId": "ee3901a9-3a0d-4131-8169-48e60b6390c4",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 34,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "b3420f7e-affc-4f2a-b157-c41c4bd915f2",
+      "itemId": "29ed3341-ba67-42a5-917d-51bdab9d4dd7",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 31,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "1581f930-2cd1-41b4-a14c-abde73054ee4",
+      "itemId": "3df37f83-90ac-4111-af0e-6fe2dcac6993",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 29,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "bc050031-995e-47a4-bb2d-6285e19db677",
+      "itemId": "995b06af-742b-4666-be41-abe5f157330c",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 103,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "924b13d1-fd9b-425c-b9ec-7a3c1eadfc6d",
+      "itemId": "c2be5ff2-d949-4467-a820-81bac8113c63",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 6,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "22509ca8-9659-4f10-9e5d-597edb4deb23",
+      "itemId": "cdbc9a67-1915-479e-a385-168a6eeb03d5",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 27,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "1552a3aa-3c47-4139-9b94-3dd8f944d30f",
+      "itemId": "047e872f-d362-4457-a014-6b676ec7ae8f",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 7,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "7227e828-b23e-4077-9be2-7cb2b0a33f85",
+      "itemId": "d71820de-3ed4-47ee-bd98-0ce15a0439bb",
+      "sku": "DRINK-CTN",
+      "name": "Malt Drink (crate)",
+      "quantity": 15,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

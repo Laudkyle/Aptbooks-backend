@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "64ddc85c-41c1-47ed-9d33-166f323b79fb",
+  "snapshot_at": "2026-12-20T17:31:30.746Z",
+  "header": {
+    "id": "64ddc85c-41c1-47ed-9d33-166f323b79fb",
+    "txnType": "issue",
+    "txnDate": "2026-03-25T00:00:00.000Z",
+    "periodId": "e6deb78f-d5ea-48fc-9ed1-d3b69acd08ca",
+    "reference": "SALES-2026-03-25",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "1cd542be-dbab-4410-aaa4-828fc347e4e7",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "322993dc-7df7-4886-aa56-30a6067cb427",
+      "itemId": "8ba84891-5b30-43a8-9e3c-c504c99e9d74",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 34,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "762b79c6-395c-4df1-ab37-52242a080420",
+      "itemId": "60de7503-8eea-4087-ada8-ade0d95d4324",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 48,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "f11c31d8-4e11-4029-a74e-93c76cf1970a",
+      "itemId": "ef3c795b-5af1-497e-b8af-14068cc2c4b4",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 2,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "73ccdf02-fa71-4d5c-aa8c-516d2274c004",
+      "itemId": "cbc919ba-4818-4c1b-b9af-ff2de259277d",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 22,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "37a42fae-1015-44f8-a23d-6e00c625adce",
+      "itemId": "65335164-1cdf-45ed-99ab-4c82f91c0c50",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 69,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "084b338b-0b9c-4915-b120-607b4e4b8a2f",
+      "itemId": "f5788d98-f1a2-496d-9aca-e7fc74a07213",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 33,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "7b113f05-6a03-462e-b127-d29c7c444d79",
+      "itemId": "53d78f47-e075-4cd1-98a2-e6188c031e1a",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 44,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "3ae604cb-fab8-4162-81b7-745e54ccf444",
+      "itemId": "3ddfc84e-2b0c-405c-a72f-dbec58572bd6",
+      "sku": "DRINK-CTN",
+      "name": "Malt Drink (crate)",
+      "quantity": 37,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "abfdef0a-23ba-44ac-ab89-007a1d56e292",
+      "itemId": "f1290071-aa9c-45a3-9a94-d6f96774f4e7",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 25,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "61c311eb-1858-42b3-afb4-92da87ef350e",
+      "itemId": "c7f3e4fe-62b9-4042-8962-eaf38b0d022a",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 15,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "f4cfe23a-5914-4670-90f4-ed9a7a27ecfa",
+      "itemId": "749cbf01-d4e1-4fed-8fee-c98c88ccad78",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 30,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "b7eca4da-5cbe-4113-81a5-7d88d8bc1f4e",
+      "itemId": "bcdfd05a-c318-47f6-9d43-52cecab4e25b",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 21,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "d70d63f0-0cf0-4cf8-99dc-2678f00fa282",
+  "snapshot_at": "2026-12-21T08:13:34.642Z",
+  "header": {
+    "id": "d70d63f0-0cf0-4cf8-99dc-2678f00fa282",
+    "txnType": "receipt",
+    "txnDate": "2026-09-23T00:00:00.000Z",
+    "periodId": "9aac93e4-9fab-4960-977b-12c8ef70ddda",
+    "reference": "BILL-001222",
+    "memo": "Goods received from Interplast Ghana Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "d49eec5c-d64c-458d-bc81-ab92adea8573",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "a9b04fc7-02de-4021-8c65-84c2db810a37",
+      "itemId": "cba71ae3-3255-4432-9fc0-e82c6f125cf8",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 249,
+      "direction": null,
+      "unitCost": 160,
+      "extendedCost": null
+    },
+    {
+      "id": "9ee27be3-58c4-4af0-b45b-fdf01227e7bb",
+      "itemId": "c5d4dc9d-2160-4b89-bdd2-3ce9b4251b31",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 248,
+      "direction": null,
+      "unitCost": 520,
+      "extendedCost": null
+    },
+    {
+      "id": "ee53253d-c88f-4f30-b487-fdff430427d2",
+      "itemId": "d4ec9f7a-eff0-4f09-8283-440d426fe0d1",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 162,
+      "direction": null,
+      "unitCost": 38,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

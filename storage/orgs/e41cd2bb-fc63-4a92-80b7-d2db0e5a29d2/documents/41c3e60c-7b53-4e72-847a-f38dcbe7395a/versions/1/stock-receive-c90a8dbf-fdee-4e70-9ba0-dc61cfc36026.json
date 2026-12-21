@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "c90a8dbf-fdee-4e70-9ba0-dc61cfc36026",
+  "snapshot_at": "2026-12-21T08:42:06.604Z",
+  "header": {
+    "id": "c90a8dbf-fdee-4e70-9ba0-dc61cfc36026",
+    "txnType": "receipt",
+    "txnDate": "2026-03-05T00:00:00.000Z",
+    "periodId": "b32a383c-7242-4a60-a69d-be09f67af5ff",
+    "reference": "BILL-000075",
+    "memo": "Goods received from Interplast Ghana Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "f91e2adb-a00c-415e-8194-7768e30d564d",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "9d8e1da6-5964-49c7-86b9-2a3c438f96a0",
+      "itemId": "a48e736f-ee5c-4cda-8be4-d619e5651986",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 295,
+      "direction": null,
+      "unitCost": 520,
+      "extendedCost": null
+    },
+    {
+      "id": "ac1a98b3-f732-42a4-a7e7-e2f25d7ce72d",
+      "itemId": "6e500313-35cb-428d-9d46-40a613dea70d",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 226,
+      "direction": null,
+      "unitCost": 38,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

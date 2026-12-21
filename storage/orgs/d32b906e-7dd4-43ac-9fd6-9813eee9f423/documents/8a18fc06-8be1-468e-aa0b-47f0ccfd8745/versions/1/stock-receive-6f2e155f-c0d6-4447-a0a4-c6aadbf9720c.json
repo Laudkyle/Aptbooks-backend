@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "6f2e155f-c0d6-4447-a0a4-c6aadbf9720c",
+  "snapshot_at": "2026-12-21T07:44:48.360Z",
+  "header": {
+    "id": "6f2e155f-c0d6-4447-a0a4-c6aadbf9720c",
+    "txnType": "receipt",
+    "txnDate": "2026-03-06T00:00:00.000Z",
+    "periodId": "c9fccae0-1057-4259-a17d-38de2e7ff66a",
+    "reference": "BILL-000081",
+    "memo": "Goods received from Nestle Ghana Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "49b79c1a-4cf9-4093-9110-c010e41e9747",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "a33982a0-9de2-46b5-b615-4e6053591214",
+      "itemId": "c022120e-9c9d-441e-9075-a1a057942d0c",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 256,
+      "direction": null,
+      "unitCost": 115,
+      "extendedCost": null
+    },
+    {
+      "id": "3596947a-fda8-4f28-9867-6ac7eb61f8a8",
+      "itemId": "3d71feaf-3d5a-4359-bba8-b24613a2187c",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 163,
+      "direction": null,
+      "unitCost": 7,
+      "extendedCost": null
+    },
+    {
+      "id": "6262c467-a212-489e-8b95-d1ac3c55cce2",
+      "itemId": "82586386-8811-402d-a50a-d259e530bf67",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 175,
+      "direction": null,
+      "unitCost": 135,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

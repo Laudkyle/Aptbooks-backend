@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "0f5f3429-2450-4224-9ce8-fd58c9f237d6",
+  "snapshot_at": "2026-12-21T07:45:58.637Z",
+  "header": {
+    "id": "0f5f3429-2450-4224-9ce8-fd58c9f237d6",
+    "txnType": "receipt",
+    "txnDate": "2026-03-21T00:00:00.000Z",
+    "periodId": "c9fccae0-1057-4259-a17d-38de2e7ff66a",
+    "reference": "BILL-000150",
+    "memo": "Goods received from B5 Plus Steel Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "49b79c1a-4cf9-4093-9110-c010e41e9747",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "b86eed94-33b3-473f-9200-542cdc495594",
+      "itemId": "3d8967b0-f3b0-439e-be58-144a91663d05",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 235,
+      "direction": null,
+      "unitCost": 610,
+      "extendedCost": null
+    },
+    {
+      "id": "a5c5b0d0-a7de-4cfb-aab0-94b14db11e17",
+      "itemId": "3f00e33b-9dcd-4ffb-a043-41df7601e9fd",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 286,
+      "direction": null,
+      "unitCost": 82,
+      "extendedCost": null
+    },
+    {
+      "id": "2e9e1064-8169-4168-8bae-08aea453e682",
+      "itemId": "4b4736e5-8f87-4aba-8be2-f358b5971cb6",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 247,
+      "direction": null,
+      "unitCost": 95,
+      "extendedCost": null
+    },
+    {
+      "id": "a5687885-7db7-45cc-9c3f-6b52494722f5",
+      "itemId": "a7f0ade5-c9fb-4092-80e1-ecb6c5adfc5c",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 308,
+      "direction": null,
+      "unitCost": 38,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

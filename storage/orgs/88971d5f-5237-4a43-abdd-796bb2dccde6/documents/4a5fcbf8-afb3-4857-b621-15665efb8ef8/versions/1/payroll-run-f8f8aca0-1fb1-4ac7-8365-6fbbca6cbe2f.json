@@ -1,0 +1,3038 @@
+{
+  "schema_version": 1,
+  "entity_type": "payroll_run",
+  "entity_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+  "snapshot_at": "2026-12-21T10:50:02.699Z",
+  "header": {
+    "id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+    "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+    "period_id": "04b56ff9-5917-4735-bd4c-4a419c1cf9a8",
+    "pay_date": "2026-05-25T00:00:00.000Z",
+    "currency": "GHS",
+    "status": "calculated",
+    "created_by": "3097ab53-8a25-413c-81fe-f1b98f6e4d6a",
+    "updated_by": "3097ab53-8a25-413c-81fe-f1b98f6e4d6a",
+    "created_at": "2026-12-21T10:50:02.464Z",
+    "updated_at": "2026-12-21T10:50:02.650Z",
+    "workflow_document_id": null,
+    "statutory_country_code": "GH",
+    "paye_rule_version_id": "5b777610-d589-4155-a71a-622a279e5322",
+    "pension_rule_version_id": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+  },
+  "lines": [
+    {
+      "id": "700fd84d-9551-4b97-bf94-314b25a987e4",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 1,
+      "employee_id": "bde8c3de-5e5b-4564-b8c3-81271385db01",
+      "base_salary": "24347.00",
+      "total_earnings": "6500.00",
+      "total_deductions": "8815.13",
+      "gross_pay": "30847.00",
+      "net_pay": "22031.87",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "7456.04",
+            "overtimeTax": "0.00",
+            "graduatedTax": "7456.04",
+            "chargeableIncome": "29507.91",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "1217.35",
+            "insurableEarnings": "24347.00",
+            "ssnitTier1Payable": "3286.85",
+            "totalContribution": "4504.20",
+            "employeeContribution": "1339.09",
+            "employerContribution": "3165.11"
+          },
+          "overtime": "0.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "6500.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "HOUSING",
+            "amount": "3900.00",
+            "component_id": "57759cde-e9ab-4e37-b8cb-706f62f186bd",
+            "ghana_category": "regular"
+          },
+          {
+            "code": "TRANSPORT",
+            "amount": "2600.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "7456.04",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "1339.09",
+            "employer_amount": "1947.76",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "1217.35",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "24347.00",
+        "employer_contributions_total": "3165.11"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "30847.00",
+      "chargeable_income": "29507.91",
+      "paye_tax": "7456.04",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "24347.00",
+      "ssnit_employee": "1339.09",
+      "ssnit_employer": "3165.11",
+      "ssnit_tier1_payable": "3286.85",
+      "tier2_payable": "1217.35",
+      "total_employer_cost": "34012.11",
+      "employee_no": "EMP0001",
+      "first_name": "Adwoa",
+      "last_name": "Ansah"
+    },
+    {
+      "id": "cc013dc8-cb0d-4b26-956f-e675a91a4c99",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 2,
+      "employee_id": "f17cf5bd-46e4-47a4-afe1-e3d3b80d8a3d",
+      "base_salary": "13985.00",
+      "total_earnings": "3375.00",
+      "total_deductions": "4535.39",
+      "gross_pay": "17360.00",
+      "net_pay": "12824.61",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "3746.21",
+            "overtimeTax": "0.00",
+            "graduatedTax": "3746.21",
+            "chargeableIncome": "16590.82",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "699.25",
+            "insurableEarnings": "13985.00",
+            "ssnitTier1Payable": "1887.98",
+            "totalContribution": "2587.23",
+            "employeeContribution": "769.18",
+            "employerContribution": "1818.05"
+          },
+          "overtime": "0.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "3375.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "HOUSING",
+            "amount": "2025.00",
+            "component_id": "57759cde-e9ab-4e37-b8cb-706f62f186bd",
+            "ghana_category": "regular"
+          },
+          {
+            "code": "TRANSPORT",
+            "amount": "1350.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "3746.21",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "769.18",
+            "employer_amount": "1118.80",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "699.25",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "13985.00",
+        "employer_contributions_total": "1818.05"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "17360.00",
+      "chargeable_income": "16590.82",
+      "paye_tax": "3746.21",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "13985.00",
+      "ssnit_employee": "769.18",
+      "ssnit_employer": "1818.05",
+      "ssnit_tier1_payable": "1887.98",
+      "tier2_payable": "699.25",
+      "total_employer_cost": "19178.05",
+      "employee_no": "EMP0002",
+      "first_name": "Nana",
+      "last_name": "Alhassan"
+    },
+    {
+      "id": "7d035755-f7c5-43dd-8a1a-8547700caec6",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 3,
+      "employee_id": "e66a3750-bbc8-4179-bf99-8d98c863fd12",
+      "base_salary": "6050.00",
+      "total_earnings": "1550.00",
+      "total_deductions": "1768.07",
+      "gross_pay": "7600.00",
+      "net_pay": "5831.93",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "1415.32",
+            "overtimeTax": "0.00",
+            "graduatedTax": "1415.32",
+            "chargeableIncome": "7267.25",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "302.50",
+            "insurableEarnings": "6050.00",
+            "ssnitTier1Payable": "816.75",
+            "totalContribution": "1119.25",
+            "employeeContribution": "332.75",
+            "employerContribution": "786.50"
+          },
+          "overtime": "0.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "1550.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "HOUSING",
+            "amount": "930.00",
+            "component_id": "57759cde-e9ab-4e37-b8cb-706f62f186bd",
+            "ghana_category": "regular"
+          },
+          {
+            "code": "TRANSPORT",
+            "amount": "620.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "1415.32",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "332.75",
+            "employer_amount": "484.00",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "302.50",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "6050.00",
+        "employer_contributions_total": "786.50"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "7600.00",
+      "chargeable_income": "7267.25",
+      "paye_tax": "1415.32",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "6050.00",
+      "ssnit_employee": "332.75",
+      "ssnit_employer": "786.50",
+      "ssnit_tier1_payable": "816.75",
+      "tier2_payable": "302.50",
+      "total_employer_cost": "8386.50",
+      "employee_no": "EMP0003",
+      "first_name": "Zainab",
+      "last_name": "Asante"
+    },
+    {
+      "id": "7b335084-caf6-4c93-bfcc-4c1110adc732",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 4,
+      "employee_id": "fb907eed-9e2e-48ba-9de8-1a97ba6f0f36",
+      "base_salary": "5997.00",
+      "total_earnings": "1550.00",
+      "total_deductions": "1752.63",
+      "gross_pay": "7547.00",
+      "net_pay": "5794.37",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "1402.79",
+            "overtimeTax": "0.00",
+            "graduatedTax": "1402.79",
+            "chargeableIncome": "7217.16",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "299.85",
+            "insurableEarnings": "5997.00",
+            "ssnitTier1Payable": "809.60",
+            "totalContribution": "1109.45",
+            "employeeContribution": "329.84",
+            "employerContribution": "779.61"
+          },
+          "overtime": "0.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "1550.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "HOUSING",
+            "amount": "930.00",
+            "component_id": "57759cde-e9ab-4e37-b8cb-706f62f186bd",
+            "ghana_category": "regular"
+          },
+          {
+            "code": "TRANSPORT",
+            "amount": "620.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "1402.79",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "329.84",
+            "employer_amount": "479.76",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "299.85",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "5997.00",
+        "employer_contributions_total": "779.61"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "7547.00",
+      "chargeable_income": "7217.16",
+      "paye_tax": "1402.79",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "5997.00",
+      "ssnit_employee": "329.84",
+      "ssnit_employer": "779.61",
+      "ssnit_tier1_payable": "809.60",
+      "tier2_payable": "299.85",
+      "total_employer_cost": "8326.61",
+      "employee_no": "EMP0004",
+      "first_name": "Yayra",
+      "last_name": "Badu"
+    },
+    {
+      "id": "becda96a-ac4e-4e95-a2e6-ffae68692980",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 5,
+      "employee_id": "099ccba3-d22e-4144-a08b-9282289424a9",
+      "base_salary": "3573.00",
+      "total_earnings": "340.00",
+      "total_deductions": "757.65",
+      "gross_pay": "3913.00",
+      "net_pay": "3155.35",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "541.13",
+            "overtimeTax": "0.00",
+            "graduatedTax": "541.13",
+            "chargeableIncome": "3716.48",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "178.65",
+            "insurableEarnings": "3573.00",
+            "ssnitTier1Payable": "482.36",
+            "totalContribution": "661.01",
+            "employeeContribution": "196.52",
+            "employerContribution": "464.49"
+          },
+          "overtime": "0.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "340.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "TRANSPORT",
+            "amount": "340.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "541.13",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "196.52",
+            "employer_amount": "285.84",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "178.65",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "3573.00",
+        "employer_contributions_total": "464.49"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "3913.00",
+      "chargeable_income": "3716.48",
+      "paye_tax": "541.13",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "3573.00",
+      "ssnit_employee": "196.52",
+      "ssnit_employer": "464.49",
+      "ssnit_tier1_payable": "482.36",
+      "tier2_payable": "178.65",
+      "total_employer_cost": "4377.49",
+      "employee_no": "EMP0005",
+      "first_name": "Abena",
+      "last_name": "Ofori"
+    },
+    {
+      "id": "0e599984-5315-46f5-a1e7-502d9518c64b",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 6,
+      "employee_id": "c5671709-65c4-4e19-b8ff-daa23f6bb145",
+      "base_salary": "3260.00",
+      "total_earnings": "340.00",
+      "total_deductions": "688.67",
+      "gross_pay": "3600.00",
+      "net_pay": "2911.33",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "489.37",
+            "overtimeTax": "0.00",
+            "graduatedTax": "489.37",
+            "chargeableIncome": "3420.70",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "163.00",
+            "insurableEarnings": "3260.00",
+            "ssnitTier1Payable": "440.10",
+            "totalContribution": "603.10",
+            "employeeContribution": "179.30",
+            "employerContribution": "423.80"
+          },
+          "overtime": "0.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "340.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "TRANSPORT",
+            "amount": "340.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "489.37",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "179.30",
+            "employer_amount": "260.80",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "163.00",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "3260.00",
+        "employer_contributions_total": "423.80"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "3600.00",
+      "chargeable_income": "3420.70",
+      "paye_tax": "489.37",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "3260.00",
+      "ssnit_employee": "179.30",
+      "ssnit_employer": "423.80",
+      "ssnit_tier1_payable": "440.10",
+      "tier2_payable": "163.00",
+      "total_employer_cost": "4023.80",
+      "employee_no": "EMP0006",
+      "first_name": "Fiifi",
+      "last_name": "Appiah"
+    },
+    {
+      "id": "e73b5c32-73f4-4afa-8a39-65dc5c743ef6",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 7,
+      "employee_id": "02d37edc-5f1c-4557-b153-376ad7f02f78",
+      "base_salary": "11747.00",
+      "total_earnings": "2750.00",
+      "total_deductions": "3727.32",
+      "gross_pay": "14497.00",
+      "net_pay": "10769.68",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "3061.23",
+            "overtimeTax": "0.00",
+            "graduatedTax": "3061.23",
+            "chargeableIncome": "13850.91",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "587.35",
+            "insurableEarnings": "11747.00",
+            "ssnitTier1Payable": "1585.85",
+            "totalContribution": "2173.20",
+            "employeeContribution": "646.09",
+            "employerContribution": "1527.11"
+          },
+          "overtime": "0.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "2750.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "HOUSING",
+            "amount": "1650.00",
+            "component_id": "57759cde-e9ab-4e37-b8cb-706f62f186bd",
+            "ghana_category": "regular"
+          },
+          {
+            "code": "TRANSPORT",
+            "amount": "1100.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "3061.23",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "646.09",
+            "employer_amount": "939.76",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "587.35",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "11747.00",
+        "employer_contributions_total": "1527.11"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "14497.00",
+      "chargeable_income": "13850.91",
+      "paye_tax": "3061.23",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "11747.00",
+      "ssnit_employee": "646.09",
+      "ssnit_employer": "1527.11",
+      "ssnit_tier1_payable": "1585.85",
+      "tier2_payable": "587.35",
+      "total_employer_cost": "16024.11",
+      "employee_no": "EMP0007",
+      "first_name": "Fatima",
+      "last_name": "Frimpong"
+    },
+    {
+      "id": "a9a4cc51-b9c9-47e7-8347-cdf37215aad5",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 8,
+      "employee_id": "161fc145-f9f7-4f67-aff5-700d2b8ff0ca",
+      "base_salary": "4283.00",
+      "total_earnings": "420.00",
+      "total_deductions": "970.93",
+      "gross_pay": "4703.00",
+      "net_pay": "3732.07",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "715.36",
+            "overtimeTax": "0.00",
+            "graduatedTax": "715.36",
+            "chargeableIncome": "4467.43",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "214.15",
+            "insurableEarnings": "4283.00",
+            "ssnitTier1Payable": "578.21",
+            "totalContribution": "792.36",
+            "employeeContribution": "235.57",
+            "employerContribution": "556.79"
+          },
+          "overtime": "0.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "420.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "TRANSPORT",
+            "amount": "420.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "715.36",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "235.57",
+            "employer_amount": "342.64",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "214.15",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "4283.00",
+        "employer_contributions_total": "556.79"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "4703.00",
+      "chargeable_income": "4467.43",
+      "paye_tax": "715.36",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "4283.00",
+      "ssnit_employee": "235.57",
+      "ssnit_employer": "556.79",
+      "ssnit_tier1_payable": "578.21",
+      "tier2_payable": "214.15",
+      "total_employer_cost": "5259.79",
+      "employee_no": "EMP0008",
+      "first_name": "Dede",
+      "last_name": "Acquah"
+    },
+    {
+      "id": "f72f0451-da40-4e70-a8d7-d39b536d6f25",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 9,
+      "employee_id": "4e844034-9bbd-48d3-9693-f10552ce714e",
+      "base_salary": "4205.00",
+      "total_earnings": "420.00",
+      "total_deductions": "948.21",
+      "gross_pay": "4625.00",
+      "net_pay": "3676.79",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "696.93",
+            "overtimeTax": "0.00",
+            "graduatedTax": "696.93",
+            "chargeableIncome": "4393.72",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "210.25",
+            "insurableEarnings": "4205.00",
+            "ssnitTier1Payable": "567.68",
+            "totalContribution": "777.93",
+            "employeeContribution": "231.28",
+            "employerContribution": "546.65"
+          },
+          "overtime": "0.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "420.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "TRANSPORT",
+            "amount": "420.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "696.93",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "231.28",
+            "employer_amount": "336.40",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "210.25",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "4205.00",
+        "employer_contributions_total": "546.65"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "4625.00",
+      "chargeable_income": "4393.72",
+      "paye_tax": "696.93",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "4205.00",
+      "ssnit_employee": "231.28",
+      "ssnit_employer": "546.65",
+      "ssnit_tier1_payable": "567.68",
+      "tier2_payable": "210.25",
+      "total_employer_cost": "5171.65",
+      "employee_no": "EMP0009",
+      "first_name": "Akosua",
+      "last_name": "Quartey"
+    },
+    {
+      "id": "2c97db3a-9897-43fc-8f5d-bf3f78c4c320",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 10,
+      "employee_id": "7d096183-8823-4907-9146-07a0822ccbcb",
+      "base_salary": "4450.00",
+      "total_earnings": "420.00",
+      "total_deductions": "1019.57",
+      "gross_pay": "4870.00",
+      "net_pay": "3850.43",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "754.82",
+            "overtimeTax": "0.00",
+            "graduatedTax": "754.82",
+            "chargeableIncome": "4625.25",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "222.50",
+            "insurableEarnings": "4450.00",
+            "ssnitTier1Payable": "600.75",
+            "totalContribution": "823.25",
+            "employeeContribution": "244.75",
+            "employerContribution": "578.50"
+          },
+          "overtime": "0.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "420.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "TRANSPORT",
+            "amount": "420.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "754.82",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "244.75",
+            "employer_amount": "356.00",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "222.50",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "4450.00",
+        "employer_contributions_total": "578.50"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "4870.00",
+      "chargeable_income": "4625.25",
+      "paye_tax": "754.82",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "4450.00",
+      "ssnit_employee": "244.75",
+      "ssnit_employer": "578.50",
+      "ssnit_tier1_payable": "600.75",
+      "tier2_payable": "222.50",
+      "total_employer_cost": "5448.50",
+      "employee_no": "EMP0010",
+      "first_name": "Kwaku",
+      "last_name": "Kuffour"
+    },
+    {
+      "id": "618057ed-aa58-49b0-b8b3-477b35b009ec",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 11,
+      "employee_id": "d4377bb2-615f-4955-a3d3-361d3aaf0840",
+      "base_salary": "4140.00",
+      "total_earnings": "420.00",
+      "total_deductions": "929.28",
+      "gross_pay": "4560.00",
+      "net_pay": "3630.72",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "681.58",
+            "overtimeTax": "0.00",
+            "graduatedTax": "681.58",
+            "chargeableIncome": "4332.30",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "207.00",
+            "insurableEarnings": "4140.00",
+            "ssnitTier1Payable": "558.90",
+            "totalContribution": "765.90",
+            "employeeContribution": "227.70",
+            "employerContribution": "538.20"
+          },
+          "overtime": "0.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "420.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "TRANSPORT",
+            "amount": "420.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "681.58",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "227.70",
+            "employer_amount": "331.20",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "207.00",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "4140.00",
+        "employer_contributions_total": "538.20"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "4560.00",
+      "chargeable_income": "4332.30",
+      "paye_tax": "681.58",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "4140.00",
+      "ssnit_employee": "227.70",
+      "ssnit_employer": "538.20",
+      "ssnit_tier1_payable": "558.90",
+      "tier2_payable": "207.00",
+      "total_employer_cost": "5098.20",
+      "employee_no": "EMP0011",
+      "first_name": "Dzifa",
+      "last_name": "Owusu"
+    },
+    {
+      "id": "3816f655-637b-4b7b-b48d-c5467093c336",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 12,
+      "employee_id": "e0cb15e5-d703-4d95-8db6-90ad0859db78",
+      "base_salary": "4478.00",
+      "total_earnings": "420.00",
+      "total_deductions": "1027.72",
+      "gross_pay": "4898.00",
+      "net_pay": "3870.28",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "761.43",
+            "overtimeTax": "0.00",
+            "graduatedTax": "761.43",
+            "chargeableIncome": "4651.71",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "223.90",
+            "insurableEarnings": "4478.00",
+            "ssnitTier1Payable": "604.53",
+            "totalContribution": "828.43",
+            "employeeContribution": "246.29",
+            "employerContribution": "582.14"
+          },
+          "overtime": "0.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "420.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "TRANSPORT",
+            "amount": "420.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "761.43",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "246.29",
+            "employer_amount": "358.24",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "223.90",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "4478.00",
+        "employer_contributions_total": "582.14"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "4898.00",
+      "chargeable_income": "4651.71",
+      "paye_tax": "761.43",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "4478.00",
+      "ssnit_employee": "246.29",
+      "ssnit_employer": "582.14",
+      "ssnit_tier1_payable": "604.53",
+      "tier2_payable": "223.90",
+      "total_employer_cost": "5480.14",
+      "employee_no": "EMP0012",
+      "first_name": "Naa",
+      "last_name": "Amoah"
+    },
+    {
+      "id": "9f2debb8-48ac-4973-a224-1fd952bfd24f",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 13,
+      "employee_id": "b2b2bb41-6ad7-4739-b341-27595ed5bc5a",
+      "base_salary": "7871.00",
+      "total_earnings": "2537.00",
+      "total_deductions": "2545.19",
+      "gross_pay": "10408.00",
+      "net_pay": "7862.81",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "2092.28",
+            "overtimeTax": "0.00",
+            "graduatedTax": "2092.28",
+            "chargeableIncome": "9975.09",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "393.55",
+            "insurableEarnings": "7871.00",
+            "ssnitTier1Payable": "1062.59",
+            "totalContribution": "1456.14",
+            "employeeContribution": "432.91",
+            "employerContribution": "1023.23"
+          },
+          "overtime": "412.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "2125.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "OVERTIME",
+            "amount": "412.00",
+            "component_id": "b30eef46-aa63-4390-aa1e-4fb3eec6e30c",
+            "ghana_category": "overtime"
+          },
+          {
+            "code": "HOUSING",
+            "amount": "1275.00",
+            "component_id": "57759cde-e9ab-4e37-b8cb-706f62f186bd",
+            "ghana_category": "regular"
+          },
+          {
+            "code": "TRANSPORT",
+            "amount": "850.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "2092.28",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "432.91",
+            "employer_amount": "629.68",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "393.55",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "7871.00",
+        "employer_contributions_total": "1023.23"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "10408.00",
+      "chargeable_income": "9975.09",
+      "paye_tax": "2092.28",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "7871.00",
+      "ssnit_employee": "432.91",
+      "ssnit_employer": "1023.23",
+      "ssnit_tier1_payable": "1062.59",
+      "tier2_payable": "393.55",
+      "total_employer_cost": "11431.23",
+      "employee_no": "EMP0013",
+      "first_name": "Ama",
+      "last_name": "Abdulai"
+    },
+    {
+      "id": "0f68307e-3e31-4414-b62d-d6c5504cbceb",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 14,
+      "employee_id": "4c889606-5840-4393-9e06-53f65995647c",
+      "base_salary": "2981.00",
+      "total_earnings": "300.00",
+      "total_deductions": "620.19",
+      "gross_pay": "3281.00",
+      "net_pay": "2660.81",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "436.23",
+            "overtimeTax": "0.00",
+            "graduatedTax": "436.23",
+            "chargeableIncome": "3117.04",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "149.05",
+            "insurableEarnings": "2981.00",
+            "ssnitTier1Payable": "402.44",
+            "totalContribution": "551.49",
+            "employeeContribution": "163.96",
+            "employerContribution": "387.53"
+          },
+          "overtime": "0.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "300.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "TRANSPORT",
+            "amount": "300.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "436.23",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "163.96",
+            "employer_amount": "238.48",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "149.05",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "2981.00",
+        "employer_contributions_total": "387.53"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "3281.00",
+      "chargeable_income": "3117.04",
+      "paye_tax": "436.23",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "2981.00",
+      "ssnit_employee": "163.96",
+      "ssnit_employer": "387.53",
+      "ssnit_tier1_payable": "402.44",
+      "tier2_payable": "149.05",
+      "total_employer_cost": "3668.53",
+      "employee_no": "EMP0014",
+      "first_name": "Kojo",
+      "last_name": "Osei"
+    },
+    {
+      "id": "ea2cc1d0-8f87-4524-a860-dfea23123b10",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 15,
+      "employee_id": "9e131fc0-1ac0-4d21-a468-5ce49c4ba8d7",
+      "base_salary": "3078.00",
+      "total_earnings": "493.00",
+      "total_deductions": "675.34",
+      "gross_pay": "3571.00",
+      "net_pay": "2895.66",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "486.05",
+            "overtimeTax": "0.00",
+            "graduatedTax": "486.05",
+            "chargeableIncome": "3401.71",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "153.90",
+            "insurableEarnings": "3078.00",
+            "ssnitTier1Payable": "415.53",
+            "totalContribution": "569.43",
+            "employeeContribution": "169.29",
+            "employerContribution": "400.14"
+          },
+          "overtime": "193.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "300.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "OVERTIME",
+            "amount": "193.00",
+            "component_id": "b30eef46-aa63-4390-aa1e-4fb3eec6e30c",
+            "ghana_category": "overtime"
+          },
+          {
+            "code": "TRANSPORT",
+            "amount": "300.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "486.05",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "169.29",
+            "employer_amount": "246.24",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "153.90",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "3078.00",
+        "employer_contributions_total": "400.14"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "3571.00",
+      "chargeable_income": "3401.71",
+      "paye_tax": "486.05",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "3078.00",
+      "ssnit_employee": "169.29",
+      "ssnit_employer": "400.14",
+      "ssnit_tier1_payable": "415.53",
+      "tier2_payable": "153.90",
+      "total_employer_cost": "3971.14",
+      "employee_no": "EMP0015",
+      "first_name": "Akua",
+      "last_name": "Sarpong"
+    },
+    {
+      "id": "cae2efc9-ecb7-4ade-b69d-44733359cc4f",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 16,
+      "employee_id": "ecb8e957-995a-45de-a797-fc4b44e78fe8",
+      "base_salary": "2914.00",
+      "total_earnings": "1021.00",
+      "total_deductions": "731.60",
+      "gross_pay": "3935.00",
+      "net_pay": "3203.40",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "551.33",
+            "overtimeTax": "0.00",
+            "graduatedTax": "551.33",
+            "chargeableIncome": "3774.73",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "145.70",
+            "insurableEarnings": "2914.00",
+            "ssnitTier1Payable": "393.39",
+            "totalContribution": "539.09",
+            "employeeContribution": "160.27",
+            "employerContribution": "378.82"
+          },
+          "overtime": "721.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "300.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "OVERTIME",
+            "amount": "721.00",
+            "component_id": "b30eef46-aa63-4390-aa1e-4fb3eec6e30c",
+            "ghana_category": "overtime"
+          },
+          {
+            "code": "TRANSPORT",
+            "amount": "300.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "551.33",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "160.27",
+            "employer_amount": "233.12",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "145.70",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "2914.00",
+        "employer_contributions_total": "378.82"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "3935.00",
+      "chargeable_income": "3774.73",
+      "paye_tax": "551.33",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "2914.00",
+      "ssnit_employee": "160.27",
+      "ssnit_employer": "378.82",
+      "ssnit_tier1_payable": "393.39",
+      "tier2_payable": "145.70",
+      "total_employer_cost": "4313.82",
+      "employee_no": "EMP0016",
+      "first_name": "Edem",
+      "last_name": "Antwi"
+    },
+    {
+      "id": "35d6aa48-76d4-4db0-9765-12c4c279508b",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 17,
+      "employee_id": "c8eb26f8-edee-405f-808f-0d67ab6d5768",
+      "base_salary": "2611.00",
+      "total_earnings": "604.00",
+      "total_deductions": "591.85",
+      "gross_pay": "3215.00",
+      "net_pay": "2623.15",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "428.24",
+            "overtimeTax": "0.00",
+            "graduatedTax": "428.24",
+            "chargeableIncome": "3071.39",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "130.55",
+            "insurableEarnings": "2611.00",
+            "ssnitTier1Payable": "352.49",
+            "totalContribution": "483.04",
+            "employeeContribution": "143.61",
+            "employerContribution": "339.43"
+          },
+          "overtime": "344.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "260.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "OVERTIME",
+            "amount": "344.00",
+            "component_id": "b30eef46-aa63-4390-aa1e-4fb3eec6e30c",
+            "ghana_category": "overtime"
+          },
+          {
+            "code": "TRANSPORT",
+            "amount": "260.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "428.24",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "143.61",
+            "employer_amount": "208.88",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "130.55",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "2611.00",
+        "employer_contributions_total": "339.43"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "3215.00",
+      "chargeable_income": "3071.39",
+      "paye_tax": "428.24",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "2611.00",
+      "ssnit_employee": "143.61",
+      "ssnit_employer": "339.43",
+      "ssnit_tier1_payable": "352.49",
+      "tier2_payable": "130.55",
+      "total_employer_cost": "3554.43",
+      "employee_no": "EMP0017",
+      "first_name": "Baba",
+      "last_name": "Darko"
+    },
+    {
+      "id": "7f9f6b41-f6bc-477b-9830-309cfe34952f",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 18,
+      "employee_id": "b34ff4f9-779d-450c-ba17-0366c3e11d43",
+      "base_salary": "2724.00",
+      "total_earnings": "260.00",
+      "total_deductions": "556.55",
+      "gross_pay": "2984.00",
+      "net_pay": "2427.45",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "386.73",
+            "overtimeTax": "0.00",
+            "graduatedTax": "386.73",
+            "chargeableIncome": "2834.18",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "136.20",
+            "insurableEarnings": "2724.00",
+            "ssnitTier1Payable": "367.74",
+            "totalContribution": "503.94",
+            "employeeContribution": "149.82",
+            "employerContribution": "354.12"
+          },
+          "overtime": "0.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "260.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "TRANSPORT",
+            "amount": "260.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "386.73",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "149.82",
+            "employer_amount": "217.92",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "136.20",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "2724.00",
+        "employer_contributions_total": "354.12"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "2984.00",
+      "chargeable_income": "2834.18",
+      "paye_tax": "386.73",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "2724.00",
+      "ssnit_employee": "149.82",
+      "ssnit_employer": "354.12",
+      "ssnit_tier1_payable": "367.74",
+      "tier2_payable": "136.20",
+      "total_employer_cost": "3338.12",
+      "employee_no": "EMP0018",
+      "first_name": "Kwabena",
+      "last_name": "Annan"
+    },
+    {
+      "id": "6e559dd1-ceaf-453a-9bf6-3eb13073ca4e",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 19,
+      "employee_id": "80b95351-a402-4479-86d3-b60adf30f623",
+      "base_salary": "2690.00",
+      "total_earnings": "1065.00",
+      "total_deductions": "689.93",
+      "gross_pay": "3755.00",
+      "net_pay": "3065.07",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "521.98",
+            "overtimeTax": "0.00",
+            "graduatedTax": "521.98",
+            "chargeableIncome": "3607.05",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "134.50",
+            "insurableEarnings": "2690.00",
+            "ssnitTier1Payable": "363.15",
+            "totalContribution": "497.65",
+            "employeeContribution": "147.95",
+            "employerContribution": "349.70"
+          },
+          "overtime": "805.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "260.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "OVERTIME",
+            "amount": "805.00",
+            "component_id": "b30eef46-aa63-4390-aa1e-4fb3eec6e30c",
+            "ghana_category": "overtime"
+          },
+          {
+            "code": "TRANSPORT",
+            "amount": "260.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "521.98",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "147.95",
+            "employer_amount": "215.20",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "134.50",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "2690.00",
+        "employer_contributions_total": "349.70"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "3755.00",
+      "chargeable_income": "3607.05",
+      "paye_tax": "521.98",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "2690.00",
+      "ssnit_employee": "147.95",
+      "ssnit_employer": "349.70",
+      "ssnit_tier1_payable": "363.15",
+      "tier2_payable": "134.50",
+      "total_employer_cost": "4104.70",
+      "employee_no": "EMP0019",
+      "first_name": "Esi",
+      "last_name": "Sowah"
+    },
+    {
+      "id": "ecc4ed12-306f-4fde-81f1-dcbe232d1260",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 20,
+      "employee_id": "c3fff1b1-17b3-4133-bdfc-1e50300c4c40",
+      "base_salary": "2697.00",
+      "total_earnings": "563.00",
+      "total_deductions": "603.63",
+      "gross_pay": "3260.00",
+      "net_pay": "2656.37",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "435.29",
+            "overtimeTax": "0.00",
+            "graduatedTax": "435.29",
+            "chargeableIncome": "3111.66",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "134.85",
+            "insurableEarnings": "2697.00",
+            "ssnitTier1Payable": "364.10",
+            "totalContribution": "498.95",
+            "employeeContribution": "148.34",
+            "employerContribution": "350.61"
+          },
+          "overtime": "303.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "260.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "OVERTIME",
+            "amount": "303.00",
+            "component_id": "b30eef46-aa63-4390-aa1e-4fb3eec6e30c",
+            "ghana_category": "overtime"
+          },
+          {
+            "code": "TRANSPORT",
+            "amount": "260.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "435.29",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "148.34",
+            "employer_amount": "215.76",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "134.85",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "2697.00",
+        "employer_contributions_total": "350.61"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "3260.00",
+      "chargeable_income": "3111.66",
+      "paye_tax": "435.29",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "2697.00",
+      "ssnit_employee": "148.34",
+      "ssnit_employer": "350.61",
+      "ssnit_tier1_payable": "364.10",
+      "tier2_payable": "134.85",
+      "total_employer_cost": "3610.61",
+      "employee_no": "EMP0020",
+      "first_name": "Mohammed",
+      "last_name": "Tetteh"
+    },
+    {
+      "id": "4ff201ad-7027-4003-90eb-91dce8250b32",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 21,
+      "employee_id": "33b8d332-ca49-47d6-953d-2937d0dafea3",
+      "base_salary": "5432.00",
+      "total_earnings": "1300.00",
+      "total_deductions": "1525.57",
+      "gross_pay": "6732.00",
+      "net_pay": "5206.43",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "1206.81",
+            "overtimeTax": "0.00",
+            "graduatedTax": "1206.81",
+            "chargeableIncome": "6433.24",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "271.60",
+            "insurableEarnings": "5432.00",
+            "ssnitTier1Payable": "733.32",
+            "totalContribution": "1004.92",
+            "employeeContribution": "298.76",
+            "employerContribution": "706.16"
+          },
+          "overtime": "0.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "1300.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "HOUSING",
+            "amount": "780.00",
+            "component_id": "57759cde-e9ab-4e37-b8cb-706f62f186bd",
+            "ghana_category": "regular"
+          },
+          {
+            "code": "TRANSPORT",
+            "amount": "520.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "1206.81",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "298.76",
+            "employer_amount": "434.56",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "271.60",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "5432.00",
+        "employer_contributions_total": "706.16"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "6732.00",
+      "chargeable_income": "6433.24",
+      "paye_tax": "1206.81",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "5432.00",
+      "ssnit_employee": "298.76",
+      "ssnit_employer": "706.16",
+      "ssnit_tier1_payable": "733.32",
+      "tier2_payable": "271.60",
+      "total_employer_cost": "7438.16",
+      "employee_no": "EMP0021",
+      "first_name": "Elikem",
+      "last_name": "Dogbe"
+    },
+    {
+      "id": "ae3d7c19-46d2-424b-a60a-d97ffd0236ff",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 22,
+      "employee_id": "2aa2647f-27c0-4fdf-ad84-8a465bd4c292",
+      "base_salary": "8708.00",
+      "total_earnings": "3120.00",
+      "total_deductions": "2934.71",
+      "gross_pay": "11828.00",
+      "net_pay": "8893.29",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "2435.77",
+            "overtimeTax": "0.00",
+            "graduatedTax": "2435.77",
+            "chargeableIncome": "11349.06",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "435.40",
+            "insurableEarnings": "8708.00",
+            "ssnitTier1Payable": "1175.58",
+            "totalContribution": "1610.98",
+            "employeeContribution": "478.94",
+            "employerContribution": "1132.04"
+          },
+          "overtime": "870.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "2250.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "OVERTIME",
+            "amount": "870.00",
+            "component_id": "b30eef46-aa63-4390-aa1e-4fb3eec6e30c",
+            "ghana_category": "overtime"
+          },
+          {
+            "code": "HOUSING",
+            "amount": "1350.00",
+            "component_id": "57759cde-e9ab-4e37-b8cb-706f62f186bd",
+            "ghana_category": "regular"
+          },
+          {
+            "code": "TRANSPORT",
+            "amount": "900.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "2435.77",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "478.94",
+            "employer_amount": "696.64",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "435.40",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "8708.00",
+        "employer_contributions_total": "1132.04"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "11828.00",
+      "chargeable_income": "11349.06",
+      "paye_tax": "2435.77",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "8708.00",
+      "ssnit_employee": "478.94",
+      "ssnit_employer": "1132.04",
+      "ssnit_tier1_payable": "1175.58",
+      "tier2_payable": "435.40",
+      "total_employer_cost": "12960.04",
+      "employee_no": "EMP0022",
+      "first_name": "Yaw",
+      "last_name": "Boateng"
+    },
+    {
+      "id": "fdf48879-e348-49a8-bb7a-53781e14353b",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 23,
+      "employee_id": "73a05e69-2f65-4bd6-8811-fe86140a7fbd",
+      "base_salary": "3015.00",
+      "total_earnings": "280.00",
+      "total_deductions": "624.18",
+      "gross_pay": "3295.00",
+      "net_pay": "2670.82",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "438.35",
+            "overtimeTax": "0.00",
+            "graduatedTax": "438.35",
+            "chargeableIncome": "3129.17",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "150.75",
+            "insurableEarnings": "3015.00",
+            "ssnitTier1Payable": "407.03",
+            "totalContribution": "557.78",
+            "employeeContribution": "165.83",
+            "employerContribution": "391.95"
+          },
+          "overtime": "0.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "280.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "TRANSPORT",
+            "amount": "280.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "438.35",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "165.83",
+            "employer_amount": "241.20",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "150.75",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "3015.00",
+        "employer_contributions_total": "391.95"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "3295.00",
+      "chargeable_income": "3129.17",
+      "paye_tax": "438.35",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "3015.00",
+      "ssnit_employee": "165.83",
+      "ssnit_employer": "391.95",
+      "ssnit_tier1_payable": "407.03",
+      "tier2_payable": "150.75",
+      "total_employer_cost": "3686.95",
+      "employee_no": "EMP0023",
+      "first_name": "Afua",
+      "last_name": "Nkrumah"
+    },
+    {
+      "id": "351a941e-cacb-409e-a6d1-a85fbe628004",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 24,
+      "employee_id": "c8d3704d-4d70-4004-b79b-f85348eec5bf",
+      "base_salary": "2635.00",
+      "total_earnings": "1016.00",
+      "total_deductions": "669.24",
+      "gross_pay": "3651.00",
+      "net_pay": "2981.76",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "504.31",
+            "overtimeTax": "0.00",
+            "graduatedTax": "504.31",
+            "chargeableIncome": "3506.07",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "131.75",
+            "insurableEarnings": "2635.00",
+            "ssnitTier1Payable": "355.73",
+            "totalContribution": "487.48",
+            "employeeContribution": "144.93",
+            "employerContribution": "342.55"
+          },
+          "overtime": "736.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "280.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "OVERTIME",
+            "amount": "736.00",
+            "component_id": "b30eef46-aa63-4390-aa1e-4fb3eec6e30c",
+            "ghana_category": "overtime"
+          },
+          {
+            "code": "TRANSPORT",
+            "amount": "280.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "504.31",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "144.93",
+            "employer_amount": "210.80",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "131.75",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "2635.00",
+        "employer_contributions_total": "342.55"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "3651.00",
+      "chargeable_income": "3506.07",
+      "paye_tax": "504.31",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "2635.00",
+      "ssnit_employee": "144.93",
+      "ssnit_employer": "342.55",
+      "ssnit_tier1_payable": "355.73",
+      "tier2_payable": "131.75",
+      "total_employer_cost": "3993.55",
+      "employee_no": "EMP0024",
+      "first_name": "Ibrahim",
+      "last_name": "Yeboah"
+    },
+    {
+      "id": "3b814777-c28c-464b-b8db-5c3f93eeeda6",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 25,
+      "employee_id": "c09edd9a-497b-4edc-a57b-98b876d534e4",
+      "base_salary": "2669.00",
+      "total_earnings": "280.00",
+      "total_deductions": "547.94",
+      "gross_pay": "2949.00",
+      "net_pay": "2401.06",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "381.14",
+            "overtimeTax": "0.00",
+            "graduatedTax": "381.14",
+            "chargeableIncome": "2802.20",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "133.45",
+            "insurableEarnings": "2669.00",
+            "ssnitTier1Payable": "360.32",
+            "totalContribution": "493.77",
+            "employeeContribution": "146.80",
+            "employerContribution": "346.97"
+          },
+          "overtime": "0.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "280.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "TRANSPORT",
+            "amount": "280.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "381.14",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "146.80",
+            "employer_amount": "213.52",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "133.45",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "2669.00",
+        "employer_contributions_total": "346.97"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "2949.00",
+      "chargeable_income": "2802.20",
+      "paye_tax": "381.14",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "2669.00",
+      "ssnit_employee": "146.80",
+      "ssnit_employer": "346.97",
+      "ssnit_tier1_payable": "360.32",
+      "tier2_payable": "133.45",
+      "total_employer_cost": "3295.97",
+      "employee_no": "EMP0025",
+      "first_name": "Nii",
+      "last_name": "Agyeman"
+    },
+    {
+      "id": "c31af4aa-62d0-4949-b9c9-b1c0aaea791c",
+      "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+      "payroll_run_id": "f8f8aca0-1fb1-4ac7-8365-6fbbca6cbe2f",
+      "line_no": 26,
+      "employee_id": "50b13a0c-5947-4177-9d91-d3bbe10ce7f4",
+      "base_salary": "2412.00",
+      "total_earnings": "240.00",
+      "total_deductions": "484.29",
+      "gross_pay": "2652.00",
+      "net_pay": "2167.71",
+      "currency": "GHS",
+      "breakdown_json": {
+        "ghana": {
+          "paye": {
+            "method": "resident_graduated",
+            "bonusTax": "0.00",
+            "finalTax": "0.00",
+            "totalTax": "331.63",
+            "overtimeTax": "0.00",
+            "graduatedTax": "331.63",
+            "chargeableIncome": "2519.34",
+            "bonusExcessAmount": "0.00",
+            "bonusConcessionAmount": "0.00"
+          },
+          "bonus": "0.00",
+          "pension": {
+            "tier2Payable": "120.60",
+            "insurableEarnings": "2412.00",
+            "ssnitTier1Payable": "325.62",
+            "totalContribution": "446.22",
+            "employeeContribution": "132.66",
+            "employerContribution": "313.56"
+          },
+          "overtime": "0.00",
+          "rule_versions": {
+            "paye": "5b777610-d589-4155-a71a-622a279e5322",
+            "pension": "6bc6b24a-edc5-44c0-98a1-d3683df0d1a7"
+          },
+          "tax_residency": "resident",
+          "approved_relief": "0.00",
+          "regular_earnings": "240.00",
+          "non_taxable_earnings": "0.00",
+          "worker_classification": "regular"
+        },
+        "benefits": [],
+        "earnings": [
+          {
+            "code": "TRANSPORT",
+            "amount": "240.00",
+            "component_id": "5c697269-ce07-4ff3-b289-855cc1c66e89",
+            "ghana_category": "regular"
+          }
+        ],
+        "statutory": [
+          {
+            "code": "GH_PAYE",
+            "name": "Ghana PAYE",
+            "rule_type": "income_tax",
+            "employee_amount": "331.63",
+            "employer_amount": "0.00",
+            "expense_account_id": null,
+            "liability_account_id": "471048cd-f556-4094-baef-b6abc550cea7"
+          },
+          {
+            "code": "GH_SSNIT_TIER1",
+            "name": "SSNIT Tier 1/NHIA remittance",
+            "rule_type": "social_security",
+            "employee_amount": "132.66",
+            "employer_amount": "192.96",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "26799ccf-65e2-4c84-b35f-8a6a6f0d2603"
+          },
+          {
+            "code": "GH_TIER2",
+            "name": "Mandatory Tier 2 pension",
+            "rule_type": "pension",
+            "employee_amount": "0.00",
+            "employer_amount": "120.60",
+            "expense_account_id": "d4b7f343-4def-46a7-9f7a-3f20d85eb73c",
+            "liability_account_id": "ccc43459-4541-4c62-a1c5-06bd6171d34a"
+          }
+        ],
+        "deductions": [
+          {
+            "code": "WELFARE",
+            "amount": "20.00",
+            "component_id": "0ee06d63-b22a-4b10-9fb1-b470201a75c0",
+            "ghana_category": "other_deduction",
+            "liability_account_id": "654c3832-3410-4f64-95f6-4f3ef7682d0e"
+          }
+        ],
+        "base_salary": "2412.00",
+        "employer_contributions_total": "313.56"
+      },
+      "created_at": "2026-12-21T10:50:02.565Z",
+      "updated_at": "2026-12-21T10:50:02.565Z",
+      "taxable_earnings": "2652.00",
+      "chargeable_income": "2519.34",
+      "paye_tax": "331.63",
+      "bonus_tax": "0.00",
+      "overtime_tax": "0.00",
+      "insurable_earnings": "2412.00",
+      "ssnit_employee": "132.66",
+      "ssnit_employer": "313.56",
+      "ssnit_tier1_payable": "325.62",
+      "tier2_payable": "120.60",
+      "total_employer_cost": "2965.56",
+      "employee_no": "EMP0026",
+      "first_name": "Kofi",
+      "last_name": "Opoku"
+    }
+  ],
+  "related": {
+    "journal": null
+  },
+  "meta": {
+    "status": "calculated"
+  }
+}

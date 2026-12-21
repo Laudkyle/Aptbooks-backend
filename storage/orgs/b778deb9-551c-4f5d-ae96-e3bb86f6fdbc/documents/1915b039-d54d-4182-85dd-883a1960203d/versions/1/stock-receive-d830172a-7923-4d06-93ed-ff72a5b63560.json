@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "d830172a-7923-4d06-93ed-ff72a5b63560",
+  "snapshot_at": "2026-12-21T10:09:50.563Z",
+  "header": {
+    "id": "d830172a-7923-4d06-93ed-ff72a5b63560",
+    "txnType": "receipt",
+    "txnDate": "2026-07-20T00:00:00.000Z",
+    "periodId": "abead846-41da-4f61-bf4d-ab3f1add3879",
+    "reference": "BILL-000226",
+    "memo": "Goods received from Interplast Ghana Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "d2ee177d-0ed3-49b8-8258-3f0532578dc0",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "afca23bc-08e0-4e17-a237-9273a3cce04c",
+      "itemId": "bc2ffa74-8e8e-446a-a327-1d26dd747ea2",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 228,
+      "direction": null,
+      "unitCost": 82,
+      "extendedCost": null
+    },
+    {
+      "id": "49d6a0f8-1954-44e0-8d03-4ffad65af7d0",
+      "itemId": "995b06af-742b-4666-be41-abe5f157330c",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 276,
+      "direction": null,
+      "unitCost": 590,
+      "extendedCost": null
+    },
+    {
+      "id": "9ae336d4-946c-4c75-980c-815365c4ea57",
+      "itemId": "047e872f-d362-4457-a014-6b676ec7ae8f",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 171,
+      "direction": null,
+      "unitCost": 38,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

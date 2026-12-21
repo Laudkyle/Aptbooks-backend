@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_adjustment",
+  "entity_id": "03f6e94b-e9c5-4ca3-84ac-7124be142f2b",
+  "snapshot_at": "2026-12-21T08:04:40.058Z",
+  "header": {
+    "id": "03f6e94b-e9c5-4ca3-84ac-7124be142f2b",
+    "txnType": "adjustment",
+    "txnDate": "2026-07-31T00:00:00.000Z",
+    "periodId": "8e75f9fb-2c21-49ba-af4e-64eae8b4eb64",
+    "reference": "COUNT-2026-07",
+    "memo": "Month-end count variance (damaged/expired)",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "d49eec5c-d64c-458d-bc81-ab92adea8573",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "1c340a09-02a9-4389-ad5a-738ce3930644",
+      "itemId": "379ed624-afcf-487d-926f-e8799ad90d28",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 2,
+      "direction": "decrease",
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

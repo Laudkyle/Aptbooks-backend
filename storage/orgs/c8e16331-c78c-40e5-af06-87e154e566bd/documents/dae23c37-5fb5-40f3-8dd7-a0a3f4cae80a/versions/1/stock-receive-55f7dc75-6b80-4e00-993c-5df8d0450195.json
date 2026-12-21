@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "55f7dc75-6b80-4e00-993c-5df8d0450195",
+  "snapshot_at": "2026-12-21T07:36:01.828Z",
+  "header": {
+    "id": "55f7dc75-6b80-4e00-993c-5df8d0450195",
+    "txnType": "receipt",
+    "txnDate": "2026-03-04T00:00:00.000Z",
+    "periodId": "d5cb7688-2271-4ebc-af15-f2825ada6fa6",
+    "reference": "BILL-000071",
+    "memo": "Goods received from Ghana Cocoa Processing Co",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "7dbcdeb8-1945-45df-8a13-a32fbf70e617",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "d958f2b6-a134-48d5-8d3f-0bd5af231d94",
+      "itemId": "288a2cb6-57e3-4118-b618-ab5622d9766a",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 211,
+      "direction": null,
+      "unitCost": 135,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "fa32e8b7-d104-4da4-8a33-7ff399259283",
+  "snapshot_at": "2026-12-21T10:03:56.486Z",
+  "header": {
+    "id": "fa32e8b7-d104-4da4-8a33-7ff399259283",
+    "txnType": "receipt",
+    "txnDate": "2026-06-24T00:00:00.000Z",
+    "periodId": "63532815-c3b2-45bd-bd4a-d6ae3449d880",
+    "reference": "BILL-000074",
+    "memo": "Goods received from Ghana Cocoa Processing Co",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "d2ee177d-0ed3-49b8-8258-3f0532578dc0",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "45ee4d46-5a9a-44d3-aecd-47b497d219b2",
+      "itemId": "ee3901a9-3a0d-4131-8169-48e60b6390c4",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 152,
+      "direction": null,
+      "unitCost": 160,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "b77b55b9-952e-4bf4-9974-52d96757073a",
+  "snapshot_at": "2026-12-21T10:18:07.108Z",
+  "header": {
+    "id": "b77b55b9-952e-4bf4-9974-52d96757073a",
+    "txnType": "receipt",
+    "txnDate": "2026-07-23T00:00:00.000Z",
+    "periodId": "8add0eaa-8db6-47ee-b666-d3a71f14192d",
+    "reference": "BILL-000201",
+    "memo": "Goods received from Interplast Ghana Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "336b51bd-8caf-4300-a6aa-f8b5c2206aed",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "5c042290-1555-44f4-a3ec-83ade2468e60",
+      "itemId": "bb5a6a65-8de6-4cba-8dc1-961bb0dd4ae6",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 218,
+      "direction": null,
+      "unitCost": 160,
+      "extendedCost": null
+    },
+    {
+      "id": "f9e72487-64c4-45e5-a048-a6f5f94a4b17",
+      "itemId": "86ef7cae-c878-4d27-8aa0-c6b4daaebf01",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 295,
+      "direction": null,
+      "unitCost": 280,
+      "extendedCost": null
+    },
+    {
+      "id": "2500d0d9-f5dc-40dd-86e6-49542542236f",
+      "itemId": "c318f6aa-4593-4e5d-9984-274f1dfff9db",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 196,
+      "direction": null,
+      "unitCost": 135,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

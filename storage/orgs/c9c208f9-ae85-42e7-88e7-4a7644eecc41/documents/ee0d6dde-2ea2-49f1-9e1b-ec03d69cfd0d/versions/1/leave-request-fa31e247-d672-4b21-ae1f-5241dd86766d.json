@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "entity_type": "leave_request",
+  "entity_id": "fa31e247-d672-4b21-ae1f-5241dd86766d",
+  "snapshot_at": "2026-12-21T07:40:11.887Z",
+  "header": {
+    "id": "fa31e247-d672-4b21-ae1f-5241dd86766d",
+    "organization_id": "c9c208f9-ae85-42e7-88e7-4a7644eecc41",
+    "employee_id": "5ea757de-f1c0-4f32-b6b8-dceef354a923",
+    "leave_type_id": "e8e06f00-642e-4bb0-ad1e-40c619d83655",
+    "start_date": "2026-04-05T00:00:00.000Z",
+    "end_date": "2026-04-13T00:00:00.000Z",
+    "days": "9.00",
+    "reason": "Personal",
+    "status": "draft",
+    "document_id": null,
+    "created_by_user_id": "97193b75-fada-415c-9418-b65a85219dbf",
+    "created_at": "2026-12-21T07:40:11.861Z",
+    "updated_at": null,
+    "workflow_document_id": null,
+    "employee_no": "EMP0005",
+    "first_name": "Abena",
+    "last_name": "Ofori",
+    "leave_type_code": "ANNUAL",
+    "leave_type_name": "Annual Leave"
+  },
+  "lines": [],
+  "related": {
+    "employee_id": "5ea757de-f1c0-4f32-b6b8-dceef354a923",
+    "leave_type_id": "e8e06f00-642e-4bb0-ad1e-40c619d83655"
+  },
+  "meta": {
+    "status": "draft",
+    "start_date": "2026-04-05T00:00:00.000Z",
+    "end_date": "2026-04-13T00:00:00.000Z",
+    "days": "9.00"
+  }
+}

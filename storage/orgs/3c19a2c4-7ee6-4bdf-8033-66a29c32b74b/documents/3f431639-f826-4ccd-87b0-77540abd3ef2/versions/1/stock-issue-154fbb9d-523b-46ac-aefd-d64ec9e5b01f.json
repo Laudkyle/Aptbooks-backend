@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "154fbb9d-523b-46ac-aefd-d64ec9e5b01f",
+  "snapshot_at": "2026-12-20T17:16:09.656Z",
+  "header": {
+    "id": "154fbb9d-523b-46ac-aefd-d64ec9e5b01f",
+    "txnType": "issue",
+    "txnDate": "2026-03-24T00:00:00.000Z",
+    "periodId": "197bf20a-4ca9-430d-a0a9-dd04a96a7502",
+    "reference": "SALES-2026-03-24",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "de07108e-0912-466b-9a84-531b54a86d31",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "4c7eac4b-687d-4baf-b823-f77498e06121",
+      "itemId": "0bf92e34-f53c-4a13-a019-d1bae402c8e8",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 49,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "8c612858-e8d5-4d50-8f17-69b33cea5571",
+      "itemId": "6aa1f4d4-4bef-4928-96ad-f3fa671d28b9",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 3,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "67531280-edb8-4e1d-9173-9eae75bdd2c2",
+      "itemId": "aa26576e-26dd-4397-882b-f259e703ee00",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 40,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "a64c63d3-80b7-4579-a092-1a1e3d66fff0",
+      "itemId": "b46d6c23-0835-4e37-ad10-7d735b8ef965",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 74,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "551ce9ab-9b0b-42a2-9462-6ef5fe9360f2",
+      "itemId": "41783219-bfdf-4b89-abb8-49a894a10bed",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 18,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "e42240b8-6082-400c-8c62-60ff83e11309",
+      "itemId": "3a562c4e-318c-4ff2-8909-2655b32d90b2",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 83,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "841d7d7b-fd72-4f67-b375-95ec636609bd",
+      "itemId": "3fbb0071-6311-4172-be92-f0f21bbab186",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 21,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "f4ee02f9-218a-4525-a37f-563b9386ea14",
+      "itemId": "173fa332-9540-4ecb-bca8-3e7657b83ad7",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 16,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "7518523d-f349-49c6-8f0e-615c583f9815",
+      "itemId": "5fececf0-4212-4278-94b8-fa1e0acbdaf2",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 58,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "075f63bf-cdc7-4113-9ae3-9f3d8c950560",
+      "itemId": "830d71df-6fa2-405e-be63-6f7f2f0e4899",
+      "sku": "DRINK-CTN",
+      "name": "Malt Drink (crate)",
+      "quantity": 1,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

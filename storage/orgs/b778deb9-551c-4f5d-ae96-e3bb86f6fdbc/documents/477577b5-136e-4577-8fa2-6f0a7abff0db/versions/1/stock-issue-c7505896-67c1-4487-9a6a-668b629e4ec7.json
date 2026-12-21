@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "c7505896-67c1-4487-9a6a-668b629e4ec7",
+  "snapshot_at": "2026-12-21T10:09:31.647Z",
+  "header": {
+    "id": "c7505896-67c1-4487-9a6a-668b629e4ec7",
+    "txnType": "issue",
+    "txnDate": "2026-07-19T00:00:00.000Z",
+    "periodId": "abead846-41da-4f61-bf4d-ab3f1add3879",
+    "reference": "SALES-2026-07-19",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "d2ee177d-0ed3-49b8-8258-3f0532578dc0",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "f45a5976-d8b5-4e9b-9e0f-397a05a842a5",
+      "itemId": "4f8a5c34-cc50-495b-9668-c98a53d52260",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 5,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "b241a8db-29b3-4ec2-be37-d2845c22e0d2",
+      "itemId": "a5661fee-edbf-43fa-8224-c0eda6c618fe",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 8,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "3c042d40-2913-4ed1-98a2-db6e714657fb",
+      "itemId": "65fd72a9-c3e5-4ec5-ac39-e5e9113afbc0",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 3,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "c8b2bf4b-bc0c-4a3f-9090-589aff5863f9",
+      "itemId": "bc2ffa74-8e8e-446a-a327-1d26dd747ea2",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 44,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "c86e1c11-268c-4621-9ee5-48d1304c205d",
+      "itemId": "ee3901a9-3a0d-4131-8169-48e60b6390c4",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 28,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "a048e9f6-9755-46e9-b002-03a65cfd4c3e",
+      "itemId": "69cf553a-67d9-4027-b79e-458536457c44",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 38,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "be03b65f-dfc9-4510-8774-34b58c21db89",
+      "itemId": "995b06af-742b-4666-be41-abe5f157330c",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 21,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "483959c6-df0a-4bae-a3eb-706d23b01dff",
+      "itemId": "c2be5ff2-d949-4467-a820-81bac8113c63",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 1,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

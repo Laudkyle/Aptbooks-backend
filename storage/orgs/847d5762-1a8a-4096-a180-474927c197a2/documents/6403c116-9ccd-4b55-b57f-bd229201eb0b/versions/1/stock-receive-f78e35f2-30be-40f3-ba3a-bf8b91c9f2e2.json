@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "f78e35f2-30be-40f3-ba3a-bf8b91c9f2e2",
+  "snapshot_at": "2026-12-21T08:09:39.020Z",
+  "header": {
+    "id": "f78e35f2-30be-40f3-ba3a-bf8b91c9f2e2",
+    "txnType": "receipt",
+    "txnDate": "2026-08-31T00:00:00.000Z",
+    "periodId": "42d04afa-55d3-405b-bb40-1bc0be9278d7",
+    "reference": "BILL-001068",
+    "memo": "Goods received from Interplast Ghana Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "d49eec5c-d64c-458d-bc81-ab92adea8573",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "94edcb8b-7fcd-4a4a-8f69-d957b0c00edc",
+      "itemId": "5b902dcb-5f74-4c0e-a7c0-04cc1e5252bf",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 299,
+      "direction": null,
+      "unitCost": 95,
+      "extendedCost": null
+    },
+    {
+      "id": "86ae09a2-c12d-465d-a2b7-629cdcea8af4",
+      "itemId": "b4b41859-b0d3-4027-b7f0-e5a3c8ea64a1",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 309,
+      "direction": null,
+      "unitCost": 135,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

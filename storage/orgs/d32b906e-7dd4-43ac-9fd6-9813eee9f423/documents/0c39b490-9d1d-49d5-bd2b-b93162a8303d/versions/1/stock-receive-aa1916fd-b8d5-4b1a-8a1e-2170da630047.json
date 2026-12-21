@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "aa1916fd-b8d5-4b1a-8a1e-2170da630047",
+  "snapshot_at": "2026-12-21T07:44:20.170Z",
+  "header": {
+    "id": "aa1916fd-b8d5-4b1a-8a1e-2170da630047",
+    "txnType": "receipt",
+    "txnDate": "2026-02-27T00:00:00.000Z",
+    "periodId": "07dbc466-fb1c-422e-b839-665b7022db17",
+    "reference": "BILL-000038",
+    "memo": "Goods received from Kasapreko Company Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "49b79c1a-4cf9-4093-9110-c010e41e9747",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "619302de-8294-472e-a2e5-82ed6d46ae54",
+      "itemId": "f7152a28-ff40-4d7a-9e53-f9441f6dcb97",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 218,
+      "direction": null,
+      "unitCost": 420,
+      "extendedCost": null
+    },
+    {
+      "id": "784eadc1-59ff-4d5b-9ca8-bc280e11e349",
+      "itemId": "3d8967b0-f3b0-439e-be58-144a91663d05",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 201,
+      "direction": null,
+      "unitCost": 610,
+      "extendedCost": null
+    },
+    {
+      "id": "499e6f25-8f00-4c3b-abc1-0c59a7a79a6d",
+      "itemId": "3f00e33b-9dcd-4ffb-a043-41df7601e9fd",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 230,
+      "direction": null,
+      "unitCost": 82,
+      "extendedCost": null
+    },
+    {
+      "id": "3881c014-69d5-452f-beaa-fba65391dcae",
+      "itemId": "4b4736e5-8f87-4aba-8be2-f358b5971cb6",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 196,
+      "direction": null,
+      "unitCost": 95,
+      "extendedCost": null
+    },
+    {
+      "id": "da2815f3-54fd-4aa4-a0b1-97093b5b0d26",
+      "itemId": "cfd9311b-9376-4ba8-84aa-4d6369a11ef6",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 260,
+      "direction": null,
+      "unitCost": 280,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

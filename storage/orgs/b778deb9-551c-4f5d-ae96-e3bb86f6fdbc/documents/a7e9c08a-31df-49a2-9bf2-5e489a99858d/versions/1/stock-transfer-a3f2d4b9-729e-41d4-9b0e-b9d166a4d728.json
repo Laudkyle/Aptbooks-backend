@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_transfer",
+  "entity_id": "a3f2d4b9-729e-41d4-9b0e-b9d166a4d728",
+  "snapshot_at": "2026-12-21T10:08:41.120Z",
+  "header": {
+    "id": "a3f2d4b9-729e-41d4-9b0e-b9d166a4d728",
+    "txnType": "transfer",
+    "txnDate": "2026-07-15T00:00:00.000Z",
+    "periodId": "abead846-41da-4f61-bf4d-ab3f1add3879",
+    "reference": "TRF-2026-07-15",
+    "memo": "Weekly replenishment to Kumasi",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "d2ee177d-0ed3-49b8-8258-3f0532578dc0",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": {
+      "id": "eb3a4774-a6ca-4484-a00a-6fedc4ff1717",
+      "code": "KSI",
+      "name": "Kumasi Branch Store (Adum)"
+    }
+  },
+  "lines": [
+    {
+      "id": "6d86f443-83f7-4e3c-97fb-fadebe25fca1",
+      "itemId": "a5661fee-edbf-43fa-8224-c0eda6c618fe",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 45,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "63580e4a-35ca-4c8c-9dd8-a131a542badc",
+      "itemId": "bc2ffa74-8e8e-446a-a327-1d26dd747ea2",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 39,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "faf59982-c862-403f-91cb-86a2f1ada4be",
+      "itemId": "69cf553a-67d9-4027-b79e-458536457c44",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 48,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "80a201c3-ae76-4eba-a163-520066817953",
+      "itemId": "29ed3341-ba67-42a5-917d-51bdab9d4dd7",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 37,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

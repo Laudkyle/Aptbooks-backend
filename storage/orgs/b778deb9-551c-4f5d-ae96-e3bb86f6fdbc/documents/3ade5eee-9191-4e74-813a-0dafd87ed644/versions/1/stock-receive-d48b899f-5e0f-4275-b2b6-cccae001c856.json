@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "d48b899f-5e0f-4275-b2b6-cccae001c856",
+  "snapshot_at": "2026-12-21T10:02:10.394Z",
+  "header": {
+    "id": "d48b899f-5e0f-4275-b2b6-cccae001c856",
+    "txnType": "receipt",
+    "txnDate": "2026-06-15T00:00:00.000Z",
+    "periodId": "63532815-c3b2-45bd-bd4a-d6ae3449d880",
+    "reference": "BILL-000030",
+    "memo": "Goods received from Nestle Ghana Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "d2ee177d-0ed3-49b8-8258-3f0532578dc0",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "a69dfb3e-8dc9-4f94-80d1-2a233bd11934",
+      "itemId": "ee3901a9-3a0d-4131-8169-48e60b6390c4",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 263,
+      "direction": null,
+      "unitCost": 160,
+      "extendedCost": null
+    },
+    {
+      "id": "8e9a073a-2f4e-4fad-87d2-01991f36858c",
+      "itemId": "3df37f83-90ac-4111-af0e-6fe2dcac6993",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 282,
+      "direction": null,
+      "unitCost": 135,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

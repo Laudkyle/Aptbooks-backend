@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "a7683372-366e-40e9-a548-77d6c5645a7f",
+  "snapshot_at": "2026-12-21T10:15:53.394Z",
+  "header": {
+    "id": "a7683372-366e-40e9-a548-77d6c5645a7f",
+    "txnType": "issue",
+    "txnDate": "2026-07-12T00:00:00.000Z",
+    "periodId": "8add0eaa-8db6-47ee-b666-d3a71f14192d",
+    "reference": "SALES-2026-07-12",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "336b51bd-8caf-4300-a6aa-f8b5c2206aed",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "a97dc39f-04aa-40ad-9ac5-59ba12131a30",
+      "itemId": "cf1aa304-7a6b-42d2-b0f4-adc21ded4a4a",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 40,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "3406a011-5c49-4dc3-94f7-88b11f1dff47",
+      "itemId": "b1928596-4bdf-4c4e-a2da-33e876be58b0",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 11,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "c1fec766-42c5-4e68-badb-019a1f72aab7",
+      "itemId": "47c84da3-4861-4c46-9984-0217e9211d74",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 20,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "ba5e34a3-5985-4e14-b268-8d0526f3e874",
+      "itemId": "eaf46f6e-62f0-456a-ac07-df098be1ad6e",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 27,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "d8e5b254-12c7-4041-9dcc-e2b094b5a924",
+      "itemId": "ae3d37be-beb5-41e9-ab03-26e4e8177574",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 30,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "6d3c4159-08bd-43f9-92b2-986215772919",
+      "itemId": "86ef7cae-c878-4d27-8aa0-c6b4daaebf01",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 10,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "f5d3b1e4-7bc7-46cc-95d9-b5da4ae718ed",
+      "itemId": "6a7fa039-78fa-4a3e-900d-9542423f60b8",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 44,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "308b5f2c-4d39-40cd-a927-646a2c899ad8",
+      "itemId": "55bb3003-510c-4e27-9fa2-7aaae45443bb",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 2,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "d4b26bf0-3de0-41b9-9d62-7a58aa027470",
+      "itemId": "30d68914-9265-4c9e-ad2f-bf2d876616f2",
+      "sku": "DRINK-CTN",
+      "name": "Malt Drink (crate)",
+      "quantity": 29,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

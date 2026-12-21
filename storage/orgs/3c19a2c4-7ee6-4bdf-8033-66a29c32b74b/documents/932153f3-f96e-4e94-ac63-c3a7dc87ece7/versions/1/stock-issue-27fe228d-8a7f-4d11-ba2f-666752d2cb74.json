@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "27fe228d-8a7f-4d11-ba2f-666752d2cb74",
+  "snapshot_at": "2026-12-20T17:14:24.668Z",
+  "header": {
+    "id": "27fe228d-8a7f-4d11-ba2f-666752d2cb74",
+    "txnType": "issue",
+    "txnDate": "2026-03-02T00:00:00.000Z",
+    "periodId": "197bf20a-4ca9-430d-a0a9-dd04a96a7502",
+    "reference": "KSI-SALES-2026-03-02",
+    "memo": "Kumasi branch counter sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "74262cc7-6938-4c7a-adb2-f4f167e78f11",
+      "code": "KSI",
+      "name": "Kumasi Branch Store (Adum)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "a6d68d0a-82e0-4d64-831c-86cf1799dde2",
+      "itemId": "6aa1f4d4-4bef-4928-96ad-f3fa671d28b9",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 11,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "d6252e39-1860-42ed-8287-4813a7fe12ee",
+      "itemId": "9af22339-bc0e-4a69-8020-5bbfeecc3c92",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 5,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "c111ded3-e2f0-4212-8332-dfbfa9c10fcc",
+      "itemId": "42ab52bc-4893-40bf-960b-2b4d9f0e30f9",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 11,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "ccfcd5e4-82c2-4dca-922d-6452a01da9b6",
+      "itemId": "e636edc8-6b19-49cd-93b5-8b3b54220084",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 10,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

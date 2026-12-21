@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "5fd51be2-9bc5-4d94-b3fb-e445660f7d13",
+  "snapshot_at": "2026-12-21T10:19:52.042Z",
+  "header": {
+    "id": "5fd51be2-9bc5-4d94-b3fb-e445660f7d13",
+    "txnType": "issue",
+    "txnDate": "2026-07-31T00:00:00.000Z",
+    "periodId": "8add0eaa-8db6-47ee-b666-d3a71f14192d",
+    "reference": "SALES-2026-07-31",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "336b51bd-8caf-4300-a6aa-f8b5c2206aed",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "b14ad0db-fdf6-4f39-83c3-8c9514b62f25",
+      "itemId": "cf1aa304-7a6b-42d2-b0f4-adc21ded4a4a",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 45,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "8b771ae2-fead-4b61-80aa-0d736a423e93",
+      "itemId": "47c84da3-4861-4c46-9984-0217e9211d74",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 40,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "0451cc4c-3c7f-47a3-b259-8e0a46b1fc67",
+      "itemId": "eaf46f6e-62f0-456a-ac07-df098be1ad6e",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 7,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "2666b4ce-670c-4584-83a8-b64f439b7b96",
+      "itemId": "89ccf1c4-f112-4e2b-bd59-4ed7107af2de",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 126,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "05933c14-2e0b-4be3-94ca-fc861c11a46c",
+      "itemId": "5dcb3161-1f77-4344-803c-d435a446caa0",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 28,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "23896477-e1a9-4b97-a900-e9788bc11cd1",
+      "itemId": "86ef7cae-c878-4d27-8aa0-c6b4daaebf01",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 38,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "c6763886-44fc-4417-90fe-a623098f32d1",
+      "itemId": "6a7fa039-78fa-4a3e-900d-9542423f60b8",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 25,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "17afa74e-e721-4f1b-aa7f-5c5a67f0ab57",
+      "itemId": "8675a6d7-b462-4e88-ab57-64e7d711c5b2",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 24,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "268ee0a1-f75d-40ac-86b9-a34e5958d6bf",
+      "itemId": "55bb3003-510c-4e27-9fa2-7aaae45443bb",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 3,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "09975d5b-5a70-49ce-baf3-29c236a4f5f2",
+      "itemId": "15b71b5e-f5ba-475c-86da-d759ad38b8d9",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 27,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "3aaa7c3c-028b-42b2-a7eb-7cbed44296d1",
+      "itemId": "30d68914-9265-4c9e-ad2f-bf2d876616f2",
+      "sku": "DRINK-CTN",
+      "name": "Malt Drink (crate)",
+      "quantity": 42,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "3f9a5301-6a53-4041-b027-b3a22d253943",
+  "snapshot_at": "2026-12-21T10:06:01.682Z",
+  "header": {
+    "id": "3f9a5301-6a53-4041-b027-b3a22d253943",
+    "txnType": "receipt",
+    "txnDate": "2026-07-03T00:00:00.000Z",
+    "periodId": "abead846-41da-4f61-bf4d-ab3f1add3879",
+    "reference": "BILL-000132",
+    "memo": "Goods received from Unilever Ghana Distributors",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "d2ee177d-0ed3-49b8-8258-3f0532578dc0",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "e7e1bbe0-c9bb-41af-9484-d684187e85cd",
+      "itemId": "4337fe64-2079-45f4-8cc0-2bcdd8c32312",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 298,
+      "direction": null,
+      "unitCost": 38,
+      "extendedCost": null
+    },
+    {
+      "id": "6f8f5659-f35c-463e-995c-69bc0fbf4420",
+      "itemId": "bc2ffa74-8e8e-446a-a327-1d26dd747ea2",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 215,
+      "direction": null,
+      "unitCost": 82,
+      "extendedCost": null
+    },
+    {
+      "id": "f3384c40-4345-472a-b51b-8e66fb9f3417",
+      "itemId": "ee3901a9-3a0d-4131-8169-48e60b6390c4",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 238,
+      "direction": null,
+      "unitCost": 160,
+      "extendedCost": null
+    },
+    {
+      "id": "afa4055c-59d8-4b5a-8ecc-ad6c7f4bd570",
+      "itemId": "3df37f83-90ac-4111-af0e-6fe2dcac6993",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 265,
+      "direction": null,
+      "unitCost": 135,
+      "extendedCost": null
+    },
+    {
+      "id": "62006672-252c-4537-bc92-57f0f776165c",
+      "itemId": "995b06af-742b-4666-be41-abe5f157330c",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 223,
+      "direction": null,
+      "unitCost": 590,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

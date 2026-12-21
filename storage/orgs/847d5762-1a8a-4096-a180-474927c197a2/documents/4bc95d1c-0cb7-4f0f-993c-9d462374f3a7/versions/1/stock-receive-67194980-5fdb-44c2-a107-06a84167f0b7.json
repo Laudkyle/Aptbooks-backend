@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "67194980-5fdb-44c2-a107-06a84167f0b7",
+  "snapshot_at": "2026-12-21T08:07:34.662Z",
+  "header": {
+    "id": "67194980-5fdb-44c2-a107-06a84167f0b7",
+    "txnType": "receipt",
+    "txnDate": "2026-08-17T00:00:00.000Z",
+    "periodId": "42d04afa-55d3-405b-bb40-1bc0be9278d7",
+    "reference": "BILL-000988",
+    "memo": "Goods received from B5 Plus Steel Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "d49eec5c-d64c-458d-bc81-ab92adea8573",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "d3f210b3-827e-43d8-a6e8-d16649170dbc",
+      "itemId": "ae7b3b4f-cf2b-492e-aa34-0ca7a5bc7905",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 185,
+      "direction": null,
+      "unitCost": 280,
+      "extendedCost": null
+    },
+    {
+      "id": "7538b7d5-69cd-44dc-aefc-b467913f7e56",
+      "itemId": "b4b41859-b0d3-4027-b7f0-e5a3c8ea64a1",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 307,
+      "direction": null,
+      "unitCost": 135,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

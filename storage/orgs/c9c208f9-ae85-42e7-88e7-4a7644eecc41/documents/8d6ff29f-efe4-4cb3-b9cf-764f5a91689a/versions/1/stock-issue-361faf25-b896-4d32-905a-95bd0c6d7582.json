@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "361faf25-b896-4d32-905a-95bd0c6d7582",
+  "snapshot_at": "2026-12-21T07:39:37.116Z",
+  "header": {
+    "id": "361faf25-b896-4d32-905a-95bd0c6d7582",
+    "txnType": "issue",
+    "txnDate": "2026-03-09T00:00:00.000Z",
+    "periodId": "05d383f9-216c-441a-ae8c-2056c12ea2f5",
+    "reference": "SALES-2026-03-09",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "05d4eab4-a953-4b64-ad18-ed627646f6b8",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "20186a24-8f1c-4210-97b6-6c00dfba7bb8",
+      "itemId": "465fdcfe-d14e-4aed-868e-79c5a946ddd7",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 83,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "8da8f14d-21e4-48d0-ac0e-e01278fc3e9a",
+      "itemId": "31a2c577-ef04-43e2-a4e9-ea9a7487925c",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 34,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "b2485389-f021-4bc7-bede-b492066c9718",
+      "itemId": "dfbd52c4-3bff-4335-b49e-60107337be32",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 30,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "17a708bf-013e-4c42-8acd-5fa8a2e1bc67",
+      "itemId": "514a0086-4018-4e85-a6c0-910abbd045bc",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 26,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "633c13d7-a65c-4c08-9397-156efcef8a98",
+      "itemId": "3b3aca2e-cdf3-4a72-9ad4-44b7f8a5a507",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 20,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "51bcbb79-5f08-4388-bddd-b3c7d158961b",
+      "itemId": "9500746d-977a-4d24-ae42-859e0704da80",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 40,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "0bd30316-187c-4dd6-a24a-74d8f1eb21c3",
+      "itemId": "3677e017-5cf6-49d0-92dd-ebb5e5ce3223",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 50,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "b5b23611-c8d4-4ce5-8308-213200e142be",
+      "itemId": "036c102c-4efc-456a-8f88-379cd6507d5a",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 38,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "66eb9675-eda8-4084-970a-7a2ddd9b85e3",
+      "itemId": "c48f5767-4630-4c89-ab98-855e02d51392",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 32,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "cd91a88f-cf6b-4050-b4dd-8c7154285a4f",
+      "itemId": "75c21955-e4da-4833-8399-fcc7ec89c39d",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 8,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "7bec5614-e2ce-44b9-a8d3-50bdc15ceae7",
+      "itemId": "ff70a171-b451-4f55-a79e-1950db1d003c",
+      "sku": "DRINK-CTN",
+      "name": "Malt Drink (crate)",
+      "quantity": 52,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

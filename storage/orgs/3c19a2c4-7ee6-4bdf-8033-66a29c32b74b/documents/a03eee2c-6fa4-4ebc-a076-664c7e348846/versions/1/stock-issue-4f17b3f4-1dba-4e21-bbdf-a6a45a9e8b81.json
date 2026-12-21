@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "4f17b3f4-1dba-4e21-bbdf-a6a45a9e8b81",
+  "snapshot_at": "2026-12-20T17:15:12.282Z",
+  "header": {
+    "id": "4f17b3f4-1dba-4e21-bbdf-a6a45a9e8b81",
+    "txnType": "issue",
+    "txnDate": "2026-03-13T00:00:00.000Z",
+    "periodId": "197bf20a-4ca9-430d-a0a9-dd04a96a7502",
+    "reference": "SALES-2026-03-13",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "de07108e-0912-466b-9a84-531b54a86d31",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "bb3863ed-3399-4ced-9461-b6c935fd2b5e",
+      "itemId": "0bf92e34-f53c-4a13-a019-d1bae402c8e8",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 51,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "ef72ac4a-fce9-48c0-bfe1-432e4266245d",
+      "itemId": "6aa1f4d4-4bef-4928-96ad-f3fa671d28b9",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 52,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "76c6c25b-c607-4f5c-bef7-d887233ebb1c",
+      "itemId": "9af22339-bc0e-4a69-8020-5bbfeecc3c92",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 81,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "6f412f43-d985-4ed1-892a-50999d13655b",
+      "itemId": "42ab52bc-4893-40bf-960b-2b4d9f0e30f9",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 36,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "4ca82009-b623-4ca3-adc3-171c9973c2c1",
+      "itemId": "e636edc8-6b19-49cd-93b5-8b3b54220084",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 20,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "d8e326bb-c50d-4925-97d6-ec2a40d8b716",
+      "itemId": "1e6a4afd-f5c8-4b7a-ba9a-8ff6c418268e",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 59,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "02e01957-e1bb-429e-815e-12f30faf1a40",
+      "itemId": "aa26576e-26dd-4397-882b-f259e703ee00",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 20,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "ecec7e35-4cb1-42b8-a78b-3c6686f29a4f",
+      "itemId": "b46d6c23-0835-4e37-ad10-7d735b8ef965",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 39,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "3fc59eb8-991d-4c16-8e5c-d2e260933435",
+      "itemId": "41783219-bfdf-4b89-abb8-49a894a10bed",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 37,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "514cd219-5d20-4ebc-b236-855596349f10",
+      "itemId": "eed3c772-afb8-4a75-9fae-f9642939eab4",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 5,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "223dfa63-625d-4f2a-ab59-bcaffecbbc97",
+      "itemId": "5fececf0-4212-4278-94b8-fa1e0acbdaf2",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 16,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "bb4eeae7-c4d8-4f8d-aa5d-0d0050456c7a",
+      "itemId": "c31303ba-50c5-4ea0-bddb-d0aa81af181a",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 37,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "8dbba329-b870-4a9f-a90c-a0e00c5541a7",
+      "itemId": "830d71df-6fa2-405e-be63-6f7f2f0e4899",
+      "sku": "DRINK-CTN",
+      "name": "Malt Drink (crate)",
+      "quantity": 32,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

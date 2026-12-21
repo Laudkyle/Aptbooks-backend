@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "0960923c-2d82-415b-814e-ac463e4cf5be",
+  "snapshot_at": "2026-12-20T17:23:23.674Z",
+  "header": {
+    "id": "0960923c-2d82-415b-814e-ac463e4cf5be",
+    "txnType": "receipt",
+    "txnDate": "2026-03-12T00:00:00.000Z",
+    "periodId": "3b342ac3-ee7a-4616-b139-f577651b5935",
+    "reference": "BILL-000106",
+    "memo": "Goods received from Fan Milk Distributors",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "6d345021-2bfa-48af-b781-f930f45002f6",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "3bed3f78-dc83-4909-a831-98190caf189d",
+      "itemId": "fbb1e616-5937-446f-9e3f-7529d79ab41f",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 275,
+      "direction": null,
+      "unitCost": 38,
+      "extendedCost": null
+    },
+    {
+      "id": "2dd70595-0c46-4f31-b015-318d202e3b92",
+      "itemId": "17fe678b-f138-4251-9469-baab0beaf501",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 157,
+      "direction": null,
+      "unitCost": 135,
+      "extendedCost": null
+    },
+    {
+      "id": "ff069a63-88af-422e-a5cb-a80298f0673e",
+      "itemId": "af8c1763-d3a8-4f35-aa58-c2b2cef8c96c",
+      "sku": "DRINK-CTN",
+      "name": "Malt Drink (crate)",
+      "quantity": 264,
+      "direction": null,
+      "unitCost": 145,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

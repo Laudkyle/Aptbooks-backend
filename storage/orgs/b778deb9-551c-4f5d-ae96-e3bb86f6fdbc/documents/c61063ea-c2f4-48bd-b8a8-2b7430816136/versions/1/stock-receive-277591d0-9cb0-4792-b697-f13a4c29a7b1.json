@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "277591d0-9cb0-4792-b697-f13a4c29a7b1",
+  "snapshot_at": "2026-12-21T10:04:11.266Z",
+  "header": {
+    "id": "277591d0-9cb0-4792-b697-f13a4c29a7b1",
+    "txnType": "receipt",
+    "txnDate": "2026-06-25T00:00:00.000Z",
+    "periodId": "63532815-c3b2-45bd-bd4a-d6ae3449d880",
+    "reference": "BILL-000080",
+    "memo": "Goods received from Ghana Cocoa Processing Co",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "d2ee177d-0ed3-49b8-8258-3f0532578dc0",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "50a1cf1a-9bdb-407d-8583-0c7b0ef0976b",
+      "itemId": "4337fe64-2079-45f4-8cc0-2bcdd8c32312",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 178,
+      "direction": null,
+      "unitCost": 38,
+      "extendedCost": null
+    },
+    {
+      "id": "cd089e69-1d12-49c4-b24f-856c0b573faa",
+      "itemId": "bc2ffa74-8e8e-446a-a327-1d26dd747ea2",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 208,
+      "direction": null,
+      "unitCost": 82,
+      "extendedCost": null
+    },
+    {
+      "id": "c3e7fa62-2b3a-4e89-a49e-24113509220d",
+      "itemId": "047e872f-d362-4457-a014-6b676ec7ae8f",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 296,
+      "direction": null,
+      "unitCost": 38,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

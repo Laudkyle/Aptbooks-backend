@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "dd4406d0-fcbc-47c2-b0a7-9c677a5666c1",
+  "snapshot_at": "2026-12-21T10:14:34.826Z",
+  "header": {
+    "id": "dd4406d0-fcbc-47c2-b0a7-9c677a5666c1",
+    "txnType": "receipt",
+    "txnDate": "2026-07-04T00:00:00.000Z",
+    "periodId": "8add0eaa-8db6-47ee-b666-d3a71f14192d",
+    "reference": "BILL-000092",
+    "memo": "Goods received from Interplast Ghana Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "336b51bd-8caf-4300-a6aa-f8b5c2206aed",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "dcb0883d-b60e-4077-98ac-053a84f31a60",
+      "itemId": "86ef7cae-c878-4d27-8aa0-c6b4daaebf01",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 253,
+      "direction": null,
+      "unitCost": 280,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

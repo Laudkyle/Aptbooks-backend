@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "8ee12506-4ba5-4253-a5ac-f444951be306",
+  "snapshot_at": "2026-12-21T07:45:12.959Z",
+  "header": {
+    "id": "8ee12506-4ba5-4253-a5ac-f444951be306",
+    "txnType": "receipt",
+    "txnDate": "2026-03-12T00:00:00.000Z",
+    "periodId": "c9fccae0-1057-4259-a17d-38de2e7ff66a",
+    "reference": "BILL-000107",
+    "memo": "Goods received from Fan Milk Distributors",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "49b79c1a-4cf9-4093-9110-c010e41e9747",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "fc52b3bd-b98d-4936-9cbb-006e85012fd4",
+      "itemId": "50d0cd85-5b9d-4beb-a781-7cbda314aaf0",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 275,
+      "direction": null,
+      "unitCost": 38,
+      "extendedCost": null
+    },
+    {
+      "id": "1ec65f82-75ff-4582-9ddf-11c37e8e5a8c",
+      "itemId": "82586386-8811-402d-a50a-d259e530bf67",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 157,
+      "direction": null,
+      "unitCost": 135,
+      "extendedCost": null
+    },
+    {
+      "id": "0c958a37-7aa2-4d6b-9c72-21054b4879aa",
+      "itemId": "a7f0ade5-c9fb-4092-80e1-ecb6c5adfc5c",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 264,
+      "direction": null,
+      "unitCost": 38,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

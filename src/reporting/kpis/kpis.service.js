@@ -229,7 +229,8 @@ async function computeValues({ orgId, actorUserId, req, periodId, kpiDefinitionI
       value = toDecimal(await repo.getNormalisedAccountActual({ orgId, periodId, accountId: def.account_id }) || 0, "KPI value");
       meta = { ...meta, account_id: def.account_id };
     } else if (def.kpi_type === "EXPRESSION") {
-      const ast = def.expression;
+      // kpi_definitions.expression is a TEXT column, so the stored AST comes back as JSON text.
+      const ast = parseExpressionJson(def.expression);
       value = await evalAst({ orgId, periodId, ast, cache });
       meta = { ...meta, expression_kind: ast?.kind || null };
     } else {

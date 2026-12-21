@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "0af4b7f3-37ff-483f-89df-c9c47087c35b",
+  "snapshot_at": "2026-12-21T07:41:07.745Z",
+  "header": {
+    "id": "0af4b7f3-37ff-483f-89df-c9c47087c35b",
+    "txnType": "issue",
+    "txnDate": "2026-03-28T00:00:00.000Z",
+    "periodId": "05d383f9-216c-441a-ae8c-2056c12ea2f5",
+    "reference": "SALES-2026-03-28",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "05d4eab4-a953-4b64-ad18-ed627646f6b8",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "9005defa-60cf-4fe4-a881-2709f488163f",
+      "itemId": "dfbd52c4-3bff-4335-b49e-60107337be32",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 12,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "58f5ff53-58ac-473b-906d-6da7e365772a",
+      "itemId": "514a0086-4018-4e85-a6c0-910abbd045bc",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 1,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "eeade143-2f93-413f-8a78-2f5b26c8c37d",
+      "itemId": "e7752615-45dc-474d-af68-b4042b1ec98f",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 23,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "7731c1d1-6319-4843-9aba-8d53829c781c",
+      "itemId": "3b3aca2e-cdf3-4a72-9ad4-44b7f8a5a507",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 13,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "2740a91a-857a-4994-bbcb-e1a07df0d46e",
+      "itemId": "9500746d-977a-4d24-ae42-859e0704da80",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 26,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "2b62894b-0683-4335-a49f-c61c71974e06",
+      "itemId": "036c102c-4efc-456a-8f88-379cd6507d5a",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 50,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "6b4ab6ad-ad1e-467b-a9f6-0ceb8e9adfa9",
+      "itemId": "75c21955-e4da-4833-8399-fcc7ec89c39d",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 32,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "da56f4b5-c795-4e61-b72d-d0999a6ce87f",
+      "itemId": "ff70a171-b451-4f55-a79e-1950db1d003c",
+      "sku": "DRINK-CTN",
+      "name": "Malt Drink (crate)",
+      "quantity": 41,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

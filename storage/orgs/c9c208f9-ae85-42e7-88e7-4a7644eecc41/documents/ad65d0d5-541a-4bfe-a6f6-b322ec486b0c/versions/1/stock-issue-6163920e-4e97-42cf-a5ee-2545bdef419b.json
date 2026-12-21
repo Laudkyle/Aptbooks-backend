@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "6163920e-4e97-42cf-a5ee-2545bdef419b",
+  "snapshot_at": "2026-12-21T07:39:12.715Z",
+  "header": {
+    "id": "6163920e-4e97-42cf-a5ee-2545bdef419b",
+    "txnType": "issue",
+    "txnDate": "2026-03-02T00:00:00.000Z",
+    "periodId": "05d383f9-216c-441a-ae8c-2056c12ea2f5",
+    "reference": "SALES-2026-03-02",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "05d4eab4-a953-4b64-ad18-ed627646f6b8",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "929cc930-2603-4c2f-8aa4-774cae4e9cb4",
+      "itemId": "465fdcfe-d14e-4aed-868e-79c5a946ddd7",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 46,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "ea6736d5-8193-47c6-b85e-39738247c72f",
+      "itemId": "4fbef2ae-959c-408d-8642-ddc7a175ecc7",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 38,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "8675cb5d-11ed-40ac-b3d0-1ed1661c0db7",
+      "itemId": "31a2c577-ef04-43e2-a4e9-ea9a7487925c",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 72,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "858025e0-e193-4b6e-b49c-935b4f159a35",
+      "itemId": "dfbd52c4-3bff-4335-b49e-60107337be32",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 59,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "7404218b-aac4-4d91-ac63-fae0aaa555d6",
+      "itemId": "e7752615-45dc-474d-af68-b4042b1ec98f",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 62,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "59d9e831-2080-45bc-b1f6-fff687cdf437",
+      "itemId": "3b3aca2e-cdf3-4a72-9ad4-44b7f8a5a507",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 30,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "56131067-5ad5-4de7-b58f-cfeeac5faebe",
+      "itemId": "9500746d-977a-4d24-ae42-859e0704da80",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 60,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "b7804dc7-818c-4307-a069-bc1828ae8856",
+      "itemId": "3677e017-5cf6-49d0-92dd-ebb5e5ce3223",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 37,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "2d1dfeb7-bd5c-4d25-9696-2a4bfc38cf62",
+      "itemId": "036c102c-4efc-456a-8f88-379cd6507d5a",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 60,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "bfbb0ad3-0dcd-4341-884f-53221d5a7c7e",
+      "itemId": "72848e72-422a-42c3-a6ec-da8ed5eb38f4",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 8,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "dabb9b70-667b-4e93-9cce-9649efd78429",
+      "itemId": "75c21955-e4da-4833-8399-fcc7ec89c39d",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 94,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

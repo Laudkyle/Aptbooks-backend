@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_transfer",
+  "entity_id": "25e76f1a-9078-4413-8a7e-892ce58f2b4e",
+  "snapshot_at": "2026-12-21T08:41:54.808Z",
+  "header": {
+    "id": "25e76f1a-9078-4413-8a7e-892ce58f2b4e",
+    "txnType": "transfer",
+    "txnDate": "2026-03-04T00:00:00.000Z",
+    "periodId": "b32a383c-7242-4a60-a69d-be09f67af5ff",
+    "reference": "TRF-2026-03-04",
+    "memo": "Weekly replenishment to Kumasi",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "f91e2adb-a00c-415e-8194-7768e30d564d",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": {
+      "id": "d1369c1f-1a5f-4ce0-8f9f-232aa8dd4e05",
+      "code": "KSI",
+      "name": "Kumasi Branch Store (Adum)"
+    }
+  },
+  "lines": [
+    {
+      "id": "9ebca9f8-6088-419f-82b4-8476aa6a6470",
+      "itemId": "ecb2f865-1294-47a2-8de8-c996f564cec0",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 49,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "f6b7de92-8d00-42a4-9b4a-c93b64bdc6ec",
+      "itemId": "0aae8c60-980b-42ba-a62c-d476439bb74c",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 41,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "547a9b77-77e6-4458-8534-8e7c6d622b99",
+      "itemId": "bec57bf6-4685-4c09-a01f-8cee0e760773",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 41,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "fd50ec09-e121-49b1-842b-5daacdb52b19",
+      "itemId": "37af8d81-1205-4d87-9fe6-9f6f6fdf23fa",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 57,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

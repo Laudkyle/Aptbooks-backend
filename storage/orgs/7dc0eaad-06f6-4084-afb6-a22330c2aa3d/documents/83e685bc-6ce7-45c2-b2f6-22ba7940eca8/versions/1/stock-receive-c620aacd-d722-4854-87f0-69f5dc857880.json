@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "c620aacd-d722-4854-87f0-69f5dc857880",
+  "snapshot_at": "2026-12-21T10:17:01.082Z",
+  "header": {
+    "id": "c620aacd-d722-4854-87f0-69f5dc857880",
+    "txnType": "receipt",
+    "txnDate": "2026-07-17T00:00:00.000Z",
+    "periodId": "8add0eaa-8db6-47ee-b666-d3a71f14192d",
+    "reference": "BILL-000167",
+    "memo": "Goods received from Interplast Ghana Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "336b51bd-8caf-4300-a6aa-f8b5c2206aed",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "3ed906c8-e037-450f-8432-8dbda5080397",
+      "itemId": "cf1aa304-7a6b-42d2-b0f4-adc21ded4a4a",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 282,
+      "direction": null,
+      "unitCost": 420,
+      "extendedCost": null
+    },
+    {
+      "id": "3e071661-2175-4a2c-b5b7-c140c574eb65",
+      "itemId": "b1928596-4bdf-4c4e-a2da-33e876be58b0",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 313,
+      "direction": null,
+      "unitCost": 115,
+      "extendedCost": null
+    },
+    {
+      "id": "e75b9b6e-7507-4584-a94b-befe4d9a8c35",
+      "itemId": "a2adbe9b-7184-4e54-b55a-36c2c9d6ee49",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 317,
+      "direction": null,
+      "unitCost": 610,
+      "extendedCost": null
+    },
+    {
+      "id": "6562f184-b04a-4ab5-ac24-7fc1c13319af",
+      "itemId": "eaf46f6e-62f0-456a-ac07-df098be1ad6e",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 273,
+      "direction": null,
+      "unitCost": 82,
+      "extendedCost": null
+    },
+    {
+      "id": "fb4dd2d1-a0a6-4552-ae74-6327e61f814a",
+      "itemId": "c318f6aa-4593-4e5d-9984-274f1dfff9db",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 243,
+      "direction": null,
+      "unitCost": 135,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

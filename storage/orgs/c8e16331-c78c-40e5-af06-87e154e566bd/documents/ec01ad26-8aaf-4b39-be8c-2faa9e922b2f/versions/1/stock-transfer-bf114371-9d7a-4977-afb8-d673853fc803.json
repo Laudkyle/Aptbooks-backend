@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_transfer",
+  "entity_id": "bf114371-9d7a-4977-afb8-d673853fc803",
+  "snapshot_at": "2026-12-21T07:35:37.921Z",
+  "header": {
+    "id": "bf114371-9d7a-4977-afb8-d673853fc803",
+    "txnType": "transfer",
+    "txnDate": "2026-02-25T00:00:00.000Z",
+    "periodId": "020b44bd-fd9e-4944-a86f-b52480270ab6",
+    "reference": "TRF-2026-02-25",
+    "memo": "Weekly replenishment to Kumasi",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "7dbcdeb8-1945-45df-8a13-a32fbf70e617",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": {
+      "id": "506e5d64-267a-4b48-8c5f-1dd13b6e5550",
+      "code": "KSI",
+      "name": "Kumasi Branch Store (Adum)"
+    }
+  },
+  "lines": [
+    {
+      "id": "a4edc0d5-604d-4e95-b868-674e80f67b38",
+      "itemId": "038d19f6-cdcc-4b74-96c5-57b42a4d7625",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 42,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "8e830a66-6a8c-4b22-8402-39130a999347",
+      "itemId": "ec18fa53-b6eb-49ee-ba8c-58db49fea391",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 32,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "1d679ee0-4673-4548-99e3-a0ddec8c7ba7",
+      "itemId": "fbb75cf6-a23e-4cfe-881a-7d1272cd44f3",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 35,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "957c1098-8e9f-4b17-a160-ddcbd2df01b5",
+      "itemId": "88102814-3c1e-4ff6-b39a-1336e0136579",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 56,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

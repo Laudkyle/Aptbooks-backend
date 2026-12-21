@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "5a839c15-e6f5-426e-b36b-06cf3cb1c773",
+  "snapshot_at": "2026-12-21T10:14:54.781Z",
+  "header": {
+    "id": "5a839c15-e6f5-426e-b36b-06cf3cb1c773",
+    "txnType": "receipt",
+    "txnDate": "2026-07-06T00:00:00.000Z",
+    "periodId": "8add0eaa-8db6-47ee-b666-d3a71f14192d",
+    "reference": "BILL-000102",
+    "memo": "Goods received from B5 Plus Steel Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "336b51bd-8caf-4300-a6aa-f8b5c2206aed",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "a802602e-11a4-4cd8-b37d-eb7d11dba100",
+      "itemId": "eaf46f6e-62f0-456a-ac07-df098be1ad6e",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 318,
+      "direction": null,
+      "unitCost": 82,
+      "extendedCost": null
+    },
+    {
+      "id": "2d15ab2b-16f6-4109-80d6-20406d25bc4f",
+      "itemId": "89ccf1c4-f112-4e2b-bd59-4ed7107af2de",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 293,
+      "direction": null,
+      "unitCost": 95,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

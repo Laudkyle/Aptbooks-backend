@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_transfer",
+  "entity_id": "9b6bc2c4-de25-4fd2-b706-431e66f6474f",
+  "snapshot_at": "2026-12-20T17:29:41.211Z",
+  "header": {
+    "id": "9b6bc2c4-de25-4fd2-b706-431e66f6474f",
+    "txnType": "transfer",
+    "txnDate": "2026-03-04T00:00:00.000Z",
+    "periodId": "e6deb78f-d5ea-48fc-9ed1-d3b69acd08ca",
+    "reference": "TRF-2026-03-04",
+    "memo": "Weekly replenishment to Kumasi",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "1cd542be-dbab-4410-aaa4-828fc347e4e7",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": {
+      "id": "e7de7e1e-f8b4-422f-9962-edb31841049f",
+      "code": "KSI",
+      "name": "Kumasi Branch Store (Adum)"
+    }
+  },
+  "lines": [
+    {
+      "id": "39d831ff-1881-4f0b-a62b-628e3654f98b",
+      "itemId": "60de7503-8eea-4087-ada8-ade0d95d4324",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 41,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "2020952b-8c70-4e04-afeb-b8c807e0576d",
+      "itemId": "ef3c795b-5af1-497e-b8af-14068cc2c4b4",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 41,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "a832ae50-4a35-4802-b11b-60e0640ed290",
+      "itemId": "65335164-1cdf-45ed-99ab-4c82f91c0c50",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 57,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "75deb05c-e8a3-45b5-bdc5-612138edcc7c",
+      "itemId": "f1290071-aa9c-45a3-9a94-d6f96774f4e7",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 49,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

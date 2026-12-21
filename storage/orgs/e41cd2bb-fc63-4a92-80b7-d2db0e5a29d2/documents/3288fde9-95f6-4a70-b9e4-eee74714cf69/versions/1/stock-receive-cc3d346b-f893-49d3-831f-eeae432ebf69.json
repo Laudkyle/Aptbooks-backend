@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "cc3d346b-f893-49d3-831f-eeae432ebf69",
+  "snapshot_at": "2026-12-21T08:41:11.360Z",
+  "header": {
+    "id": "cc3d346b-f893-49d3-831f-eeae432ebf69",
+    "txnType": "receipt",
+    "txnDate": "2026-02-28T00:00:00.000Z",
+    "periodId": "8d9033f9-c203-4f78-96fc-de565c5708bf",
+    "reference": "BILL-000042",
+    "memo": "Goods received from Unilever Ghana Distributors",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "f91e2adb-a00c-415e-8194-7768e30d564d",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "e5a5060d-c672-4f73-822f-c3fa7502c67a",
+      "itemId": "81a4dd62-3c6e-4574-8481-99f6374d2303",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 257,
+      "direction": null,
+      "unitCost": 210,
+      "extendedCost": null
+    },
+    {
+      "id": "91bc7eae-fc54-4654-8e46-a7f710b5a6a7",
+      "itemId": "bec57bf6-4685-4c09-a01f-8cee0e760773",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 198,
+      "direction": null,
+      "unitCost": 135,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

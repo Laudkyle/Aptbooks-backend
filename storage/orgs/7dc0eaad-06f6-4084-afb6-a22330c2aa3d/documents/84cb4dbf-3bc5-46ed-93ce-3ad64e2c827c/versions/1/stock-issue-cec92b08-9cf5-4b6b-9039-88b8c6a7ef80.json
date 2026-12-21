@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "cec92b08-9cf5-4b6b-9039-88b8c6a7ef80",
+  "snapshot_at": "2026-12-21T10:14:34.391Z",
+  "header": {
+    "id": "cec92b08-9cf5-4b6b-9039-88b8c6a7ef80",
+    "txnType": "issue",
+    "txnDate": "2026-07-04T00:00:00.000Z",
+    "periodId": "8add0eaa-8db6-47ee-b666-d3a71f14192d",
+    "reference": "SALES-2026-07-04",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "336b51bd-8caf-4300-a6aa-f8b5c2206aed",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "e6e7760d-bb9f-4b10-a443-508fdf264b5b",
+      "itemId": "cf1aa304-7a6b-42d2-b0f4-adc21ded4a4a",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 2,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "02509f75-7500-4b07-8be8-f8ba5a32845d",
+      "itemId": "b1928596-4bdf-4c4e-a2da-33e876be58b0",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 63,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "93b31dff-467d-4a51-b503-a84d9d470722",
+      "itemId": "47c84da3-4861-4c46-9984-0217e9211d74",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 6,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "60badf68-c508-49bd-af14-0f5a50d4d692",
+      "itemId": "eaf46f6e-62f0-456a-ac07-df098be1ad6e",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 35,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "5e2f18ab-fa00-40bc-b676-f47b85ebe803",
+      "itemId": "5dcb3161-1f77-4344-803c-d435a446caa0",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 25,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "6d7b2843-bf3e-4d1e-9e52-887d47a802a4",
+      "itemId": "86ef7cae-c878-4d27-8aa0-c6b4daaebf01",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 37,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "ab9138ea-db9e-48c9-8816-b3e4a4aa00be",
+      "itemId": "c318f6aa-4593-4e5d-9984-274f1dfff9db",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 46,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

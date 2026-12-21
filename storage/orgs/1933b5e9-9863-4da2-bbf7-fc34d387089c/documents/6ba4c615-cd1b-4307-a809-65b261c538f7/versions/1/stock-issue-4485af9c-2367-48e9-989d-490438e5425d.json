@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "4485af9c-2367-48e9-989d-490438e5425d",
+  "snapshot_at": "2026-12-20T17:23:53.665Z",
+  "header": {
+    "id": "4485af9c-2367-48e9-989d-490438e5425d",
+    "txnType": "issue",
+    "txnDate": "2026-03-19T00:00:00.000Z",
+    "periodId": "3b342ac3-ee7a-4616-b139-f577651b5935",
+    "reference": "SALES-2026-03-19",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "6d345021-2bfa-48af-b781-f930f45002f6",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "76ffb271-536a-4877-9815-3c7c75d07d1a",
+      "itemId": "18452b2b-b723-4e75-8fb9-5981eccab287",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 37,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "25b53731-65be-49bd-a84e-185797e50004",
+      "itemId": "fbb1e616-5937-446f-9e3f-7529d79ab41f",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 8,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "e6c4617b-d11e-4675-a66a-4ac24ecd0505",
+      "itemId": "5e3ef9f3-beb8-4ac1-904a-c2cc3e89ec70",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 50,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "215cf290-5b86-41a7-a403-ca09a12916f7",
+      "itemId": "e403215c-c8ce-4eed-bdbd-3c8d463e2d6e",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 55,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "ac782b3f-c6bb-4d44-a9c2-23c557d79d55",
+      "itemId": "441df38a-0c4d-4598-8f32-74ca08106ab5",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 67,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "84c58719-7c9e-4a69-9fe5-5c61890815e4",
+      "itemId": "17fe678b-f138-4251-9469-baab0beaf501",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 29,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "74bbbecf-893e-4d97-abf8-87046d55592a",
+      "itemId": "c7d7a59a-0dc2-4f59-acc2-30457378a4ee",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 23,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "7675c523-88d5-48f9-bf38-0bd32138a548",
+      "itemId": "6d9899c1-8fb3-405b-9684-27c1e1b4866f",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 38,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "06f0cfef-ae44-43c0-9c6b-debf89312d36",
+  "snapshot_at": "2026-12-21T07:38:46.533Z",
+  "header": {
+    "id": "06f0cfef-ae44-43c0-9c6b-debf89312d36",
+    "txnType": "issue",
+    "txnDate": "2026-02-23T00:00:00.000Z",
+    "periodId": "61f2fa47-fcda-4d26-87ae-36ff72709a01",
+    "reference": "SALES-2026-02-23",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "05d4eab4-a953-4b64-ad18-ed627646f6b8",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "29ac0fbb-5dc6-4334-86ef-0375e9c01811",
+      "itemId": "465fdcfe-d14e-4aed-868e-79c5a946ddd7",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 47,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "d1c1ef08-530d-49c2-87e6-173c82d687a3",
+      "itemId": "4fbef2ae-959c-408d-8642-ddc7a175ecc7",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 22,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "ce63795d-7d10-40cf-a0b7-9a8ee8780fa0",
+      "itemId": "b91003b7-d144-4d18-8a66-3952a29f5bdf",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 40,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "97e005f1-7f94-4e0f-9149-6f1d64ace367",
+      "itemId": "e7752615-45dc-474d-af68-b4042b1ec98f",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 53,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "aadc3621-b487-49d0-a721-d9977bc7b7ef",
+      "itemId": "3b3aca2e-cdf3-4a72-9ad4-44b7f8a5a507",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 38,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "a4af596a-1e81-4709-a4d6-32f4a1515713",
+      "itemId": "3677e017-5cf6-49d0-92dd-ebb5e5ce3223",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 38,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "4779b9c1-a315-47dc-ba10-bb214365e212",
+      "itemId": "036c102c-4efc-456a-8f88-379cd6507d5a",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 18,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "7e844f52-be8f-4bb7-9cf6-e301744bbef8",
+      "itemId": "c48f5767-4630-4c89-ab98-855e02d51392",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 67,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "7b97dca1-8146-49e2-9edc-7720323b032f",
+      "itemId": "72848e72-422a-42c3-a6ec-da8ed5eb38f4",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 27,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "d1b755fb-5533-4013-bd0e-5a33403fba53",
+      "itemId": "ff70a171-b451-4f55-a79e-1950db1d003c",
+      "sku": "DRINK-CTN",
+      "name": "Malt Drink (crate)",
+      "quantity": 66,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

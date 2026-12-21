@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "83c0a89a-905d-4941-947c-87ed93d31711",
+  "snapshot_at": "2026-12-21T07:35:37.663Z",
+  "header": {
+    "id": "83c0a89a-905d-4941-947c-87ed93d31711",
+    "txnType": "issue",
+    "txnDate": "2026-02-25T00:00:00.000Z",
+    "periodId": "020b44bd-fd9e-4944-a86f-b52480270ab6",
+    "reference": "SALES-2026-02-25",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "7dbcdeb8-1945-45df-8a13-a32fbf70e617",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "54344f16-02a0-45cb-9faf-3be0e5ababb1",
+      "itemId": "cff8c83d-492e-4b05-8b21-1f18cc9feaa3",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 38,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "7c7f8198-0440-4991-a014-5d5acd423e23",
+      "itemId": "36952c03-aded-4830-ad2a-eb2cb7954d32",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 53,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "dbc35828-f25b-4760-acee-9156224a9edb",
+      "itemId": "038d19f6-cdcc-4b74-96c5-57b42a4d7625",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 35,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "101b5245-28db-4e0d-b78b-f29a17b578d2",
+      "itemId": "ec18fa53-b6eb-49ee-ba8c-58db49fea391",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 63,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "06d70518-24f0-4a21-9bc6-2e18778a3d46",
+      "itemId": "72044f9a-e5c2-434a-8320-adb0ae82ca09",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 7,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "8400be7b-e5ce-486c-b021-be37879ced3d",
+      "itemId": "f8ef58fb-5fec-41b8-826e-d9c8221f0703",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 43,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "f04344f0-acec-425e-bfd1-f58f88c77d60",
+      "itemId": "41d514f0-7c44-41c3-b1fa-3ddbd05e3202",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 17,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "0f55491b-5ef1-4e9d-bc73-e21018d7466e",
+      "itemId": "fbb75cf6-a23e-4cfe-881a-7d1272cd44f3",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 98,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "dd4f5101-5eba-4379-9338-2cc060d76d97",
+      "itemId": "88102814-3c1e-4ff6-b39a-1336e0136579",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 65,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "f58989fb-1410-4254-9d86-a3477afba2d3",
+      "itemId": "9ca48200-a421-4d4a-8d92-00d43fe8f9ce",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 33,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "f0437df0-413b-42de-9044-74883b8b3667",
+      "itemId": "43e1384a-f0b7-4bba-9e34-6188de9c0f90",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 54,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "b7df509a-6aa5-4332-8bda-9a257d1221f3",
+      "itemId": "5ad81204-38f3-48a4-975e-813182b1c766",
+      "sku": "DRINK-CTN",
+      "name": "Malt Drink (crate)",
+      "quantity": 29,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

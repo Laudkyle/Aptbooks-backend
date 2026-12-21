@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "20062e8c-8ab2-4f9f-ba06-9c756bad7269",
+  "snapshot_at": "2026-12-21T08:08:06.173Z",
+  "header": {
+    "id": "20062e8c-8ab2-4f9f-ba06-9c756bad7269",
+    "txnType": "receipt",
+    "txnDate": "2026-08-21T00:00:00.000Z",
+    "periodId": "42d04afa-55d3-405b-bb40-1bc0be9278d7",
+    "reference": "BILL-001017",
+    "memo": "Goods received from Interplast Ghana Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "d49eec5c-d64c-458d-bc81-ab92adea8573",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "a67f0135-1b95-4a24-9a32-4c581fa2de28",
+      "itemId": "6254d695-4f63-412a-af9a-41d9311f9ea3",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 279,
+      "direction": null,
+      "unitCost": 610,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

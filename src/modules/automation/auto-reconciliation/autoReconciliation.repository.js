@@ -2,7 +2,14 @@ const { pool } = require('../../../db/pool');
 function db(client) { return client || pool; }
 
 async function listProfiles(orgId) {
-  const { rows } = await pool.query(`SELECT * FROM automation_reconciliation_profiles WHERE organization_id=$1 ORDER BY created_at DESC`, [orgId]);
+  const { rows } = await pool.query(
+    `SELECT p.*, ba.code AS bank_account_code, ba.name AS bank_account_name
+     FROM automation_reconciliation_profiles p
+     LEFT JOIN bank_accounts ba ON ba.organization_id = p.organization_id AND ba.id = p.bank_account_id
+     WHERE p.organization_id=$1
+     ORDER BY p.created_at DESC`,
+    [orgId]
+  );
   return rows;
 }
 async function getProfile(orgId, id, client = null) {
@@ -59,6 +66,18 @@ async function listRuns(orgId, profileId) {
   const { rows } = await pool.query(`SELECT * FROM automation_reconciliation_runs WHERE organization_id=$1 AND profile_id=$2 ORDER BY created_at DESC`, [orgId, profileId]);
   return rows;
 }
+async function listOrgRuns(orgId, { profileId = null, limit = 50 } = {}) {
+  const { rows } = await pool.query(
+    `SELECT r.*, p.name AS profile_name, p.bank_account_id
+     FROM automation_reconciliation_runs r
+     JOIN automation_reconciliation_profiles p ON p.organization_id = r.organization_id AND p.id = r.profile_id
+     WHERE r.organization_id=$1 AND ($2::uuid IS NULL OR r.profile_id=$2::uuid)
+     ORDER BY r.created_at DESC
+     LIMIT $3`,
+    [orgId, profileId, Math.min(Math.max(Number(limit) || 50, 1), 200)]
+  );
+  return rows;
+}
 async function listResults(orgId, runId) {
   const { rows } = await pool.query(`SELECT * FROM automation_reconciliation_results WHERE organization_id=$1 AND run_id=$2 ORDER BY confidence_score DESC, created_at ASC`, [orgId, runId]);
   return rows;
@@ -77,4 +96,4 @@ async function listCandidateStatementLines(orgId, profile, client = null) {
   );
   return rows;
 }
-module.exports = { listProfiles, getProfile, createProfile, updateProfile, createRun, finishRun, addResult, listRuns, listResults, listCandidateStatementLines };
+module.exports = { listProfiles, getProfile, createProfile, updateProfile, createRun, finishRun, addResult, listRuns, listOrgRuns, listResults, listCandidateStatementLines };

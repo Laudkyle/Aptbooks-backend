@@ -14,7 +14,11 @@ const UNIT_COST_SCALE = FINANCIAL_SCALE.unitCost;
 const INVENTORY_VALUE_SCALE = 6;
 
 function units(value, scale) {
-  return parseDecimalToBigInt(value == null || value === '' ? '0' : String(value), scale);
+  const text = value == null || value === '' ? '0' : String(value).trim();
+  // NUMERIC(18,6) columns come back as "5.000000". Zeros past the scale carry no value, so
+  // drop them; a non-zero digit past the scale is still rejected.
+  const excessZeros = new RegExp(`^([+-]?\\d+\\.\\d{${scale}})0+$`);
+  return parseDecimalToBigInt(text.replace(excessZeros, '$1'), scale);
 }
 
 function moneyUnits(value) {

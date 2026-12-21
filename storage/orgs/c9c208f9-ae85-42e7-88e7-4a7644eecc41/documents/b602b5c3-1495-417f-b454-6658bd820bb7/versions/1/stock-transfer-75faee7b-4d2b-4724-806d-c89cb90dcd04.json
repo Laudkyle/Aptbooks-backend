@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_transfer",
+  "entity_id": "75faee7b-4d2b-4724-806d-c89cb90dcd04",
+  "snapshot_at": "2026-12-21T07:41:56.707Z",
+  "header": {
+    "id": "75faee7b-4d2b-4724-806d-c89cb90dcd04",
+    "txnType": "transfer",
+    "txnDate": "2026-04-08T00:00:00.000Z",
+    "periodId": "9e6dadf4-d3f6-4886-8268-9a9b957f22be",
+    "reference": "TRF-2026-04-08",
+    "memo": "Weekly replenishment to Kumasi",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "05d4eab4-a953-4b64-ad18-ed627646f6b8",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": {
+      "id": "f45c503b-2404-4030-9d4b-0cfddedaef21",
+      "code": "KSI",
+      "name": "Kumasi Branch Store (Adum)"
+    }
+  },
+  "lines": [
+    {
+      "id": "93893b50-fbde-470a-9a2e-fc206dbe1824",
+      "itemId": "dfbd52c4-3bff-4335-b49e-60107337be32",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 48,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "9d79d366-a897-4362-b800-f732f11b00fe",
+      "itemId": "e30a3d95-ad4b-4b0d-a4f6-49e095a7fc6b",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 53,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "2dd050d3-7e32-4d9d-ba3f-2deeb229bf76",
+      "itemId": "3b3aca2e-cdf3-4a72-9ad4-44b7f8a5a507",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 40,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "76dad53b-b2f4-4cb6-a852-ae4705127c65",
+      "itemId": "036c102c-4efc-456a-8f88-379cd6507d5a",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 53,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

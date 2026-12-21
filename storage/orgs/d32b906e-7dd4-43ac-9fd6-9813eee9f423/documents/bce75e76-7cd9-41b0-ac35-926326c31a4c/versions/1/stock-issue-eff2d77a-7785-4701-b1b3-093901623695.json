@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "eff2d77a-7785-4701-b1b3-093901623695",
+  "snapshot_at": "2026-12-21T07:46:39.742Z",
+  "header": {
+    "id": "eff2d77a-7785-4701-b1b3-093901623695",
+    "txnType": "issue",
+    "txnDate": "2026-03-29T00:00:00.000Z",
+    "periodId": "c9fccae0-1057-4259-a17d-38de2e7ff66a",
+    "reference": "SALES-2026-03-29",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "49b79c1a-4cf9-4093-9110-c010e41e9747",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "d927939f-ce95-4b53-b0d6-58c997a78388",
+      "itemId": "cfd9311b-9376-4ba8-84aa-4d6369a11ef6",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 34,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "2723d74d-a7ef-4a46-a2b6-e12c8dea284d",
+      "itemId": "82586386-8811-402d-a50a-d259e530bf67",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 36,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "524f9fcb-399e-48da-ab3b-e9ca82a8d973",
+      "itemId": "c3505015-e35b-40a4-badc-2524d04b110c",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 8,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "9d52f9a0-4bec-4818-8ca6-17a10ece693a",
+      "itemId": "a7f0ade5-c9fb-4092-80e1-ecb6c5adfc5c",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 18,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

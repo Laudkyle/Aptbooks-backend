@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "70679ab4-ac90-42f7-ada7-fc6553bb8329",
+  "snapshot_at": "2026-12-21T08:44:00.264Z",
+  "header": {
+    "id": "70679ab4-ac90-42f7-ada7-fc6553bb8329",
+    "txnType": "issue",
+    "txnDate": "2026-03-17T00:00:00.000Z",
+    "periodId": "b32a383c-7242-4a60-a69d-be09f67af5ff",
+    "reference": "SALES-2026-03-17",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "f91e2adb-a00c-415e-8194-7768e30d564d",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "d5237b08-93c2-45dd-9a22-3a5ed87b30e4",
+      "itemId": "281f5bdb-6a83-4e07-a43c-d883b5bdd183",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 54,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "6ff448d9-4e6d-426f-a212-691a2d829b74",
+      "itemId": "f07e1325-0af9-4e99-abd9-a3dfd3b90bd9",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 33,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "86ada55f-5346-472c-9cd9-4a2d79d8da0d",
+      "itemId": "e2eb87b7-6edb-4728-8ff9-52f1122d107b",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 83,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "4e248f5f-cdb6-4d38-b2e0-80870ba74a17",
+      "itemId": "ca1ca079-a5fd-4c92-b5e4-03aad0c7a555",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 45,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "d98853cd-8335-4561-a788-25062ce8ca7b",
+      "itemId": "1b6a9c04-8fc5-443d-84d1-06a2acda85fd",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 65,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "356454a9-7e2d-4236-8391-7d1079c0d3b1",
+      "itemId": "c2688829-be3b-466e-a937-6367f36cc04f",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 17,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "853a41fa-1d2f-4d07-9e17-2c3d68a9be20",
+      "itemId": "81a4dd62-3c6e-4574-8481-99f6374d2303",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 37,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "1ba74311-7986-4fcc-90b0-6aa23c80822e",
+      "itemId": "bec57bf6-4685-4c09-a01f-8cee0e760773",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 58,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "fb200bee-5eca-47a2-babb-2aef305adebb",
+      "itemId": "37af8d81-1205-4d87-9fe6-9f6f6fdf23fa",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 35,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "984a1a31-f1c8-4aa8-a24a-2471cc8e690f",
+      "itemId": "6e500313-35cb-428d-9d46-40a613dea70d",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 16,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

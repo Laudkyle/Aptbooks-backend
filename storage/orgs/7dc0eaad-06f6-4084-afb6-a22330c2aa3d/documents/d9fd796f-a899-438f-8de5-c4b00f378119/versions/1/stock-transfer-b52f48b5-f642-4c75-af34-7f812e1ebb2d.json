@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_transfer",
+  "entity_id": "b52f48b5-f642-4c75-af34-7f812e1ebb2d",
+  "snapshot_at": "2026-12-21T10:16:27.339Z",
+  "header": {
+    "id": "b52f48b5-f642-4c75-af34-7f812e1ebb2d",
+    "txnType": "transfer",
+    "txnDate": "2026-07-15T00:00:00.000Z",
+    "periodId": "8add0eaa-8db6-47ee-b666-d3a71f14192d",
+    "reference": "TRF-2026-07-15",
+    "memo": "Weekly replenishment to Kumasi",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "336b51bd-8caf-4300-a6aa-f8b5c2206aed",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": {
+      "id": "585dd36f-9cb0-4c0d-89b9-021e5c576c64",
+      "code": "KSI",
+      "name": "Kumasi Branch Store (Adum)"
+    }
+  },
+  "lines": [
+    {
+      "id": "3ff69288-5bb4-4fcd-9390-c77b64317510",
+      "itemId": "cf1aa304-7a6b-42d2-b0f4-adc21ded4a4a",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 37,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "c8d6adc1-56e7-4fad-a354-4086f731c8ea",
+      "itemId": "b1928596-4bdf-4c4e-a2da-33e876be58b0",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 39,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "8fed2e00-a0c1-4f5f-adae-127cc29c0d1f",
+      "itemId": "bb5a6a65-8de6-4cba-8dc1-961bb0dd4ae6",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 36,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "a3fcfeb9-f332-466b-8fff-19be999fd9a4",
+      "itemId": "ae3d37be-beb5-41e9-ab03-26e4e8177574",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 58,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

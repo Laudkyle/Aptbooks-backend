@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "371e1002-6f94-40d8-a378-e83ffda47c55",
+  "snapshot_at": "2026-12-20T17:23:49.540Z",
+  "header": {
+    "id": "371e1002-6f94-40d8-a378-e83ffda47c55",
+    "txnType": "receipt",
+    "txnDate": "2026-03-18T00:00:00.000Z",
+    "periodId": "3b342ac3-ee7a-4616-b139-f577651b5935",
+    "reference": "BILL-000131",
+    "memo": "Goods received from Fan Milk Distributors",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "6d345021-2bfa-48af-b781-f930f45002f6",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "79b8fed8-e414-4354-b702-9c8d7b46dd2f",
+      "itemId": "fbb1e616-5937-446f-9e3f-7529d79ab41f",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 265,
+      "direction": null,
+      "unitCost": 38,
+      "extendedCost": null
+    },
+    {
+      "id": "5ef55900-11cc-4682-8a24-c83b49b97da5",
+      "itemId": "068c1ef8-2637-4542-abb9-54621c76b855",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 318,
+      "direction": null,
+      "unitCost": 82,
+      "extendedCost": null
+    },
+    {
+      "id": "12b3791c-0ce8-4557-b75d-b84b3aca40d6",
+      "itemId": "4b4c77cb-f497-45ee-9f01-1c59a0da308f",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 272,
+      "direction": null,
+      "unitCost": 38,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

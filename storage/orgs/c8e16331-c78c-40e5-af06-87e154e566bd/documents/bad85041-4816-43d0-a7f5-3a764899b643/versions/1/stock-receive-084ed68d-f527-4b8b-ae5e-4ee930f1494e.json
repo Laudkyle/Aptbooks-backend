@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "084ed68d-f527-4b8b-ae5e-4ee930f1494e",
+  "snapshot_at": "2026-12-21T07:37:30.012Z",
+  "header": {
+    "id": "084ed68d-f527-4b8b-ae5e-4ee930f1494e",
+    "txnType": "receipt",
+    "txnDate": "2026-03-28T00:00:00.000Z",
+    "periodId": "d5cb7688-2271-4ebc-af15-f2825ada6fa6",
+    "reference": "BILL-000182",
+    "memo": "Goods received from B5 Plus Steel Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "7dbcdeb8-1945-45df-8a13-a32fbf70e617",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "dc664271-86b4-44a6-9a50-b904bab23ee3",
+      "itemId": "88102814-3c1e-4ff6-b39a-1336e0136579",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 158,
+      "direction": null,
+      "unitCost": 590,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

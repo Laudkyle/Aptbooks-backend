@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "b892d877-1acb-4498-ba94-90837712b206",
+  "snapshot_at": "2026-12-20T17:32:03.472Z",
+  "header": {
+    "id": "b892d877-1acb-4498-ba94-90837712b206",
+    "txnType": "receipt",
+    "txnDate": "2026-03-31T00:00:00.000Z",
+    "periodId": "e6deb78f-d5ea-48fc-9ed1-d3b69acd08ca",
+    "reference": "BILL-000200",
+    "memo": "Goods received from B5 Plus Steel Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "1cd542be-dbab-4410-aaa4-828fc347e4e7",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "aa5a927f-277e-4c6b-929e-f9cf8b55d9a0",
+      "itemId": "60de7503-8eea-4087-ada8-ade0d95d4324",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 291,
+      "direction": null,
+      "unitCost": 280,
+      "extendedCost": null
+    },
+    {
+      "id": "b7a5d0e6-89bd-432b-b46d-7f9356cb7896",
+      "itemId": "f5788d98-f1a2-496d-9aca-e7fc74a07213",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 249,
+      "direction": null,
+      "unitCost": 520,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

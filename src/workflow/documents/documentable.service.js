@@ -111,8 +111,24 @@ async function submitEntityForApproval({ orgId, actorUserId, entityType, entity,
   return submitted.document;
 }
 
+// With no approval ladder configured (approval switched off) a submitted document has no
+// pending step, so nobody could ever approve it. Mark it APPROVED instead. Returns null
+// when approval is required, or when steps created under an earlier ladder are still open.
+async function finalizeWhenApprovalNotRequired({ orgId, entityType, workflowDocumentId, client }) {
+  const { approvalRequired } = await getApprovalContext({ orgId, entityType, client });
+  if (approvalRequired || !workflowDocumentId) return null;
+  const doc = await repo.getDocumentById({ orgId, documentId: workflowDocumentId, client, forUpdate: Boolean(client) });
+  if (!doc) return null;
+  if (doc.workflow_state_code === "APPROVED") return doc;
+  if (doc.workflow_state_code !== "SUBMITTED") return null;
+  if (await repo.getCurrentPendingApproval({ documentId: workflowDocumentId, client })) return null;
+  return repo.setDocumentState({ orgId, documentId: workflowDocumentId, stateCode: "APPROVED", client });
+}
+
 async function approveEntityDocument({ orgId, actorUserId, entityType, workflowDocumentId, creatorUserId, comment, client }) {
-  const { config, documentType } = await getApprovalContext({ orgId, entityType, client });
+  const { documentType } = await getApprovalContext({ orgId, entityType, client });
+  const finalized = await finalizeWhenApprovalNotRequired({ orgId, entityType, workflowDocumentId, client });
+  if (finalized) return { document: finalized, approval: null, next: null };
   return documentsSvc.approveDocument({
     orgId,
     documentId: workflowDocumentId,
@@ -163,6 +179,7 @@ module.exports = {
   ensureWorkflowDocumentForEntity,
   snapshotEntityToDocument,
   submitEntityForApproval,
+  finalizeWhenApprovalNotRequired,
   approveEntityDocument,
   rejectEntityDocument,
   assertEntityApprovedForAction

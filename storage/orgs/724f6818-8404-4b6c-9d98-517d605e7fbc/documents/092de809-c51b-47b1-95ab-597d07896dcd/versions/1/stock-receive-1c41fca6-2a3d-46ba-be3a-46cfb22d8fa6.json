@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "1c41fca6-2a3d-46ba-be3a-46cfb22d8fa6",
+  "snapshot_at": "2026-12-20T17:28:34.455Z",
+  "header": {
+    "id": "1c41fca6-2a3d-46ba-be3a-46cfb22d8fa6",
+    "txnType": "receipt",
+    "txnDate": "2026-02-20T00:00:00.000Z",
+    "periodId": "ecefd961-c8c1-4754-961c-ba076230a4de",
+    "reference": "OPENING-STOCK-KSI",
+    "memo": "Opening stock count - Kumasi",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "e7de7e1e-f8b4-422f-9962-edb31841049f",
+      "code": "KSI",
+      "name": "Kumasi Branch Store (Adum)"
+    }
+  },
+  "lines": [
+    {
+      "id": "5886fae6-fa0e-48a1-b75b-c2807eec7f0c",
+      "itemId": "8ba84891-5b30-43a8-9e3c-c504c99e9d74",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 70,
+      "direction": null,
+      "unitCost": 7,
+      "extendedCost": null
+    },
+    {
+      "id": "fea9d54d-4177-4fe8-98ce-563554f5d560",
+      "itemId": "bc62bac7-32ae-4b66-a85f-1fe3843a8657",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 31,
+      "direction": null,
+      "unitCost": 210,
+      "extendedCost": null
+    },
+    {
+      "id": "f2c3d1fb-5b29-4ddd-b3bc-fa42e3eeddb1",
+      "itemId": "60de7503-8eea-4087-ada8-ade0d95d4324",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 46,
+      "direction": null,
+      "unitCost": 280,
+      "extendedCost": null
+    },
+    {
+      "id": "69e92825-f7d2-45d0-9bed-fc43cfcb7494",
+      "itemId": "f1290071-aa9c-45a3-9a94-d6f96774f4e7",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 48,
+      "direction": null,
+      "unitCost": 420,
+      "extendedCost": null
+    },
+    {
+      "id": "d56a41f2-c114-4e65-b5e0-0f635f8bbd26",
+      "itemId": "c7f3e4fe-62b9-4042-8962-eaf38b0d022a",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 41,
+      "direction": null,
+      "unitCost": 115,
+      "extendedCost": null
+    },
+    {
+      "id": "282d00f7-aea9-46da-aecc-bbf2ccb6dc49",
+      "itemId": "523681f9-0a9c-4206-836d-d2146825071a",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 53,
+      "direction": null,
+      "unitCost": 38,
+      "extendedCost": null
+    },
+    {
+      "id": "25050bdd-6b65-4f49-ac41-566548558d3e",
+      "itemId": "749cbf01-d4e1-4fed-8fee-c98c88ccad78",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 37,
+      "direction": null,
+      "unitCost": 610,
+      "extendedCost": null
+    },
+    {
+      "id": "9c616207-97c9-4105-97b5-de76ad1581b7",
+      "itemId": "ea93b545-ed00-4852-8d78-78060643544f",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 31,
+      "direction": null,
+      "unitCost": 82,
+      "extendedCost": null
+    },
+    {
+      "id": "567b5da4-ee9a-4599-a89d-81cea3ce142c",
+      "itemId": "ca34754f-0d15-4d06-9eb3-4d1ec8da0b7b",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 75,
+      "direction": null,
+      "unitCost": 95,
+      "extendedCost": null
+    },
+    {
+      "id": "3d968078-a35e-49b7-9f55-a742eca0a989",
+      "itemId": "bcdfd05a-c318-47f6-9d43-52cecab4e25b",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 74,
+      "direction": null,
+      "unitCost": 160,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

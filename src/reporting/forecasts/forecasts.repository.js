@@ -747,7 +747,7 @@ async function upsertLine({ orgId, forecastId, forecastVersionId, accountId, per
     `
     INSERT INTO forecast_lines(organization_id, forecast_id, forecast_version_id, account_id, period_id, amount, dimension_json)
     VALUES ($1,$2,$3,$4,$5,$6,$7)
-    ON CONFLICT (forecast_version_id, account_id, period_id)
+    ON CONFLICT (forecast_version_id, account_id, period_id) WHERE forecast_version_id IS NOT NULL
     DO UPDATE SET amount=EXCLUDED.amount,
                   dimension_json=EXCLUDED.dimension_json,
                   updated_at=NOW()

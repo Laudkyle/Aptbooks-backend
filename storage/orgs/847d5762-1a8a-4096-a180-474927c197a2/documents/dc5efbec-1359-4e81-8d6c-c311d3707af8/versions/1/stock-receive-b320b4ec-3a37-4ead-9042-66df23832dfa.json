@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "b320b4ec-3a37-4ead-9042-66df23832dfa",
+  "snapshot_at": "2026-12-21T07:48:15.032Z",
+  "header": {
+    "id": "b320b4ec-3a37-4ead-9042-66df23832dfa",
+    "txnType": "receipt",
+    "txnDate": "2026-02-23T00:00:00.000Z",
+    "periodId": "a64b71a8-faf3-4063-be96-769a96bfe9c6",
+    "reference": "BILL-000016",
+    "memo": "Goods received from Fan Milk Distributors",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "d49eec5c-d64c-458d-bc81-ab92adea8573",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "32e3c6f1-9452-4be1-bd3b-65dc696b1687",
+      "itemId": "c5d4dc9d-2160-4b89-bdd2-3ce9b4251b31",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 301,
+      "direction": null,
+      "unitCost": 520,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

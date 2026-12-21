@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "46fc78dd-8e27-4935-9a23-6f9630ede484",
+  "snapshot_at": "2026-12-21T07:46:54.906Z",
+  "header": {
+    "id": "46fc78dd-8e27-4935-9a23-6f9630ede484",
+    "txnType": "receipt",
+    "txnDate": "2026-04-01T00:00:00.000Z",
+    "periodId": "8de36abd-3d5b-4c0b-809a-b2e6915add72",
+    "reference": "BILL-000209",
+    "memo": "Goods received from Interplast Ghana Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "49b79c1a-4cf9-4093-9110-c010e41e9747",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "8eb525e0-55f6-435e-9fa3-02ae4ad75fb7",
+      "itemId": "4b4736e5-8f87-4aba-8be2-f358b5971cb6",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 170,
+      "direction": null,
+      "unitCost": 95,
+      "extendedCost": null
+    },
+    {
+      "id": "19c3415c-e4fc-47e2-913a-4056ab3e4482",
+      "itemId": "c3505015-e35b-40a4-badc-2524d04b110c",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 151,
+      "direction": null,
+      "unitCost": 590,
+      "extendedCost": null
+    },
+    {
+      "id": "01ae0fed-9bd2-4a9c-9357-ae2b0c505a02",
+      "itemId": "d2c13e3d-aafa-4609-849c-bfa7921986a5",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 151,
+      "direction": null,
+      "unitCost": 520,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

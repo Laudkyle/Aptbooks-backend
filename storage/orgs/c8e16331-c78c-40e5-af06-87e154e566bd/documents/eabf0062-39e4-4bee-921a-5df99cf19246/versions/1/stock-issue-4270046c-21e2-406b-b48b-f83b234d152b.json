@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "4270046c-21e2-406b-b48b-f83b234d152b",
+  "snapshot_at": "2026-12-21T07:35:41.204Z",
+  "header": {
+    "id": "4270046c-21e2-406b-b48b-f83b234d152b",
+    "txnType": "issue",
+    "txnDate": "2026-02-26T00:00:00.000Z",
+    "periodId": "020b44bd-fd9e-4944-a86f-b52480270ab6",
+    "reference": "SALES-2026-02-26",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "7dbcdeb8-1945-45df-8a13-a32fbf70e617",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "ee27ad9f-4ce7-4696-acd1-511da7974bdb",
+      "itemId": "cff8c83d-492e-4b05-8b21-1f18cc9feaa3",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 19,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "885dff88-7ffd-4450-a7bf-93e7977a84c4",
+      "itemId": "36952c03-aded-4830-ad2a-eb2cb7954d32",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 23,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "ee2a2c8d-7b7a-4e48-9075-119f885a64ec",
+      "itemId": "038d19f6-cdcc-4b74-96c5-57b42a4d7625",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 20,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "2f23203b-a0b6-476b-a583-5d7212d17fbe",
+      "itemId": "ec18fa53-b6eb-49ee-ba8c-58db49fea391",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 99,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "23d625dc-f0ea-4c58-b9aa-9037eabfc60e",
+      "itemId": "72044f9a-e5c2-434a-8320-adb0ae82ca09",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 55,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "5c3c5be7-ed97-488c-887f-d24e645810b3",
+      "itemId": "fbb75cf6-a23e-4cfe-881a-7d1272cd44f3",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 43,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "45037811-b5c3-4a0a-b3f9-83092ed8b67f",
+      "itemId": "303ef8b1-8f50-4cae-81af-8277f8642561",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 38,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "4eec49c9-0a55-4121-8f1e-cc6137ab5eb6",
+      "itemId": "9ca48200-a421-4d4a-8d92-00d43fe8f9ce",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 58,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "4ced00a4-fc25-4a1e-a6fc-3e1a52bda27a",
+      "itemId": "5ad81204-38f3-48a4-975e-813182b1c766",
+      "sku": "DRINK-CTN",
+      "name": "Malt Drink (crate)",
+      "quantity": 4,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

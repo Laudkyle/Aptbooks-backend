@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "6c2fd549-2923-4e90-9015-c587ac7d607a",
+  "snapshot_at": "2026-12-21T07:36:59.704Z",
+  "header": {
+    "id": "6c2fd549-2923-4e90-9015-c587ac7d607a",
+    "txnType": "receipt",
+    "txnDate": "2026-03-20T00:00:00.000Z",
+    "periodId": "d5cb7688-2271-4ebc-af15-f2825ada6fa6",
+    "reference": "BILL-000147",
+    "memo": "Goods received from Ghana Cocoa Processing Co",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "7dbcdeb8-1945-45df-8a13-a32fbf70e617",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "f158881f-737b-42a2-bae9-8994921a0f75",
+      "itemId": "88102814-3c1e-4ff6-b39a-1336e0136579",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 206,
+      "direction": null,
+      "unitCost": 590,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "1ce8e4c8-167f-49bd-ab48-e087e75c2cd1",
+  "snapshot_at": "2026-12-21T07:46:44.926Z",
+  "header": {
+    "id": "1ce8e4c8-167f-49bd-ab48-e087e75c2cd1",
+    "txnType": "receipt",
+    "txnDate": "2026-03-30T00:00:00.000Z",
+    "periodId": "c9fccae0-1057-4259-a17d-38de2e7ff66a",
+    "reference": "BILL-000192",
+    "memo": "Goods received from Kasapreko Company Ltd",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "49b79c1a-4cf9-4093-9110-c010e41e9747",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "3b66a437-66fa-41f6-81e0-b8394da1112a",
+      "itemId": "ea87d25c-3f66-4718-98db-78322e3516aa",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 179,
+      "direction": null,
+      "unitCost": 160,
+      "extendedCost": null
+    },
+    {
+      "id": "c8ba10a6-a40f-449a-aff4-925ef4c68a4a",
+      "itemId": "cfd9311b-9376-4ba8-84aa-4d6369a11ef6",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 319,
+      "direction": null,
+      "unitCost": 280,
+      "extendedCost": null
+    },
+    {
+      "id": "191aad3b-4a70-4e93-b891-697af6a175c5",
+      "itemId": "82586386-8811-402d-a50a-d259e530bf67",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 219,
+      "direction": null,
+      "unitCost": 135,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

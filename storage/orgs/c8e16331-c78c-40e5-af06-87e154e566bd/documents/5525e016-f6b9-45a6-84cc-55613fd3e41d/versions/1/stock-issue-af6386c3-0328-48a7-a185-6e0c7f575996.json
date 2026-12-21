@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "af6386c3-0328-48a7-a185-6e0c7f575996",
+  "snapshot_at": "2026-12-21T07:36:09.025Z",
+  "header": {
+    "id": "af6386c3-0328-48a7-a185-6e0c7f575996",
+    "txnType": "issue",
+    "txnDate": "2026-03-06T00:00:00.000Z",
+    "periodId": "d5cb7688-2271-4ebc-af15-f2825ada6fa6",
+    "reference": "SALES-2026-03-06",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "7dbcdeb8-1945-45df-8a13-a32fbf70e617",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "b5b49cc9-b5af-4379-b835-c92e4a9a1b1e",
+      "itemId": "8be3d377-4fa6-4087-ad31-c7201516ffae",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 31,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "f10d76b6-6679-4ed5-b3b2-69f9ed9eee55",
+      "itemId": "038d19f6-cdcc-4b74-96c5-57b42a4d7625",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 36,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "95cbd7b5-79e1-4b9b-86c6-79960ca1ab94",
+      "itemId": "72044f9a-e5c2-434a-8320-adb0ae82ca09",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 32,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "3c78e9df-78d3-4359-b66f-32faf51fdddf",
+      "itemId": "41d514f0-7c44-41c3-b1fa-3ddbd05e3202",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 95,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "0dcb1272-5b2a-45eb-b4c4-88b7952ac639",
+      "itemId": "fbb75cf6-a23e-4cfe-881a-7d1272cd44f3",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 24,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "74311b34-f54d-4aa5-a508-7bda1d07df34",
+      "itemId": "303ef8b1-8f50-4cae-81af-8277f8642561",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 33,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "077ebe9a-4981-480d-a18c-bc84940035c4",
+      "itemId": "a9b25a52-05da-49b4-8c59-2d04db26a832",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 42,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "d9ea760b-00e2-4c87-b9f8-0d632b8b6284",
+      "itemId": "43e1384a-f0b7-4bba-9e34-6188de9c0f90",
+      "sku": "TISSUE-PK",
+      "name": "Tissue Paper (pack of 10)",
+      "quantity": 26,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "49b46d9d-de07-4407-b5b2-4070c9a09e54",
+      "itemId": "5ad81204-38f3-48a4-975e-813182b1c766",
+      "sku": "DRINK-CTN",
+      "name": "Malt Drink (crate)",
+      "quantity": 35,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

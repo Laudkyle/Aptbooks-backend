@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "entity_type": "leave_request",
+  "entity_id": "570db8bf-f18f-4a94-93fc-22c6952038f2",
+  "snapshot_at": "2026-12-21T07:48:51.890Z",
+  "header": {
+    "id": "570db8bf-f18f-4a94-93fc-22c6952038f2",
+    "organization_id": "847d5762-1a8a-4096-a180-474927c197a2",
+    "employee_id": "af868309-bf03-4cda-baef-5409981ba87b",
+    "leave_type_id": "feb946b2-454e-45da-b093-466a4f822fde",
+    "start_date": "2026-03-13T00:00:00.000Z",
+    "end_date": "2026-03-19T00:00:00.000Z",
+    "days": "7.00",
+    "reason": "Personal",
+    "status": "draft",
+    "document_id": null,
+    "created_by_user_id": "def755b3-9b9e-4d3d-8f95-e7dfe4921662",
+    "created_at": "2026-12-21T07:48:51.845Z",
+    "updated_at": null,
+    "workflow_document_id": null,
+    "employee_no": "EMP0022",
+    "first_name": "Yaw",
+    "last_name": "Boateng",
+    "leave_type_code": "ANNUAL",
+    "leave_type_name": "Annual Leave"
+  },
+  "lines": [],
+  "related": {
+    "employee_id": "af868309-bf03-4cda-baef-5409981ba87b",
+    "leave_type_id": "feb946b2-454e-45da-b093-466a4f822fde"
+  },
+  "meta": {
+    "status": "draft",
+    "start_date": "2026-03-13T00:00:00.000Z",
+    "end_date": "2026-03-19T00:00:00.000Z",
+    "days": "7.00"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "98c8c63c-aa08-4e87-b83e-67aa800cc73a",
+  "snapshot_at": "2026-12-20T17:14:02.858Z",
+  "header": {
+    "id": "98c8c63c-aa08-4e87-b83e-67aa800cc73a",
+    "txnType": "issue",
+    "txnDate": "2026-02-25T00:00:00.000Z",
+    "periodId": "0d1ace46-5920-4de9-833e-5c428cc77491",
+    "reference": "KSI-SALES-2026-02-25",
+    "memo": "Kumasi branch counter sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "74262cc7-6938-4c7a-adb2-f4f167e78f11",
+      "code": "KSI",
+      "name": "Kumasi Branch Store (Adum)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "cd8bd505-7b2b-47e9-8614-0bba253f1663",
+      "itemId": "0bf92e34-f53c-4a13-a019-d1bae402c8e8",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 3,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

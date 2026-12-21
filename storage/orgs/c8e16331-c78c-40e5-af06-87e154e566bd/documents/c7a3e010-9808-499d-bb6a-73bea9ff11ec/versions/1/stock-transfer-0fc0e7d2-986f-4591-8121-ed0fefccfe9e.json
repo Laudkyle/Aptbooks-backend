@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_transfer",
+  "entity_id": "0fc0e7d2-986f-4591-8121-ed0fefccfe9e",
+  "snapshot_at": "2026-12-21T07:36:26.442Z",
+  "header": {
+    "id": "0fc0e7d2-986f-4591-8121-ed0fefccfe9e",
+    "txnType": "transfer",
+    "txnDate": "2026-03-11T00:00:00.000Z",
+    "periodId": "d5cb7688-2271-4ebc-af15-f2825ada6fa6",
+    "reference": "TRF-2026-03-11",
+    "memo": "Weekly replenishment to Kumasi",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "7dbcdeb8-1945-45df-8a13-a32fbf70e617",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": {
+      "id": "506e5d64-267a-4b48-8c5f-1dd13b6e5550",
+      "code": "KSI",
+      "name": "Kumasi Branch Store (Adum)"
+    }
+  },
+  "lines": [
+    {
+      "id": "6ad92535-2c4a-4f02-9783-1f5f3fe1b715",
+      "itemId": "8be3d377-4fa6-4087-ad31-c7201516ffae",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 46,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "175dbfe5-18c1-4859-9532-b5e65403f29d",
+      "itemId": "038d19f6-cdcc-4b74-96c5-57b42a4d7625",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 60,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "d2b4b6dd-d640-4e05-a12e-1f823e5f0353",
+      "itemId": "72044f9a-e5c2-434a-8320-adb0ae82ca09",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 54,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "f5cd4277-0a11-4409-989e-4d740888e6c0",
+      "itemId": "41d514f0-7c44-41c3-b1fa-3ddbd05e3202",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 55,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

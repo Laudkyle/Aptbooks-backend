@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "entity_type": "leave_request",
+  "entity_id": "1f201216-c581-4f66-b159-deed9570e183",
+  "snapshot_at": "2026-12-21T10:19:00.075Z",
+  "header": {
+    "id": "1f201216-c581-4f66-b159-deed9570e183",
+    "organization_id": "7dc0eaad-06f6-4084-afb6-a22330c2aa3d",
+    "employee_id": "1e8b1332-90f1-469d-b9e4-6de57ecabfae",
+    "leave_type_id": "b6413e6a-e928-44b6-a0dd-0971f6c3361a",
+    "start_date": "2026-08-02T00:00:00.000Z",
+    "end_date": "2026-08-04T00:00:00.000Z",
+    "days": "3.00",
+    "reason": "Personal",
+    "status": "draft",
+    "document_id": null,
+    "created_by_user_id": "df9a5a9c-b835-49bc-97a2-80c2553c7891",
+    "created_at": "2026-12-21T10:19:00.041Z",
+    "updated_at": null,
+    "workflow_document_id": null,
+    "employee_no": "EMP0009",
+    "first_name": "Akosua",
+    "last_name": "Quartey",
+    "leave_type_code": "ANNUAL",
+    "leave_type_name": "Annual Leave"
+  },
+  "lines": [],
+  "related": {
+    "employee_id": "1e8b1332-90f1-469d-b9e4-6de57ecabfae",
+    "leave_type_id": "b6413e6a-e928-44b6-a0dd-0971f6c3361a"
+  },
+  "meta": {
+    "status": "draft",
+    "start_date": "2026-08-02T00:00:00.000Z",
+    "end_date": "2026-08-04T00:00:00.000Z",
+    "days": "3.00"
+  }
+}

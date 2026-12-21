@@ -6,7 +6,7 @@ const svc = require("./budgets.service");
 const notificationsSvc = require("../../notifications/notifications.service");
 
 const router = express.Router();
-router.use(createModuleBodyContract(['accountId', 'approvedAt', 'approvedByUserId', 'dimensionJson', 'isEnabled', 'items', 'lines', 'name', 'newVersionNo', 'pct', 'periodId', 'reason', 'rejectedAt', 'rejectedByUserId', 'rejectionReason', 'scenarioKey', 'status', 'submittedAt', 'submittedByUserId', 'templateSourceVersionId', 'thresholdPct', 'versionNo', 'workflowStatus']));
+router.use(createModuleBodyContract(['accountId', 'approvedAt', 'approvedByUserId', 'currencyCode', 'dimensionJson', 'fiscalYear', 'isEnabled', 'items', 'lines', 'name', 'newVersionNo', 'pct', 'periodId', 'reason', 'rejectedAt', 'rejectedByUserId', 'rejectionReason', 'scenarioKey', 'status', 'submittedAt', 'submittedByUserId', 'templateSourceVersionId', 'thresholdPct', 'versionNo', 'workflowStatus']));
 const { resolveOrgId } = require("../_util");
 
 router.get("/", requirePermission("reporting.budgets.read"), async (req, res, next) => {

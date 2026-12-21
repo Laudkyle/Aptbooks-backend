@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "d5f4eff0-7c8b-468d-b2af-1d6ba7b97367",
+  "snapshot_at": "2026-12-21T07:35:51.563Z",
+  "header": {
+    "id": "d5f4eff0-7c8b-468d-b2af-1d6ba7b97367",
+    "txnType": "issue",
+    "txnDate": "2026-03-01T00:00:00.000Z",
+    "periodId": "d5cb7688-2271-4ebc-af15-f2825ada6fa6",
+    "reference": "SALES-2026-03-01",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "7dbcdeb8-1945-45df-8a13-a32fbf70e617",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "a21121e9-87f4-4be6-95bd-4fa72f4dead0",
+      "itemId": "ec18fa53-b6eb-49ee-ba8c-58db49fea391",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 13,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "272420ad-1da6-4196-862a-7ee741f9e050",
+      "itemId": "f8ef58fb-5fec-41b8-826e-d9c8221f0703",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 27,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "cbbb1a4f-62ec-4ec6-aa31-625668b6bef3",
+      "itemId": "41d514f0-7c44-41c3-b1fa-3ddbd05e3202",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 3,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "e046efa8-8e7f-4c63-9265-2e8c2f371d9a",
+      "itemId": "a9b25a52-05da-49b4-8c59-2d04db26a832",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 3,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "dca904f9-1970-47c6-a392-e4cc28791699",
+      "itemId": "288a2cb6-57e3-4118-b618-ab5622d9766a",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 6,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

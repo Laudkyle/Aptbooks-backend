@@ -6,7 +6,7 @@ const svc = require("./centers.service");
 const { AppError } = require('../../shared/errors/AppError');
 
 const router = express.Router();
-router.use(createModuleBodyContract(['comment']));
+router.use(createModuleBodyContract(['blockedReason', 'code', 'comment', 'isBlocked', 'name', 'parentId', 'status', 'validFrom', 'validTo']));
 const { resolveOrgId } = require("../_util");
 
 // Get all centers across all types (cost, profit, investment)

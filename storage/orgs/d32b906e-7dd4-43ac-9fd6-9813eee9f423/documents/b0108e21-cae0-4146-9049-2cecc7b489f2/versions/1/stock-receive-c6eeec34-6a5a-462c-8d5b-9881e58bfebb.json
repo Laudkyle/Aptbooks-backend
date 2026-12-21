@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "c6eeec34-6a5a-462c-8d5b-9881e58bfebb",
+  "snapshot_at": "2026-12-21T07:47:07.403Z",
+  "header": {
+    "id": "c6eeec34-6a5a-462c-8d5b-9881e58bfebb",
+    "txnType": "receipt",
+    "txnDate": "2026-04-04T00:00:00.000Z",
+    "periodId": "8de36abd-3d5b-4c0b-809a-b2e6915add72",
+    "reference": "BILL-000226",
+    "memo": "Goods received from Fan Milk Distributors",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "49b79c1a-4cf9-4093-9110-c010e41e9747",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "9c0b5ccc-d133-42be-a65f-70772eb6511c",
+      "itemId": "3d8967b0-f3b0-439e-be58-144a91663d05",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 218,
+      "direction": null,
+      "unitCost": 610,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

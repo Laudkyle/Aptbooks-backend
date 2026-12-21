@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "entity_type": "leave_request",
+  "entity_id": "17ccc05d-a6d4-496a-89c8-36b7dff85be5",
+  "snapshot_at": "2026-12-20T17:31:03.597Z",
+  "header": {
+    "id": "17ccc05d-a6d4-496a-89c8-36b7dff85be5",
+    "organization_id": "724f6818-8404-4b6c-9d98-517d605e7fbc",
+    "employee_id": "e452d710-d3fd-425f-8fa9-3f7f7f5f7717",
+    "leave_type_id": "f525f46a-dde1-4eec-9f87-fea0a8667de8",
+    "start_date": "2026-03-31T00:00:00.000Z",
+    "end_date": "2026-04-02T00:00:00.000Z",
+    "days": "3.00",
+    "reason": "Personal",
+    "status": "draft",
+    "document_id": null,
+    "created_by_user_id": "bd5ab889-1cbe-4039-a83a-21cc5a2eaae8",
+    "created_at": "2026-12-20T17:31:03.575Z",
+    "updated_at": null,
+    "workflow_document_id": null,
+    "employee_no": "EMP0013",
+    "first_name": "Ama",
+    "last_name": "Abdulai",
+    "leave_type_code": "ANNUAL",
+    "leave_type_name": "Annual Leave"
+  },
+  "lines": [],
+  "related": {
+    "employee_id": "e452d710-d3fd-425f-8fa9-3f7f7f5f7717",
+    "leave_type_id": "f525f46a-dde1-4eec-9f87-fea0a8667de8"
+  },
+  "meta": {
+    "status": "draft",
+    "start_date": "2026-03-31T00:00:00.000Z",
+    "end_date": "2026-04-02T00:00:00.000Z",
+    "days": "3.00"
+  }
+}

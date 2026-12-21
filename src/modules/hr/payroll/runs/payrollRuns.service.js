@@ -86,7 +86,7 @@ async function submitRunForApproval({ orgId, actorUserId, runId }) {
     const { run, lines, journal } = await loadRunSnapshot(orgId, runId);
     if (!run) throw new AppError(404, "Payroll run not found");
     if (!["calculated", "rejected"].includes(run.status)) throw new AppError(409, "Payroll run must be calculated before submission");
-    await documentableSvc.submitEntityForApproval({
+    const doc = await documentableSvc.submitEntityForApproval({
       orgId,
       actorUserId,
       entityType: "payroll_run",
@@ -98,9 +98,11 @@ async function submitRunForApproval({ orgId, actorUserId, runId }) {
         await client.query(`UPDATE hr_payroll_runs SET workflow_document_id=$3, updated_at=NOW() WHERE organization_id=$1 AND id=$2`, [orgId, runId, workflowDocumentId]);
       }
     });
+    // Approval switched off: there is no step to wait for, so the run is ready to post.
+    const finalized = await documentableSvc.finalizeWhenApprovalNotRequired({ orgId, entityType: "payroll_run", workflowDocumentId: doc.id, client });
     await client.query(
-      `UPDATE hr_payroll_runs SET status='submitted', updated_at=NOW(), updated_by=$3 WHERE organization_id=$1 AND id=$2`,
-      [orgId, runId, actorUserId]
+      `UPDATE hr_payroll_runs SET status=$4, updated_at=NOW(), updated_by=$3 WHERE organization_id=$1 AND id=$2`,
+      [orgId, runId, actorUserId, finalized ? "approved" : "submitted"]
     );
     return getRun({ orgId, runId });
   });

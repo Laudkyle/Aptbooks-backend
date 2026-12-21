@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "f1a019c0-1267-4e5d-a303-8d4372caa7e5",
+  "snapshot_at": "2026-12-21T07:33:35.777Z",
+  "header": {
+    "id": "f1a019c0-1267-4e5d-a303-8d4372caa7e5",
+    "txnType": "receipt",
+    "txnDate": "2026-03-31T00:00:00.000Z",
+    "periodId": "e6deb78f-d5ea-48fc-9ed1-d3b69acd08ca",
+    "reference": "TST",
+    "memo": "approval off test",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "1cd542be-dbab-4410-aaa4-828fc347e4e7",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "bfe92ef1-ff74-4a6c-88b2-d534df6cfe33",
+      "itemId": "45d8708b-1843-4684-b398-a2485f8d5578",
+      "sku": "SKU-DEMO",
+      "name": "Demo Item",
+      "quantity": 1,
+      "direction": null,
+      "unitCost": 10,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

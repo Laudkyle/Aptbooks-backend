@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "bf2a0142-f6e9-4114-a732-0fa92f2f3fca",
+  "snapshot_at": "2026-12-20T17:14:58.739Z",
+  "header": {
+    "id": "bf2a0142-f6e9-4114-a732-0fa92f2f3fca",
+    "txnType": "issue",
+    "txnDate": "2026-03-10T00:00:00.000Z",
+    "periodId": "197bf20a-4ca9-430d-a0a9-dd04a96a7502",
+    "reference": "KSI-SALES-2026-03-10",
+    "memo": "Kumasi branch counter sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "74262cc7-6938-4c7a-adb2-f4f167e78f11",
+      "code": "KSI",
+      "name": "Kumasi Branch Store (Adum)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "a8554fba-2b6b-46c5-a221-562be3cd1ad8",
+      "itemId": "0bf92e34-f53c-4a13-a019-d1bae402c8e8",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 15,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "65a86679-5746-4481-bc53-904af89b7ad6",
+      "itemId": "6aa1f4d4-4bef-4928-96ad-f3fa671d28b9",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 8,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

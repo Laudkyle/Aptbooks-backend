@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "entity_type": "leave_request",
+  "entity_id": "3328f0ef-f277-4682-87c2-c7d02dbb5e81",
+  "snapshot_at": "2026-12-21T08:22:39.108Z",
+  "header": {
+    "id": "3328f0ef-f277-4682-87c2-c7d02dbb5e81",
+    "organization_id": "847d5762-1a8a-4096-a180-474927c197a2",
+    "employee_id": "17b09014-974b-461c-a652-462368daedbc",
+    "leave_type_id": "ed0d04cb-5220-4b0a-a587-f65fcea42784",
+    "start_date": "2026-11-18T00:00:00.000Z",
+    "end_date": "2026-11-18T00:00:00.000Z",
+    "days": "1.00",
+    "reason": "Medical",
+    "status": "draft",
+    "document_id": null,
+    "created_by_user_id": "def755b3-9b9e-4d3d-8f95-e7dfe4921662",
+    "created_at": "2026-12-21T08:22:39.082Z",
+    "updated_at": null,
+    "workflow_document_id": null,
+    "employee_no": "EMP0015",
+    "first_name": "Akua",
+    "last_name": "Sarpong",
+    "leave_type_code": "SICK",
+    "leave_type_name": "Sick Leave"
+  },
+  "lines": [],
+  "related": {
+    "employee_id": "17b09014-974b-461c-a652-462368daedbc",
+    "leave_type_id": "ed0d04cb-5220-4b0a-a587-f65fcea42784"
+  },
+  "meta": {
+    "status": "draft",
+    "start_date": "2026-11-18T00:00:00.000Z",
+    "end_date": "2026-11-18T00:00:00.000Z",
+    "days": "1.00"
+  }
+}

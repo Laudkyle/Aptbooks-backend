@@ -7,6 +7,8 @@
     "start": "node src/server.js",
     "db:migrate": "node src/db/run-sql-migrations.js",
     "db:seed": "node src/db/seeds/seed.js",
+    "db:seed:demo": "node src/db/seeds/demo/seed-demo-org.js",
+    "db:seed:demo:remove": "node src/db/seeds/demo/remove-demo-org.js",
     "test": "jest --runInBand"
   },
   "author": "",

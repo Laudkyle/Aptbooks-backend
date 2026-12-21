@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "5ae57e59-1b07-4582-b2d7-54d4c37d65d5",
+  "snapshot_at": "2026-12-20T17:14:41.170Z",
+  "header": {
+    "id": "5ae57e59-1b07-4582-b2d7-54d4c37d65d5",
+    "txnType": "issue",
+    "txnDate": "2026-03-06T00:00:00.000Z",
+    "periodId": "197bf20a-4ca9-430d-a0a9-dd04a96a7502",
+    "reference": "KSI-SALES-2026-03-06",
+    "memo": "Kumasi branch counter sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "74262cc7-6938-4c7a-adb2-f4f167e78f11",
+      "code": "KSI",
+      "name": "Kumasi Branch Store (Adum)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "c8eb7bba-855e-4456-ba3c-facc35a57d11",
+      "itemId": "0bf92e34-f53c-4a13-a019-d1bae402c8e8",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 3,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "e202cfda-1279-4ad8-a65c-dce71a5a3fe6",
+      "itemId": "6aa1f4d4-4bef-4928-96ad-f3fa671d28b9",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 4,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "1ae35128-1de8-4a79-ac61-0ebd5b0b3543",
+      "itemId": "9af22339-bc0e-4a69-8020-5bbfeecc3c92",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 13,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

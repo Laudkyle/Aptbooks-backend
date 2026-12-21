@@ -5,7 +5,7 @@ const { idempotency } = require("../../middleware/idempotency.middleware");
 const svc = require("./projects.service");
 
 const router = express.Router();
-router.use(createModuleBodyContract(['comment']));
+router.use(createModuleBodyContract(['actual_hours', 'assigned_to', 'code', 'comment', 'completed_date', 'description', 'end_date', 'estimated_hours', 'name', 'priority', 'sort_order', 'start_date', 'status']));
 const { resolveOrgId } = require("../_util");
 
 router.get("/", requirePermission("reporting.projects.read"), async (req, res, next) => {

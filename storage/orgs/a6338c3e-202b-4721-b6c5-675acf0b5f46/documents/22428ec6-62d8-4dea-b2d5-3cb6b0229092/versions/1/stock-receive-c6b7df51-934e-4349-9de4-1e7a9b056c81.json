@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_receive",
+  "entity_id": "c6b7df51-934e-4349-9de4-1e7a9b056c81",
+  "snapshot_at": "2026-12-21T08:48:24.746Z",
+  "header": {
+    "id": "c6b7df51-934e-4349-9de4-1e7a9b056c81",
+    "txnType": "receipt",
+    "txnDate": "2026-02-25T00:00:00.000Z",
+    "periodId": "10a40078-17f2-42a5-852e-5cb2b748177c",
+    "reference": "BILL-000025",
+    "memo": "Goods received from Unilever Ghana Distributors",
+    "status2": "draft",
+    "sourceWarehouse": null,
+    "destWarehouse": {
+      "id": "0e0e706f-29ff-4b39-9918-0538a85e0dbe",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    }
+  },
+  "lines": [
+    {
+      "id": "51a2dcba-cbee-47ae-92f9-0a35feba3d26",
+      "itemId": "8b300c39-7394-44d5-8081-423ef533a7d3",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 192,
+      "direction": null,
+      "unitCost": 38,
+      "extendedCost": null
+    },
+    {
+      "id": "06d3ff8f-5bdd-49c4-8c07-5bcb5f25f13f",
+      "itemId": "537b7b76-d2f8-4d0a-835b-716a6b3bd728",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 167,
+      "direction": null,
+      "unitCost": 210,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

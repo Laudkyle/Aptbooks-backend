@@ -244,8 +244,11 @@ async function submitTransactionForApproval({ orgId, actorUserId, transactionId,
       }
     });
 
-    const updated = await repo.setStatus2(client, orgId, transactionId, "submitted", actorUserId);
-    return { transaction: updated, workflowDocument: doc };
+    let updated = await repo.setStatus2(client, orgId, transactionId, "submitted", actorUserId);
+    // Approval switched off: there is no step to wait for, so the transaction is ready to post.
+    const finalized = await documentableSvc.finalizeWhenApprovalNotRequired({ orgId, entityType, workflowDocumentId: doc.id, client });
+    if (finalized) updated = await repo.setStatus2(client, orgId, transactionId, "approved", actorUserId);
+    return { transaction: updated, workflowDocument: finalized || doc };
   });
 }
 

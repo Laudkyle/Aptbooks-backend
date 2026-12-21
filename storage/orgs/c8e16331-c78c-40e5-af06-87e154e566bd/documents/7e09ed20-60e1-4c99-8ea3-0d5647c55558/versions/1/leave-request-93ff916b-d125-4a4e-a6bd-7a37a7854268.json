@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "entity_type": "leave_request",
+  "entity_id": "93ff916b-d125-4a4e-a6bd-7a37a7854268",
+  "snapshot_at": "2026-12-21T07:37:26.208Z",
+  "header": {
+    "id": "93ff916b-d125-4a4e-a6bd-7a37a7854268",
+    "organization_id": "c8e16331-c78c-40e5-af06-87e154e566bd",
+    "employee_id": "5c198479-da15-4e99-8307-6b3e4e04591e",
+    "leave_type_id": "ec2f6b1f-81f0-4fcf-91d6-c435d5ea589a",
+    "start_date": "2026-04-06T00:00:00.000Z",
+    "end_date": "2026-04-11T00:00:00.000Z",
+    "days": "6.00",
+    "reason": "Personal",
+    "status": "draft",
+    "document_id": null,
+    "created_by_user_id": "41e28477-d4f0-4817-b2ff-9633fa29feb2",
+    "created_at": "2026-12-21T07:37:26.178Z",
+    "updated_at": null,
+    "workflow_document_id": null,
+    "employee_no": "EMP0006",
+    "first_name": "Fiifi",
+    "last_name": "Appiah",
+    "leave_type_code": "ANNUAL",
+    "leave_type_name": "Annual Leave"
+  },
+  "lines": [],
+  "related": {
+    "employee_id": "5c198479-da15-4e99-8307-6b3e4e04591e",
+    "leave_type_id": "ec2f6b1f-81f0-4fcf-91d6-c435d5ea589a"
+  },
+  "meta": {
+    "status": "draft",
+    "start_date": "2026-04-06T00:00:00.000Z",
+    "end_date": "2026-04-11T00:00:00.000Z",
+    "days": "6.00"
+  }
+}

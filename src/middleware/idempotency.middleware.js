@@ -175,6 +175,8 @@ function idempotency({ required = true, leaseSeconds = DEFAULT_LEASE_SECONDS } =
         ? { ok: statusCode < 400, buffer: true, bytes: body.length }
         : (body && typeof body === "object" ? body : { result: body });
 
+      // Serialize explicitly: pg turns a JS array into a Postgres array literal, which is not
+      // valid JSON, so endpoints returning a list would fail here after their work committed.
       const { rowCount } = await pool.query(
         `UPDATE api_idempotency_keys
             SET status=$6, response_code=$7, response_body=$8,
@@ -182,7 +184,7 @@ function idempotency({ required = true, leaseSeconds = DEFAULT_LEASE_SECONDS } =
                 owner_token=NULL, lease_expires_at=NULL, updated_at=NOW()
           WHERE organization_id=$1 AND idem_key=$2 AND method=$3 AND path=$4
             AND request_hash=$5 AND owner_token=$9 AND status='IN_PROGRESS'`,
-        [orgId, key, method, path, requestHash, finalStatus, statusCode, responseBody, ownerToken]
+        [orgId, key, method, path, requestHash, finalStatus, statusCode, JSON.stringify(responseBody), ownerToken]
       );
       if (rowCount !== 1) {
         throw new AppError(503, "Could not durably finalize idempotent request");

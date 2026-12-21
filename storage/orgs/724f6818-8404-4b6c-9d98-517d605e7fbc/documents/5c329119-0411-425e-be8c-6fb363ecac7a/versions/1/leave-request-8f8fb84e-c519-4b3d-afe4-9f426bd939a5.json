@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "entity_type": "leave_request",
+  "entity_id": "8f8fb84e-c519-4b3d-afe4-9f426bd939a5",
+  "snapshot_at": "2026-12-20T17:30:13.775Z",
+  "header": {
+    "id": "8f8fb84e-c519-4b3d-afe4-9f426bd939a5",
+    "organization_id": "724f6818-8404-4b6c-9d98-517d605e7fbc",
+    "employee_id": "1abefcb0-b3c5-420a-8e13-848ca5fcf358",
+    "leave_type_id": "f525f46a-dde1-4eec-9f87-fea0a8667de8",
+    "start_date": "2026-03-18T00:00:00.000Z",
+    "end_date": "2026-03-20T00:00:00.000Z",
+    "days": "3.00",
+    "reason": "Personal",
+    "status": "draft",
+    "document_id": null,
+    "created_by_user_id": "bd5ab889-1cbe-4039-a83a-21cc5a2eaae8",
+    "created_at": "2026-12-20T17:30:13.759Z",
+    "updated_at": null,
+    "workflow_document_id": null,
+    "employee_no": "EMP0007",
+    "first_name": "Fatima",
+    "last_name": "Frimpong",
+    "leave_type_code": "ANNUAL",
+    "leave_type_name": "Annual Leave"
+  },
+  "lines": [],
+  "related": {
+    "employee_id": "1abefcb0-b3c5-420a-8e13-848ca5fcf358",
+    "leave_type_id": "f525f46a-dde1-4eec-9f87-fea0a8667de8"
+  },
+  "meta": {
+    "status": "draft",
+    "start_date": "2026-03-18T00:00:00.000Z",
+    "end_date": "2026-03-20T00:00:00.000Z",
+    "days": "3.00"
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "6124512d-30c5-4f98-b03b-a5a3e417667d",
+  "snapshot_at": "2026-12-21T08:49:39.122Z",
+  "header": {
+    "id": "6124512d-30c5-4f98-b03b-a5a3e417667d",
+    "txnType": "issue",
+    "txnDate": "2026-03-04T00:00:00.000Z",
+    "periodId": "29cf2fea-d127-4aee-8dda-4115fc4a8c71",
+    "reference": "SALES-2026-03-04",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "0e0e706f-29ff-4b39-9918-0538a85e0dbe",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "38b87c21-fc2c-4b39-a76c-329af01a3673",
+      "itemId": "b9aca430-c5c3-4416-8fa4-318301b41cf8",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 32,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "9bddf6cc-af64-4868-b73a-590b2eaf9455",
+      "itemId": "62ca5fba-d5c5-4949-8a11-0bfe19db406a",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 103,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "8a598794-0979-4a80-a13c-ed44a7b897b7",
+      "itemId": "0ea2311d-7826-4830-8b2c-567036134731",
+      "sku": "IRON-12",
+      "name": "Iron Rod 12mm",
+      "quantity": 14,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "5837765a-db8b-4ff4-9134-7e491d66d3a1",
+      "itemId": "94529518-2fd3-4a99-8a77-be0d7b751e4d",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 25,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "ef96d0a3-d74f-468c-91ad-eb15a201fd45",
+      "itemId": "5d2a91a5-c26d-42c1-9466-0d9557378d56",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 35,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "6847109a-5dcd-4aa7-b4bd-2b4060fc506c",
+      "itemId": "af5f3b01-b175-494c-86ad-4b644f804891",
+      "sku": "ROOF-SHT",
+      "name": "Aluminium Roofing Sheet",
+      "quantity": 29,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "c03f4397-7ea5-45de-92b3-cf43d0739ac4",
+      "itemId": "e988e3f5-1b8c-4475-9370-d951e73c4828",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 31,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

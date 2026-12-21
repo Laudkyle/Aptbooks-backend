@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "entity_type": "leave_request",
+  "entity_id": "2dc3a124-bd9f-471e-b3a8-92c0d01d80bc",
+  "snapshot_at": "2026-12-20T17:30:41.830Z",
+  "header": {
+    "id": "2dc3a124-bd9f-471e-b3a8-92c0d01d80bc",
+    "organization_id": "724f6818-8404-4b6c-9d98-517d605e7fbc",
+    "employee_id": "73fc438b-4612-46eb-83f6-3d7b51f6e778",
+    "leave_type_id": "9542079f-5070-45dc-8bf8-0b72e09d3323",
+    "start_date": "2026-04-01T00:00:00.000Z",
+    "end_date": "2026-04-01T00:00:00.000Z",
+    "days": "1.00",
+    "reason": "Medical",
+    "status": "draft",
+    "document_id": null,
+    "created_by_user_id": "bd5ab889-1cbe-4039-a83a-21cc5a2eaae8",
+    "created_at": "2026-12-20T17:30:41.813Z",
+    "updated_at": null,
+    "workflow_document_id": null,
+    "employee_no": "EMP0008",
+    "first_name": "Dede",
+    "last_name": "Acquah",
+    "leave_type_code": "SICK",
+    "leave_type_name": "Sick Leave"
+  },
+  "lines": [],
+  "related": {
+    "employee_id": "73fc438b-4612-46eb-83f6-3d7b51f6e778",
+    "leave_type_id": "9542079f-5070-45dc-8bf8-0b72e09d3323"
+  },
+  "meta": {
+    "status": "draft",
+    "start_date": "2026-04-01T00:00:00.000Z",
+    "end_date": "2026-04-01T00:00:00.000Z",
+    "days": "1.00"
+  }
+}

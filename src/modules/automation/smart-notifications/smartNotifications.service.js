@@ -76,4 +76,11 @@ async function executeEnabledRules({ orgId, actorUserId = null } = {}) {
   }
   return { message: `Created ${createdCount} smart notification(s)`, createdCount };
 }
-module.exports = { listRules, createRule, updateRule, executeRule, executeEnabledRules };
+async function runEnabledRules(orgId, actorUserId) {
+  const enabled = (await repo.listRules(orgId)).filter((r) => r.is_enabled);
+  if (!enabled.length) throw new AppError(400, 'No enabled smart notification rules. Create a rule first.');
+  const result = await executeEnabledRules({ orgId, actorUserId });
+  return { data: { rulesEvaluated: enabled.length, ...result } };
+}
+async function listEvents(orgId, query = {}) { return { data: await repo.listAutomationEvents(orgId, query.limit) }; }
+module.exports = { listRules, createRule, updateRule, executeRule, executeEnabledRules, runEnabledRules, listEvents };

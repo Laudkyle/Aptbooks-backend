@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "entity_type": "leave_request",
+  "entity_id": "6ae8c73b-9e4f-467d-9c3b-dcc00c94df51",
+  "snapshot_at": "2026-12-20T17:24:32.203Z",
+  "header": {
+    "id": "6ae8c73b-9e4f-467d-9c3b-dcc00c94df51",
+    "organization_id": "1933b5e9-9863-4da2-bbf7-fc34d387089c",
+    "employee_id": "8e0a9dcd-1bc4-45ad-99e3-7fcd0af12673",
+    "leave_type_id": "e5a8927a-1faf-467d-bca8-3a1903ab8b0e",
+    "start_date": "2026-04-04T00:00:00.000Z",
+    "end_date": "2026-04-11T00:00:00.000Z",
+    "days": "8.00",
+    "reason": "Personal",
+    "status": "draft",
+    "document_id": null,
+    "created_by_user_id": "4afba075-5b82-4060-a913-79ee905a19bf",
+    "created_at": "2026-12-20T17:24:32.186Z",
+    "updated_at": null,
+    "workflow_document_id": null,
+    "employee_no": "EMP0011",
+    "first_name": "Dzifa",
+    "last_name": "Owusu",
+    "leave_type_code": "ANNUAL",
+    "leave_type_name": "Annual Leave"
+  },
+  "lines": [],
+  "related": {
+    "employee_id": "8e0a9dcd-1bc4-45ad-99e3-7fcd0af12673",
+    "leave_type_id": "e5a8927a-1faf-467d-bca8-3a1903ab8b0e"
+  },
+  "meta": {
+    "status": "draft",
+    "start_date": "2026-04-04T00:00:00.000Z",
+    "end_date": "2026-04-11T00:00:00.000Z",
+    "days": "8.00"
+  }
+}

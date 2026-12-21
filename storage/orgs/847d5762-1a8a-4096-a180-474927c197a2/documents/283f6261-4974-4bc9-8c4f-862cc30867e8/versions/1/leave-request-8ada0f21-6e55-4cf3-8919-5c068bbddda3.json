@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "entity_type": "leave_request",
+  "entity_id": "8ada0f21-6e55-4cf3-8919-5c068bbddda3",
+  "snapshot_at": "2026-12-21T07:48:57.135Z",
+  "header": {
+    "id": "8ada0f21-6e55-4cf3-8919-5c068bbddda3",
+    "organization_id": "847d5762-1a8a-4096-a180-474927c197a2",
+    "employee_id": "5206a34b-72b4-4717-b688-74cfbfbd4aa8",
+    "leave_type_id": "ed0d04cb-5220-4b0a-a587-f65fcea42784",
+    "start_date": "2026-03-23T00:00:00.000Z",
+    "end_date": "2026-03-24T00:00:00.000Z",
+    "days": "2.00",
+    "reason": "Medical",
+    "status": "draft",
+    "document_id": null,
+    "created_by_user_id": "def755b3-9b9e-4d3d-8f95-e7dfe4921662",
+    "created_at": "2026-12-21T07:48:57.115Z",
+    "updated_at": null,
+    "workflow_document_id": null,
+    "employee_no": "EMP0017",
+    "first_name": "Baba",
+    "last_name": "Darko",
+    "leave_type_code": "SICK",
+    "leave_type_name": "Sick Leave"
+  },
+  "lines": [],
+  "related": {
+    "employee_id": "5206a34b-72b4-4717-b688-74cfbfbd4aa8",
+    "leave_type_id": "ed0d04cb-5220-4b0a-a587-f65fcea42784"
+  },
+  "meta": {
+    "status": "draft",
+    "start_date": "2026-03-23T00:00:00.000Z",
+    "end_date": "2026-03-24T00:00:00.000Z",
+    "days": "2.00"
+  }
+}

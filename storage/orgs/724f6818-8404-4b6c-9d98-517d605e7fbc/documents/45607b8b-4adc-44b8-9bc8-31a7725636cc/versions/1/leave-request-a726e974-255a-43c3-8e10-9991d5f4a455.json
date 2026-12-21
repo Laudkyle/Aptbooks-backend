@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "entity_type": "leave_request",
+  "entity_id": "a726e974-255a-43c3-8e10-9991d5f4a455",
+  "snapshot_at": "2026-12-20T17:31:26.402Z",
+  "header": {
+    "id": "a726e974-255a-43c3-8e10-9991d5f4a455",
+    "organization_id": "724f6818-8404-4b6c-9d98-517d605e7fbc",
+    "employee_id": "f6f97f75-d488-483d-bd30-7e538f59711f",
+    "leave_type_id": "f525f46a-dde1-4eec-9f87-fea0a8667de8",
+    "start_date": "2026-03-29T00:00:00.000Z",
+    "end_date": "2026-04-07T00:00:00.000Z",
+    "days": "10.00",
+    "reason": "Personal",
+    "status": "draft",
+    "document_id": null,
+    "created_by_user_id": "bd5ab889-1cbe-4039-a83a-21cc5a2eaae8",
+    "created_at": "2026-12-20T17:31:26.369Z",
+    "updated_at": null,
+    "workflow_document_id": null,
+    "employee_no": "EMP0016",
+    "first_name": "Edem",
+    "last_name": "Antwi",
+    "leave_type_code": "ANNUAL",
+    "leave_type_name": "Annual Leave"
+  },
+  "lines": [],
+  "related": {
+    "employee_id": "f6f97f75-d488-483d-bd30-7e538f59711f",
+    "leave_type_id": "f525f46a-dde1-4eec-9f87-fea0a8667de8"
+  },
+  "meta": {
+    "status": "draft",
+    "start_date": "2026-03-29T00:00:00.000Z",
+    "end_date": "2026-04-07T00:00:00.000Z",
+    "days": "10.00"
+  }
+}

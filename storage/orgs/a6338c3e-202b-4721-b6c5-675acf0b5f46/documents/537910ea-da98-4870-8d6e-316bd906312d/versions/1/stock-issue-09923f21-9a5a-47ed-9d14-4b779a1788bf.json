@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "09923f21-9a5a-47ed-9d14-4b779a1788bf",
+  "snapshot_at": "2026-12-21T08:48:13.413Z",
+  "header": {
+    "id": "09923f21-9a5a-47ed-9d14-4b779a1788bf",
+    "txnType": "issue",
+    "txnDate": "2026-02-24T00:00:00.000Z",
+    "periodId": "10a40078-17f2-42a5-852e-5cb2b748177c",
+    "reference": "SALES-2026-02-24",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "0e0e706f-29ff-4b39-9918-0538a85e0dbe",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "364de26b-ae70-478c-9305-ad0b8e3450a9",
+      "itemId": "b9aca430-c5c3-4416-8fa4-318301b41cf8",
+      "sku": "RICE-25",
+      "name": "Royal Aroma Rice 25kg",
+      "quantity": 28,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "9b5d5b26-6fc7-40be-99d2-e67cf5e85660",
+      "itemId": "62ca5fba-d5c5-4949-8a11-0bfe19db406a",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 3,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "00662e9b-5999-44da-bf65-5e7da0854031",
+      "itemId": "8b300c39-7394-44d5-8081-423ef533a7d3",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 29,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "bf1b87b0-b6eb-4d49-8a6a-ee5012d4cae0",
+      "itemId": "b2251989-b39f-4979-a3d6-6a3a1a8d2036",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 46,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "bf13bf39-cc0b-44c2-b6cb-f36b3bee74d9",
+      "itemId": "85fae243-e996-4ac6-8e0b-d75307c228e7",
+      "sku": "CEM-50",
+      "name": "Ghacem Cement 50kg",
+      "quantity": 34,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "f7270c69-e04d-4c35-9e26-dcc428fc6b38",
+      "itemId": "ac5aa99d-e301-4687-8f21-c80b347855e3",
+      "sku": "SOAP-CTN",
+      "name": "Key Soap (carton)",
+      "quantity": 26,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "6a7e1051-ff5d-467f-9404-cda8897630a8",
+      "itemId": "537b7b76-d2f8-4d0a-835b-716a6b3bd728",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 45,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "3219b6b4-2f7d-4146-ab0b-b107ff40d83d",
+      "itemId": "94529518-2fd3-4a99-8a77-be0d7b751e4d",
+      "sku": "MILK-CTN",
+      "name": "Ideal Milk (carton)",
+      "quantity": 26,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "f584c38d-2d8b-447a-a6cc-f1113c9f19e7",
+      "itemId": "5d2a91a5-c26d-42c1-9466-0d9557378d56",
+      "sku": "NOODLE-CTN",
+      "name": "Indomie Noodles (carton)",
+      "quantity": 30,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "4bad1f5e-5fc6-4b3b-86ff-ac268ef76749",
+      "itemId": "e988e3f5-1b8c-4475-9370-d951e73c4828",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 39,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

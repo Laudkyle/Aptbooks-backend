@@ -195,7 +195,7 @@ async function getNormalisedAccountActual({ orgId, periodId, accountId }) {
   const { rows } = await pool.query(
     `
     SELECT
-      CASE WHEN at.normal_balance = 'CREDIT'
+      CASE WHEN at.normal_balance = 'credit'
            THEN (glb.credit_total - glb.debit_total)
            ELSE (glb.debit_total - glb.credit_total)
       END AS actual_normal

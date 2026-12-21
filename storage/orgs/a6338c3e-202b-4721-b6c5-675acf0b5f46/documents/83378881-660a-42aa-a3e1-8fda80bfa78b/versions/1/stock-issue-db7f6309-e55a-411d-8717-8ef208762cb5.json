@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "entity_type": "stock_issue",
+  "entity_id": "db7f6309-e55a-411d-8717-8ef208762cb5",
+  "snapshot_at": "2026-12-21T08:48:57.602Z",
+  "header": {
+    "id": "db7f6309-e55a-411d-8717-8ef208762cb5",
+    "txnType": "issue",
+    "txnDate": "2026-02-28T00:00:00.000Z",
+    "periodId": "10a40078-17f2-42a5-852e-5cb2b748177c",
+    "reference": "SALES-2026-02-28",
+    "memo": "Goods issued for invoiced sales",
+    "status2": "draft",
+    "sourceWarehouse": {
+      "id": "0e0e706f-29ff-4b39-9918-0538a85e0dbe",
+      "code": "MAIN",
+      "name": "Accra Main Warehouse (Spintex)"
+    },
+    "destWarehouse": null
+  },
+  "lines": [
+    {
+      "id": "6337dca5-a380-43fb-96c4-82137b22edf6",
+      "itemId": "62ca5fba-d5c5-4949-8a11-0bfe19db406a",
+      "sku": "OIL-5L",
+      "name": "Frytol Cooking Oil 5L",
+      "quantity": 17,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "9afc34bb-41a1-4905-92e1-10b1a1245879",
+      "itemId": "8b300c39-7394-44d5-8081-423ef533a7d3",
+      "sku": "MILO-400",
+      "name": "Milo Tin 400g",
+      "quantity": 100,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "6137e2fb-10c8-4f0c-a4a4-1428573bbb71",
+      "itemId": "b2251989-b39f-4979-a3d6-6a3a1a8d2036",
+      "sku": "SUGAR-50",
+      "name": "Sugar 50kg Bag",
+      "quantity": 14,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "701c4102-da82-4d99-822b-1861debafd47",
+      "itemId": "f5c6cb0a-d363-4c39-9572-de42c8851b50",
+      "sku": "WATER-SAT",
+      "name": "Sachet Water Bag (30)",
+      "quantity": 11,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "65fde7a0-b73a-4c74-8448-ba2046d4ab69",
+      "itemId": "537b7b76-d2f8-4d0a-835b-716a6b3bd728",
+      "sku": "TOMA-CTN",
+      "name": "Gino Tomato Paste (carton)",
+      "quantity": 64,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "5bfe0328-8cff-4a9c-95ff-70a325f5106d",
+      "itemId": "0169aea4-b9c4-47e7-84c5-395879d4a962",
+      "sku": "PAINT-20",
+      "name": "Dulux Emulsion 20L",
+      "quantity": 9,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    },
+    {
+      "id": "44045919-f6e2-43aa-9259-fe32f7ab65ec",
+      "itemId": "e988e3f5-1b8c-4475-9370-d951e73c4828",
+      "sku": "FLOUR-50",
+      "name": "Flour 50kg Bag",
+      "quantity": 22,
+      "direction": null,
+      "unitCost": null,
+      "extendedCost": null
+    }
+  ],
+  "valuation_context": {
+    "costMethod": {
+      "locked": false,
+      "method": "FIFO"
+    }
+  },
+  "related": {
+    "journalEntryId": null,
+    "workflowDocumentId": null
+  },
+  "meta": {
+    "source": "inventory_transactions"
+  }
+}

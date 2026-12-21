@@ -94,7 +94,9 @@ function withholdingDueDate(periodEnd) {
 }
 
 function taxYearFor(date) {
-  const d = new Date(`${date}T00:00:00Z`);
+  // pg returns DATE columns as JS Date objects; accept those as well as YYYY-MM-DD strings.
+  if (date instanceof Date && !Number.isNaN(date.getTime())) return date.getFullYear();
+  const d = new Date(`${String(date).slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) throw new Error('Invalid date');
   return d.getUTCFullYear();
 }

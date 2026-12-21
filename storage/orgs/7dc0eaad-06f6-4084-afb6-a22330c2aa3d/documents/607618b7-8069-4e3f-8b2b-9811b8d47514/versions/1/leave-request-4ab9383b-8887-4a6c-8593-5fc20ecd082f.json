@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "entity_type": "leave_request",
+  "entity_id": "4ab9383b-8887-4a6c-8593-5fc20ecd082f",
+  "snapshot_at": "2026-12-21T10:19:16.380Z",
+  "header": {
+    "id": "4ab9383b-8887-4a6c-8593-5fc20ecd082f",
+    "organization_id": "7dc0eaad-06f6-4084-afb6-a22330c2aa3d",
+    "employee_id": "d6928bab-f791-4a59-bcd0-c525dabe7a11",
+    "leave_type_id": "5246b077-c798-4a76-9371-3504384d25d8",
+    "start_date": "2026-08-07T00:00:00.000Z",
+    "end_date": "2026-08-07T00:00:00.000Z",
+    "days": "1.00",
+    "reason": "Personal",
+    "status": "draft",
+    "document_id": null,
+    "created_by_user_id": "df9a5a9c-b835-49bc-97a2-80c2553c7891",
+    "created_at": "2026-12-21T10:19:16.316Z",
+    "updated_at": null,
+    "workflow_document_id": null,
+    "employee_no": "EMP0007",
+    "first_name": "Fatima",
+    "last_name": "Frimpong",
+    "leave_type_code": "CASUAL",
+    "leave_type_name": "Casual Leave"
+  },
+  "lines": [],
+  "related": {
+    "employee_id": "d6928bab-f791-4a59-bcd0-c525dabe7a11",
+    "leave_type_id": "5246b077-c798-4a76-9371-3504384d25d8"
+  },
+  "meta": {
+    "status": "draft",
+    "start_date": "2026-08-07T00:00:00.000Z",
+    "end_date": "2026-08-07T00:00:00.000Z",
+    "days": "1.00"
+  }
+}

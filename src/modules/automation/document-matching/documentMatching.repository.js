@@ -57,16 +57,47 @@ async function listResults(orgId, runId) {
   return rows;
 }
 
+// Suggestions from the latest completed run of each profile, with the document numbers resolved.
+async function listLatestResults(orgId, { sourceType = null, targetType = null, minScore = null, limit = 200 } = {}) {
+  const { rows } = await pool.query(
+    `SELECT res.*, p.id AS profile_id, p.name AS profile_name, run.created_at AS run_created_at,
+            COALESCE(inv.invoice_no, b.bill_no) AS source_code,
+            COALESCE(rc.receipt_no, vp.payment_no) AS target_code
+     FROM automation_document_match_results res
+     JOIN automation_document_match_runs run ON run.organization_id = res.organization_id AND run.id = res.run_id
+     JOIN automation_document_match_profiles p ON p.organization_id = run.organization_id AND p.id = run.profile_id
+     LEFT JOIN invoices inv ON res.source_entity_type = 'invoice' AND inv.organization_id = res.organization_id AND inv.id = res.source_entity_id
+     LEFT JOIN bills b ON res.source_entity_type = 'bill' AND b.organization_id = res.organization_id AND b.id = res.source_entity_id
+     LEFT JOIN customer_receipts rc ON res.target_entity_type = 'customer_receipt' AND rc.organization_id = res.organization_id AND rc.id = res.target_entity_id
+     LEFT JOIN vendor_payments vp ON res.target_entity_type = 'vendor_payment' AND vp.organization_id = res.organization_id AND vp.id = res.target_entity_id
+     WHERE res.organization_id=$1
+       AND run.id IN (
+         SELECT DISTINCT ON (r2.profile_id) r2.id
+         FROM automation_document_match_runs r2
+         WHERE r2.organization_id=$1 AND r2.status='completed'
+         ORDER BY r2.profile_id, r2.created_at DESC
+       )
+       AND ($2::text IS NULL OR res.source_entity_type=$2::text)
+       AND ($3::text IS NULL OR res.target_entity_type=$3::text)
+       AND ($4::numeric IS NULL OR res.confidence_score >= $4::numeric)
+     ORDER BY res.confidence_score DESC, res.created_at ASC
+     LIMIT $5`,
+    [orgId, sourceType, targetType, minScore, Math.min(Math.max(Number(limit) || 200, 1), 500)]
+  );
+  return rows;
+}
+
+// Receipts and payments settle the amount net of withholding tax, so compare against that.
 async function getCandidates(orgId, profile, client = null) {
   const conn = db(client);
   if (profile.source_type === 'invoice' && profile.target_type === 'customer_receipt') {
     const { rows } = await conn.query(
-      `SELECT i.id AS source_id, i.invoice_no AS source_code, i.customer_id, i.invoice_date AS source_date, i.total_amount AS source_amount,
+      `SELECT i.id AS source_id, i.invoice_no AS source_code, i.customer_id, i.invoice_date AS source_date, COALESCE(i.net_settlement_total, i.total, 0) AS source_amount,
               r.id AS target_id, r.receipt_no AS target_code, r.customer_id AS target_customer_id, r.receipt_date AS target_date, r.amount_total AS target_amount
        FROM invoices i
        JOIN customer_receipts r ON r.organization_id = i.organization_id AND r.customer_id = i.customer_id
        WHERE i.organization_id=$1
-         AND ABS(COALESCE(r.amount_total,0) - COALESCE(i.total_amount,0)) <= $2::numeric
+         AND ABS(COALESCE(r.amount_total,0) - COALESCE(i.net_settlement_total, i.total, 0)) <= $2::numeric
          AND r.receipt_date BETWEEN (i.invoice_date - ($3::int)) AND (i.invoice_date + ($3::int))`,
       [orgId, profile.amount_tolerance || 0, profile.date_window_days || 7]
     );
@@ -74,12 +105,12 @@ async function getCandidates(orgId, profile, client = null) {
   }
   if (profile.source_type === 'bill' && profile.target_type === 'vendor_payment') {
     const { rows } = await conn.query(
-      `SELECT b.id AS source_id, b.bill_no AS source_code, b.vendor_id, b.bill_date AS source_date, b.total_amount AS source_amount,
+      `SELECT b.id AS source_id, b.bill_no AS source_code, b.vendor_id, b.bill_date AS source_date, COALESCE(b.net_settlement_total, b.total, 0) AS source_amount,
               vp.id AS target_id, vp.payment_no AS target_code, vp.vendor_id AS target_vendor_id, vp.payment_date AS target_date, vp.amount_total AS target_amount
        FROM bills b
        JOIN vendor_payments vp ON vp.organization_id = b.organization_id AND vp.vendor_id = b.vendor_id
        WHERE b.organization_id=$1
-         AND ABS(COALESCE(vp.amount_total,0) - COALESCE(b.total_amount,0)) <= $2::numeric
+         AND ABS(COALESCE(vp.amount_total,0) - COALESCE(b.net_settlement_total, b.total, 0)) <= $2::numeric
          AND vp.payment_date BETWEEN (b.bill_date - ($3::int)) AND (b.bill_date + ($3::int))`,
       [orgId, profile.amount_tolerance || 0, profile.date_window_days || 7]
     );
@@ -87,4 +118,4 @@ async function getCandidates(orgId, profile, client = null) {
   }
   return [];
 }
-module.exports = { listProfiles, getProfile, createProfile, updateProfile, createRun, finishRun, addResult, listRuns, listResults, getCandidates };
+module.exports = { listProfiles, getProfile, createProfile, updateProfile, createRun, finishRun, addResult, listRuns, listResults, listLatestResults, getCandidates };

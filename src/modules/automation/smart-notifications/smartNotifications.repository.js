@@ -17,4 +17,22 @@ async function updateRule(orgId, id, payload, client = null) {
   );
   return rows[0] || null;
 }
-module.exports = { listRules, getRule, createRule, updateRule };
+// Notifications created by automation rules. A rule without a target user notifies every active user,
+// so copies sent in the same minute are collapsed into one event with a recipient count.
+async function listAutomationEvents(orgId, limit = 50) {
+  const { rows } = await pool.query(
+    `SELECT (array_agg(n.id ORDER BY n.created_at))[1] AS id,
+            n.title, n.body, n.severity, n.entity_type, n.entity_id,
+            MIN(n.created_at) AS created_at,
+            COUNT(*)::int AS recipient_count,
+            COUNT(n.read_at)::int AS read_count
+     FROM notifications n
+     WHERE n.organization_id=$1 AND n.type='automation'
+     GROUP BY n.title, n.body, n.severity, n.entity_type, n.entity_id, date_trunc('minute', n.created_at)
+     ORDER BY MIN(n.created_at) DESC
+     LIMIT $2`,
+    [orgId, Math.min(Math.max(Number(limit) || 50, 1), 200)]
+  );
+  return rows;
+}
+module.exports = { listRules, getRule, createRule, updateRule, listAutomationEvents };

@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "entity_type": "leave_request",
+  "entity_id": "a63a59bd-63bc-4dcd-951f-53be0f57660c",
+  "snapshot_at": "2026-12-21T10:06:49.183Z",
+  "header": {
+    "id": "a63a59bd-63bc-4dcd-951f-53be0f57660c",
+    "organization_id": "b778deb9-551c-4f5d-ae96-e3bb86f6fdbc",
+    "employee_id": "83cbc145-f36a-4995-8e97-b920f0df5f98",
+    "leave_type_id": "eb7e5cd8-630f-41e1-a70e-b5160397ab27",
+    "start_date": "2026-07-16T00:00:00.000Z",
+    "end_date": "2026-07-23T00:00:00.000Z",
+    "days": "8.00",
+    "reason": "Personal",
+    "status": "draft",
+    "document_id": null,
+    "created_by_user_id": "01ad41d2-7ffd-42a9-8493-23761a9482a5",
+    "created_at": "2026-12-21T10:06:49.133Z",
+    "updated_at": null,
+    "workflow_document_id": null,
+    "employee_no": "EMP0020",
+    "first_name": "Mohammed",
+    "last_name": "Tetteh",
+    "leave_type_code": "ANNUAL",
+    "leave_type_name": "Annual Leave"
+  },
+  "lines": [],
+  "related": {
+    "employee_id": "83cbc145-f36a-4995-8e97-b920f0df5f98",
+    "leave_type_id": "eb7e5cd8-630f-41e1-a70e-b5160397ab27"
+  },
+  "meta": {
+    "status": "draft",
+    "start_date": "2026-07-16T00:00:00.000Z",
+    "end_date": "2026-07-23T00:00:00.000Z",
+    "days": "8.00"
+  }
+}

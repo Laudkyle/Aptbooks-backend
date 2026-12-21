@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "entity_type": "leave_request",
+  "entity_id": "324ec3ce-9b10-4675-baef-52157aaf5d20",
+  "snapshot_at": "2026-12-21T11:26:34.788Z",
+  "header": {
+    "id": "324ec3ce-9b10-4675-baef-52157aaf5d20",
+    "organization_id": "88971d5f-5237-4a43-abdd-796bb2dccde6",
+    "employee_id": "e66a3750-bbc8-4179-bf99-8d98c863fd12",
+    "leave_type_id": "73c71c83-059e-49c8-b40f-d13a0e46894c",
+    "start_date": "2026-11-11T00:00:00.000Z",
+    "end_date": "2026-11-19T00:00:00.000Z",
+    "days": "9.00",
+    "reason": "Personal",
+    "status": "draft",
+    "document_id": null,
+    "created_by_user_id": "3097ab53-8a25-413c-81fe-f1b98f6e4d6a",
+    "created_at": "2026-12-21T11:26:34.738Z",
+    "updated_at": null,
+    "workflow_document_id": null,
+    "employee_no": "EMP0003",
+    "first_name": "Zainab",
+    "last_name": "Asante",
+    "leave_type_code": "ANNUAL",
+    "leave_type_name": "Annual Leave"
+  },
+  "lines": [],
+  "related": {
+    "employee_id": "e66a3750-bbc8-4179-bf99-8d98c863fd12",
+    "leave_type_id": "73c71c83-059e-49c8-b40f-d13a0e46894c"
+  },
+  "meta": {
+    "status": "draft",
+    "start_date": "2026-11-11T00:00:00.000Z",
+    "end_date": "2026-11-19T00:00:00.000Z",
+    "days": "9.00"
+  }
+}

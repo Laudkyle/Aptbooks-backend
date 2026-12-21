@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "entity_type": "leave_request",
+  "entity_id": "916e986f-250a-4861-87c4-5c9e7d9015a6",
+  "snapshot_at": "2026-12-21T08:17:20.611Z",
+  "header": {
+    "id": "916e986f-250a-4861-87c4-5c9e7d9015a6",
+    "organization_id": "847d5762-1a8a-4096-a180-474927c197a2",
+    "employee_id": "86898c47-3e2e-4f81-8376-ea23151fc019",
+    "leave_type_id": "feb946b2-454e-45da-b093-466a4f822fde",
+    "start_date": "2026-10-18T00:00:00.000Z",
+    "end_date": "2026-10-24T00:00:00.000Z",
+    "days": "7.00",
+    "reason": "Personal",
+    "status": "draft",
+    "document_id": null,
+    "created_by_user_id": "def755b3-9b9e-4d3d-8f95-e7dfe4921662",
+    "created_at": "2026-12-21T08:17:20.586Z",
+    "updated_at": null,
+    "workflow_document_id": null,
+    "employee_no": "EMP0023",
+    "first_name": "Afua",
+    "last_name": "Nkrumah",
+    "leave_type_code": "ANNUAL",
+    "leave_type_name": "Annual Leave"
+  },
+  "lines": [],
+  "related": {
+    "employee_id": "86898c47-3e2e-4f81-8376-ea23151fc019",
+    "leave_type_id": "feb946b2-454e-45da-b093-466a4f822fde"
+  },
+  "meta": {
+    "status": "draft",
+    "start_date": "2026-10-18T00:00:00.000Z",
+    "end_date": "2026-10-24T00:00:00.000Z",
+    "days": "7.00"
+  }
+}

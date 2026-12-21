@@ -47,6 +47,25 @@ async function runProfile(orgId, id) {
 async function listRuns(orgId, profileId) {
   return { data: await repo.listRuns(orgId, profileId) };
 }
+async function listOrgRuns(orgId, query = {}) {
+  return { data: await repo.listOrgRuns(orgId, { profileId: query.profileId || null, limit: query.limit }) };
+}
+// Runs one profile when profileId is given, otherwise every enabled profile in the organization.
+async function runNow(orgId, payload = {}) {
+  if (payload.profileId) {
+    const run = await runProfile(orgId, payload.profileId);
+    return { data: { processed: 1, failed: 0, runs: [run.data], errors: [] } };
+  }
+  const profiles = (await repo.listProfiles(orgId)).filter((p) => p.is_enabled);
+  if (!profiles.length) throw new AppError(400, 'No enabled auto reconciliation profiles. Create a profile first.');
+  const runs = [];
+  const errors = [];
+  for (const p of profiles) {
+    try { runs.push((await runProfile(orgId, p.id)).data); }
+    catch (e) { errors.push({ profileId: p.id, name: p.name, error: e.message }); }
+  }
+  return { data: { processed: runs.length, failed: errors.length, runs, errors } };
+}
 async function listResults(orgId, runId) {
   return { data: await repo.listResults(orgId, runId) };
 }
@@ -58,4 +77,4 @@ async function runEnabledProfiles({ orgId = null } = {}) {
   }
   return { message: `Processed ${processed} auto reconciliation profile(s)`, processed };
 }
-module.exports = { listProfiles, createProfile, updateProfile, getProfile, runProfile, listRuns, listResults, runEnabledProfiles };
+module.exports = { listProfiles, createProfile, updateProfile, getProfile, runProfile, runNow, listRuns, listOrgRuns, listResults, runEnabledProfiles };

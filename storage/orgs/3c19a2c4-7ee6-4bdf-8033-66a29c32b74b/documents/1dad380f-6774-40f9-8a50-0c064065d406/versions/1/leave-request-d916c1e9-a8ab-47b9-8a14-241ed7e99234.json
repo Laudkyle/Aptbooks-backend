@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "entity_type": "leave_request",
+  "entity_id": "d916c1e9-a8ab-47b9-8a14-241ed7e99234",
+  "snapshot_at": "2026-12-20T17:14:07.696Z",
+  "header": {
+    "id": "d916c1e9-a8ab-47b9-8a14-241ed7e99234",
+    "organization_id": "3c19a2c4-7ee6-4bdf-8033-66a29c32b74b",
+    "employee_id": "7eb1f313-5cfc-4016-97bd-64759b6a289f",
+    "leave_type_id": "be9a6b23-b43b-44b0-8fcb-621a54cf9ecc",
+    "start_date": "2026-03-09T00:00:00.000Z",
+    "end_date": "2026-03-09T00:00:00.000Z",
+    "days": "1.00",
+    "reason": "Medical",
+    "status": "draft",
+    "document_id": null,
+    "created_by_user_id": "c05c51b5-71e9-4988-98e6-38caf0e0c0b8",
+    "created_at": "2026-12-20T17:14:07.666Z",
+    "updated_at": null,
+    "workflow_document_id": null,
+    "employee_no": "EMP0010",
+    "first_name": "Kwaku",
+    "last_name": "Kuffour",
+    "leave_type_code": "SICK",
+    "leave_type_name": "Sick Leave"
+  },
+  "lines": [],
+  "related": {
+    "employee_id": "7eb1f313-5cfc-4016-97bd-64759b6a289f",
+    "leave_type_id": "be9a6b23-b43b-44b0-8fcb-621a54cf9ecc"
+  },
+  "meta": {
+    "status": "draft",
+    "start_date": "2026-03-09T00:00:00.000Z",
+    "end_date": "2026-03-09T00:00:00.000Z",
+    "days": "1.00"
+  }
+}

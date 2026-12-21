@@ -171,7 +171,7 @@ async function persistMeasurementSnapshot({ client, orgId, actorUserId, leaseId,
 }
 
 function journalLine(accountId, debit, credit, memo) {
-  return { accountId, debit: toCurrencyString(debit), credit: toCurrencyString(credit), memo };
+  return { accountId, debit: toCurrencyString(debit), credit: toCurrencyString(credit), memo, description: memo };
 }
 
 module.exports = {
