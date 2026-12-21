@@ -1,16 +1,27 @@
 const repo = require('./metric.repository');
 
 const V = Object.freeze({
-  KPI:'kpi', TREND:'trend', LINE:'line', BAR:'bar', STACKED:'stacked_bar', AREA:'area', DONUT:'donut', TABLE:'table', PROGRESS:'progress', AGING:'aging', EXCEPTION:'exception'
+  KPI:'kpi', TREND:'trend', LINE:'line', BAR:'bar', STACKED:'stacked_bar', AREA:'area', COLUMN:'column', PIE:'pie', DONUT:'donut', TABLE:'table', PROGRESS:'progress', AGING:'aging', EXCEPTION:'exception'
 });
 
+// Chart variants that draw the same data: a metric that allows bars can also be a
+// column chart, a donut can also be a pie, and a line can also be an area chart.
+function withChartVariants(list=[]) {
+  const out=[...list];
+  if(out.includes(V.BAR)&&!out.includes(V.COLUMN))out.push(V.COLUMN);
+  if(out.includes(V.DONUT)&&!out.includes(V.PIE))out.push(V.PIE);
+  if(out.includes(V.LINE)&&!out.includes(V.AREA))out.push(V.AREA);
+  return out;
+}
+
 function metric(def) {
-  return Object.freeze({
+  const merged={
     cacheTtlMs: 60_000,
     allowedVisualizations: [V.KPI,V.BAR,V.LINE,V.TABLE],
     allowedGroupBy: [],
     ...def,
-  });
+  };
+  return Object.freeze({ ...merged, allowedVisualizations: withChartVariants(merged.allowedVisualizations) });
 }
 
 const metrics = [

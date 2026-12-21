@@ -61,7 +61,7 @@ async function definition({ organizationId, userId, dashboardId }) {
   return {dashboard,widgets};
 }
 
-async function createDashboard({ organizationId, userId, name, description, visibility='private', defaultFilters={}, widgets=[] }) {
+async function createDashboard({ organizationId, userId, name, description, visibility='private', defaultFilters={}, typography={}, charts={}, widgets=[] }) {
   const client=await pool.connect();
   try {
     await client.query('BEGIN');
@@ -69,7 +69,7 @@ async function createDashboard({ organizationId, userId, name, description, visi
       `INSERT INTO dashboards(organization_id,name,description,layout_json,created_by_user_id,owner_user_id,visibility,status,version,default_filters_json,last_saved_by_user_id)
        VALUES($1,$2,$3,$4,$5,$5,$6,'active',1,$7,$5)
        RETURNING id,organization_id,name,description,layout_json,is_archived,created_by_user_id,created_at,updated_at,owner_user_id,visibility,status,version,default_filters_json,last_saved_by_user_id`,
-      [organizationId,name,description||null,JSON.stringify({columns:12}),userId,visibility,JSON.stringify(defaultFilters||{})]);
+      [organizationId,name,description||null,JSON.stringify({columns:12,typography:typography||{},charts:charts||{}}),userId,visibility,JSON.stringify(defaultFilters||{})]);
     const dashboard=rows[0];
     await insertWidgets(client,{organizationId,dashboardId:dashboard.id,widgets});
     const def={dashboard:{...dashboard,can_edit:true},widgets:await listWidgets({organizationId,dashboardId:dashboard.id,client})};
@@ -93,7 +93,7 @@ async function insertRevision(client,{organizationId,dashboardId,version,definit
   await client.query(`INSERT INTO dashboard_revisions(organization_id,dashboard_id,version,definition_json,created_by_user_id) VALUES($1,$2,$3,$4,$5) ON CONFLICT(dashboard_id,version) DO NOTHING`,[organizationId,dashboardId,version,JSON.stringify(definition),userId]);
 }
 
-async function saveDesign({ organizationId, userId, dashboardId, expectedVersion, name, description, visibility, defaultFilters, widgets }) {
+async function saveDesign({ organizationId, userId, dashboardId, expectedVersion, name, description, visibility, defaultFilters, typography, charts, widgets }) {
   const client=await pool.connect();
   try {
     await client.query('BEGIN');
@@ -106,9 +106,9 @@ async function saveDesign({ organizationId, userId, dashboardId, expectedVersion
     if(Number(before.version)!==Number(expectedVersion)){await client.query('ROLLBACK');return {conflict:true,currentVersion:Number(before.version)};}
     const nextVersion=Number(before.version)+1;
     const {rows}=await client.query(
-      `UPDATE dashboards SET name=$4,description=$5,visibility=$6,default_filters_json=$7,version=$8,last_saved_by_user_id=$2,updated_at=NOW(),is_archived=FALSE,status='active'
+      `UPDATE dashboards SET name=$4,description=$5,visibility=$6,default_filters_json=$7,version=$8,layout_json=$9,last_saved_by_user_id=$2,updated_at=NOW(),is_archived=FALSE,status='active'
         WHERE organization_id=$1 AND id=$3 RETURNING id,organization_id,name,description,layout_json,is_archived,created_by_user_id,created_at,updated_at,owner_user_id,visibility,status,version,default_filters_json,last_saved_by_user_id`,
-      [organizationId,userId,dashboardId,name,description||null,visibility,JSON.stringify(defaultFilters||{}),nextVersion]);
+      [organizationId,userId,dashboardId,name,description||null,visibility,JSON.stringify(defaultFilters||{}),nextVersion,JSON.stringify({columns:12,...(before.layout_json||{}),typography:typography||{},charts:charts||{}})]);
     await client.query(`DELETE FROM dashboard_widgets WHERE organization_id=$1 AND dashboard_id=$2`,[organizationId,dashboardId]);
     await insertWidgets(client,{organizationId,dashboardId,widgets});
     const current={dashboard:{...rows[0],can_edit:true},widgets:await listWidgets({organizationId,dashboardId,client})};
