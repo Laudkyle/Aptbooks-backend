@@ -123,14 +123,14 @@ async function issue(orgId, id, actorUserId, payload) {
       if (!coa.length) throw new AppError(404, 'Offset account not found');
       if (!coa[0].is_postable || coa[0].status !== 'active') throw new AppError(409, 'Offset account must be active and postable');
       const periodId = await findOpenPeriodId(orgId, issueDate, client);
-      const posted = await journalIF.postJournal({ orgId, actorUserId, client, payload: {
+      const posted = await journalIF.postJournal({ orgId, actorUserId, client, withoutJournalApproval: true, creatorMayPost: true, payload: {
         entryDate: issueDate,
         periodId,
         memo: payload?.memo || cheque.memo || `Cheque ${cheque.cheque_no}`,
         sourceType: 'cheque', sourceId: cheque.id,
         lines: [
-          { accountId: offsetAccountId, debit: finalAmount, credit: '0.00', currencyCode: cheque.bank_currency_code, memo: payload?.memo || `Cheque ${cheque.cheque_no}`, dimensionsJson },
-          { accountId: cheque.gl_account_id, debit: '0.00', credit: finalAmount, currencyCode: cheque.bank_currency_code, memo: `Bank outflow cheque ${cheque.cheque_no}`, dimensionsJson: {} },
+          { accountId: offsetAccountId, debit: finalAmount, credit: '0.00', currencyCode: cheque.bank_currency_code, description: payload?.memo || `Cheque ${cheque.cheque_no}`, dimensionsJson },
+          { accountId: cheque.gl_account_id, debit: '0.00', credit: finalAmount, currencyCode: cheque.bank_currency_code, description: `Bank outflow cheque ${cheque.cheque_no}`, dimensionsJson: {} },
         ],
       }});
       journalEntryId = posted.journalId;

@@ -483,7 +483,7 @@ async function runDeferralRecognitions({ orgId, actorUserId, periodId }) {
 
     let posted;
     try {
-      const draft = await journalIF.createDraftJournal({
+      posted = await journalIF.postJournal({
         orgId,
         actorUserId,
         payload: {
@@ -494,12 +494,6 @@ async function runDeferralRecognitions({ orgId, actorUserId, periodId }) {
           idempotencyKey,
           lines: journalLines,
         },
-      });
-
-      posted = await journalIF.postDraftJournal({
-        orgId,
-        journalId: draft.journalId,
-        actorUserId,
       });
     } catch (e) {
       // Persist failure on run (do NOT change schedule)
@@ -771,7 +765,7 @@ logger.debug({ orgId, ruleId, asOfDate: asOfYMD, periodIdOverride }, "Running ac
   // Post journal OUTSIDE the above transaction.
   // Journal module handles its own transaction and idempotency (by idempotencyKey).
   try {
-    const draft = await journalIF.createDraftJournal({
+    const posted = await journalIF.postJournal({
       orgId,
       actorUserId,
       payload: {
@@ -782,12 +776,6 @@ logger.debug({ orgId, ruleId, asOfDate: asOfYMD, periodIdOverride }, "Running ac
         idempotencyKey,
         lines: journalLines,
       },
-    });
-
-    const posted = await journalIF.postDraftJournal({
-      orgId,
-      journalId: draft.journalId,
-      actorUserId,
     });
 
     // Persist linkage + mark posted

@@ -3,6 +3,9 @@ const partnerIF = require("../../../interfaces/partnerManagement.interface");
 const periodIF = require("../../../interfaces/periodManagement.interface");
 const journalIF = require("../../../interfaces/journalPosting.interface");
 const { moneyUnits, moneyStringFromUnits } = require("../../../shared/utils/financialMath");
+const { loadLineTaxDetails } = require("../../../shared/tax/multiTax");
+const { summarizeLineTaxDetails } = require("../../../shared/tax/posting");
+const { propagateDocumentWorkflowToJournal } = require("./workflowJournalAudit.service");
 
 function amountFromHeaderOrLines(header, lines) {
   if (header.amount_total != null) return moneyStringFromUnits(moneyUnits(header.amount_total));
@@ -15,47 +18,82 @@ function requireAccountId(accountId, message) {
   return accountId;
 }
 
-function groupBaseAmounts(lines, requireLineAccounts = true) {
+const units = (line) => moneyUnits(line.debit) - moneyUnits(line.credit);
+const debitLine = (accountId, amount, description) => ({ accountId, debit: moneyStringFromUnits(amount), credit: "0.00", description });
+const creditLine = (accountId, amount, description) => ({ accountId, debit: "0.00", credit: moneyStringFromUnits(amount), description });
+const reversed = (lines) => lines.map((line) => ({ ...line, debit: line.credit, credit: line.debit }));
+
+function lineBaseUnits(line) {
+  const explicit = line.taxable_amount ?? line.taxableAmount;
+  if (explicit != null) return moneyUnits(explicit);
+  const derived = moneyUnits(line.line_total || "0") - moneyUnits(line.tax_amount || line.taxAmount || "0");
+  return derived > 0n ? derived : 0n;
+}
+
+/** Amount per account: each line before tax, plus any tax on it that cannot be claimed back. */
+function amountsByAccount(lines, taxByLine = new Map()) {
   const grouped = new Map();
-  for (const line of (lines || [])) {
-    const accountId = line.account_id || line.accountId || null;
-    if (requireLineAccounts && !accountId) throw new AppError(400, "All posting lines must have accountId");
-    if (!accountId) continue;
-    const explicitBase = line.taxable_amount ?? line.taxableAmount;
-    let baseUnits;
-    if (explicitBase != null) {
-      baseUnits = moneyUnits(explicitBase);
-    } else {
-      const derived = moneyUnits(line.line_total || "0") - moneyUnits(line.tax_amount || line.taxAmount || "0");
-      baseUnits = derived > 0n ? derived : 0n;
-    }
-    grouped.set(accountId, (grouped.get(accountId) || 0n) + baseUnits);
+  for (const line of lines || []) {
+    const accountId = requireAccountId(line.account_id || line.accountId, "All posting lines must have accountId");
+    const cost = lineBaseUnits(line) + moneyUnits(taxByLine.get(line.id)?.nonRecoverable || "0");
+    grouped.set(accountId, (grouped.get(accountId) || 0n) + cost);
   }
-  return grouped;
+  return [...grouped.entries()].filter(([, amount]) => amount > 0n);
 }
 
-function buildGroupedBaseSide({ lines, side, descriptionPrefix, requireLineAccounts = true }) {
-  return Array.from(groupBaseAmounts(lines, requireLineAccounts).entries()).map(([accountId, amountUnits]) => ({
-    accountId,
-    debit: side === "debit" ? moneyStringFromUnits(amountUnits) : "0.00",
-    credit: side === "credit" ? moneyStringFromUnits(amountUnits) : "0.00",
-    description: descriptionPrefix
-  }));
+async function loadTaxes({ client, lines, side }) {
+  const saved = await loadLineTaxDetails({ client, tableName: "operational_doc_line_tax_details", lineIds: (lines || []).map((line) => line.id) });
+  const direction = side === "sale" ? "output" : "input";
+  const withTaxes = (lines || []).map((line) => {
+    const details = saved.get(line.id) || [];
+    if (!details.length && moneyUnits(line.tax_amount || "0") > 0n) return { ...line, taxDetails: [{ direction, tax_amount: line.tax_amount }] };
+    // Sales returns saved before their taxes were resolved as sales have them marked as input tax.
+    const isMislabelled = (tax) => side === "sale" && tax.direction === "input" && String(tax.tax_type).toUpperCase() !== "WITHHOLDING";
+    return { ...line, taxDetails: details.map((tax) => (isMislabelled(tax) ? { ...tax, direction } : tax)) };
+  });
+  return summarizeLineTaxDetails(withTaxes, { side }).exact;
 }
 
-function buildTaxLines({ header, lines, side, taxAccountId, descriptionPrefix, requiredAccountMessage }) {
-  const totalTaxUnits = (lines || []).reduce((sum, line) => sum + moneyUnits(line.tax_amount || line.taxAmount || "0"), 0n);
-  if (totalTaxUnits === 0n) return [];
-  const totalTax = moneyStringFromUnits(totalTaxUnits);
-  if (!taxAccountId) {
-    throw new AppError(409, requiredAccountMessage || "Tax account is not configured");
+/** Cost, claimable tax and withholding of a purchase, without the account it is paid from. Mirrors how bills post. */
+async function buildPurchaseSide({ client, lines, taxSettings, label }) {
+  const taxes = await loadTaxes({ client, lines, side: "purchase" });
+  const entries = amountsByAccount(lines, taxes.byLineId).map(([accountId, amount]) => debitLine(accountId, amount, label));
+  const inputTax = moneyUnits(taxes.recoverableInputTax);
+  if (inputTax > 0n) {
+    entries.push(debitLine(requireTaxAccount(taxSettings, "input_tax_account_id", "Input tax account"), inputTax, `${label} tax`));
   }
-  return [{
-    accountId: taxAccountId,
-    debit: side === "debit" ? totalTax : "0.00",
-    credit: side === "credit" ? totalTax : "0.00",
-    description: `${descriptionPrefix} tax ${header.document_no}`
-  }];
+  const withheld = moneyUnits(taxes.withholdingPayable);
+  if (withheld > 0n) {
+    entries.push(creditLine(requireTaxAccount(taxSettings, "withholding_tax_payable_account_id", "Withholding tax payable account"), withheld, `${label} withholding tax`));
+  }
+  return entries;
+}
+
+/** Revenue, output tax and withholding of a sale, without the receivable. Mirrors how invoices post. */
+async function buildSaleSide({ client, lines, taxSettings, label }) {
+  const taxes = await loadTaxes({ client, lines, side: "sale" });
+  const entries = amountsByAccount(lines).map(([accountId, amount]) => creditLine(accountId, amount, label));
+  const outputTax = moneyUnits(taxes.outputTax);
+  if (outputTax > 0n) {
+    entries.push(creditLine(requireTaxAccount(taxSettings, "output_tax_account_id", "Output tax account"), outputTax, `${label} tax`));
+  }
+  const withheld = moneyUnits(taxes.withholdingReceivable);
+  if (withheld > 0n) {
+    entries.push(debitLine(requireTaxAccount(taxSettings, "withholding_tax_receivable_account_id", "Withholding tax receivable account"), withheld, `${label} withholding tax`));
+  }
+  return entries;
+}
+
+function requireTaxAccount(taxSettings, key, name) {
+  if (!taxSettings?.[key]) throw new AppError(409, `${name} is not configured (tax_settings.${key})`);
+  return taxSettings[key];
+}
+
+/** Completes an entry with the account that is paid from, or owed, the rest. */
+function settleTo(entries, accountId, description) {
+  const balance = entries.reduce((sum, line) => sum + units(line), 0n);
+  if (balance === 0n) throw new AppError(400, "There is nothing to post on this document");
+  return [...entries, balance > 0n ? creditLine(accountId, balance, description) : debitLine(accountId, -balance, description)];
 }
 
 async function getTaxSettings({ orgId, client }) {
@@ -66,26 +104,19 @@ async function getTaxSettings({ orgId, client }) {
 async function buildReturnLines({ orgId, header, lines, client }) {
   const partnerId = requireAccountId(header.counterparty_partner_id, "Return is missing partnerId");
   const partner = await partnerIF.getPartnerForOrg({ orgId, partnerId, client });
-  const total = amountFromHeaderOrLines(header, lines);
   const type = header.meta?.returnType || header.meta?.return_type || null;
   const taxSettings = await getTaxSettings({ orgId, client });
 
   if (type === "sales_return") {
     const arAccountId = requireAccountId(partner.default_receivable_account_id, "Customer missing defaultReceivableAccountId");
-    return [
-      ...buildGroupedBaseSide({ lines, side: "debit", descriptionPrefix: `Sales return ${header.document_no}` }),
-      ...buildTaxLines({ header, lines, side: "debit", taxAccountId: taxSettings?.output_tax_account_id, descriptionPrefix: "Sales return", requiredAccountMessage: "Output tax account is not configured (tax_settings.output_tax_account_id)" }),
-      { accountId: arAccountId, debit: "0.00", credit: total, description: `A/R reversal for ${header.document_no}` }
-    ];
+    const sale = await buildSaleSide({ client, lines, taxSettings, label: `Sales return ${header.document_no}` });
+    return settleTo(reversed(sale), arAccountId, `A/R reversal for ${header.document_no}`);
   }
 
   if (type === "purchase_return") {
     const apAccountId = requireAccountId(partner.default_payable_account_id, "Vendor missing defaultPayableAccountId");
-    return [
-      { accountId: apAccountId, debit: total, credit: "0.00", description: `A/P reversal for ${header.document_no}` },
-      ...buildGroupedBaseSide({ lines, side: "credit", descriptionPrefix: `Purchase return ${header.document_no}` }),
-      ...buildTaxLines({ header, lines, side: "credit", taxAccountId: taxSettings?.input_tax_account_id, descriptionPrefix: "Purchase return", requiredAccountMessage: "Input tax account is not configured (tax_settings.input_tax_account_id)" })
-    ];
+    const purchase = await buildPurchaseSide({ client, lines, taxSettings, label: `Purchase return ${header.document_no}` });
+    return settleTo(reversed(purchase), apAccountId, `A/P reversal for ${header.document_no}`);
   }
 
   throw new AppError(400, "Unsupported returnType for posting");
@@ -99,23 +130,24 @@ async function buildPostingLines({ orgId, header, lines, client }) {
   switch (moduleCode) {
     case "expense": {
       const contraAccountId = requireAccountId(header.cash_account_id || header.primary_account_id, "Expense requires cashAccountId or primaryAccountId for posting");
-      return [
-        ...buildGroupedBaseSide({ lines, side: "debit", descriptionPrefix: `Expense ${header.document_no}` }),
-        ...buildTaxLines({ header, lines, side: "debit", taxAccountId: taxSettings?.input_tax_account_id, descriptionPrefix: "Expense", requiredAccountMessage: "Input tax account is not configured (tax_settings.input_tax_account_id)" }),
-        { accountId: contraAccountId, debit: "0.00", credit: total, description: `Expense offset for ${header.document_no}` }
-      ];
+      const cost = await buildPurchaseSide({ client, lines, taxSettings, label: `Expense ${header.document_no}` });
+      return settleTo(cost, contraAccountId, `Expense offset for ${header.document_no}`);
     }
     case "petty_cash": {
       const cashAccountId = requireAccountId(header.cash_account_id, "Petty cash requires cashAccountId for posting");
-      return [
-        ...buildGroupedBaseSide({ lines, side: "debit", descriptionPrefix: `Petty cash ${header.document_no}` }),
-        ...buildTaxLines({ header, lines, side: "debit", taxAccountId: taxSettings?.input_tax_account_id, descriptionPrefix: "Petty cash", requiredAccountMessage: "Input tax account is not configured (tax_settings.input_tax_account_id)" }),
-        { accountId: cashAccountId, debit: "0.00", credit: total, description: `Petty cash offset for ${header.document_no}` }
-      ];
+      const cost = await buildPurchaseSide({ client, lines, taxSettings, label: `Petty cash ${header.document_no}` });
+      return settleTo(cost, cashAccountId, `Petty cash offset for ${header.document_no}`);
     }
     case "advance": {
       const advanceAccountId = requireAccountId(header.primary_account_id, "Advance requires primaryAccountId for posting");
       const cashAccountId = requireAccountId(header.cash_account_id, "Advance requires cashAccountId for posting");
+      // A customer advance is money received; vendor and staff advances are paid out.
+      if ((header.meta?.advanceType || header.meta?.advance_type) === "customer") {
+        return [
+          { accountId: cashAccountId, debit: total, credit: "0.00", description: `Advance cash for ${header.document_no}` },
+          { accountId: advanceAccountId, debit: "0.00", credit: total, description: `Advance ${header.document_no}` }
+        ];
+      }
       return [
         { accountId: advanceAccountId, debit: total, credit: "0.00", description: `Advance ${header.document_no}` },
         { accountId: cashAccountId, debit: "0.00", credit: total, description: `Advance cash for ${header.document_no}` }
@@ -124,6 +156,14 @@ async function buildPostingLines({ orgId, header, lines, client }) {
     case "refund": {
       const settlementAccountId = requireAccountId(header.primary_account_id, "Refund requires primaryAccountId for posting");
       const cashAccountId = requireAccountId(header.cash_account_id, "Refund requires cashAccountId for posting");
+      const type = header.meta?.refundType || header.meta?.refund_type || null;
+      // A vendor refund brings money in; a customer refund pays it out.
+      if (type === "vendor_refund") {
+        return [
+          { accountId: cashAccountId, debit: total, credit: "0.00", description: `Refund cash for ${header.document_no}` },
+          { accountId: settlementAccountId, debit: "0.00", credit: total, description: `Refund settlement for ${header.document_no}` }
+        ];
+      }
       return [
         { accountId: settlementAccountId, debit: total, credit: "0.00", description: `Refund settlement for ${header.document_no}` },
         { accountId: cashAccountId, debit: "0.00", credit: total, description: `Refund cash for ${header.document_no}` }
@@ -131,10 +171,9 @@ async function buildPostingLines({ orgId, header, lines, client }) {
     }
     case "goods_receipt": {
       const clearingAccountId = requireAccountId(header.primary_account_id, "Goods receipt requires primaryAccountId (clearing/accrual account) for posting");
-      return [
-        ...buildGroupedBaseSide({ lines, side: "debit", descriptionPrefix: `Goods receipt ${header.document_no}` }),
-        { accountId: clearingAccountId, debit: "0.00", credit: total, description: `Goods receipt clearing for ${header.document_no}` }
-      ];
+      // Tax belongs to the bill that follows, so goods are received at their cost before tax.
+      const goods = amountsByAccount(lines).map(([accountId, amount]) => debitLine(accountId, amount, `Goods receipt ${header.document_no}`));
+      return settleTo(goods, clearingAccountId, `Goods receipt clearing for ${header.document_no}`);
     }
     default:
       throw new AppError(400, `No posting builder configured for module ${moduleCode}`);
@@ -160,17 +199,21 @@ async function buildOperationalDocumentJournal({ orgId, actorUserId, header, lin
     lines: journalLines
   };
 
-  const posted = await journalIF.postSourceJournal({
-    orgId,
-    actorUserId,
+  // Journals need approval of their own, so the entry takes over the approval
+  // this document already went through, as receipts and payments do.
+  const source = { type: header.module_code, id: header.id, action: "post", reference: header.document_no, module: "operational_documents" };
+  const draft = await journalIF.createDraftJournal({ orgId, actorUserId, client, source, payload });
+  await propagateDocumentWorkflowToJournal({
     client,
-    sourceType: header.module_code,
-    sourceId: header.id,
-    sourceAction: 'post',
-    sourceReference: header.document_no,
-    sourceModule: 'operational_documents',
-    payload,
+    journalId: draft.journalId,
+    source: {
+      orgId,
+      workflowDocumentId: header.workflow_document_id,
+      createdBy: header.created_by || actorUserId,
+      updatedBy: actorUserId
+    }
   });
+  const posted = await journalIF.postDraftJournal({ orgId, journalId: draft.journalId, actorUserId, client, source });
 
   const tableName = getTableNameForModule(header.module_code);
   if (tableName) {

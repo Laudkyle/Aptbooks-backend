@@ -1,7 +1,9 @@
 const crypto = require('crypto');
 const { pool } = require('../../../db/pool');
 const { AppError } = require('../../../shared/errors/AppError');
+const journalLookup = require('./journalLookup.repository');
 const journalSvc = require('../journal/journal.service');
+const documentableSvc = require('../../../workflow/documents/documentable.service');
 const policySvc = require('../policy/accountingPolicy.service');
 const { normalizePostingLines, postingFingerprint } = require('./postingInvariants');
 
@@ -125,7 +127,7 @@ async function createDraftJournal({ orgId, actorUserId, payload, client: existin
   }
 }
 
-async function postDraftJournal({ orgId, journalId, actorUserId, client: existingClient = null, sourceApproval = null, source = null, idempotencyKey = null }) {
+async function postDraftJournal({ orgId, journalId, actorUserId, client: existingClient = null, sourceApproval = null, source = null, idempotencyKey = null, withoutJournalApproval = false, creatorMayPost = false }) {
   const client = existingClient || await pool.connect();
   const managesTx = !existingClient;
   try {
@@ -157,7 +159,7 @@ async function postDraftJournal({ orgId, journalId, actorUserId, client: existin
     await bindClaimToJournal({ client, orgId, idempotencyKey, journalId });
     const policy = await policySvc.getEffectivePolicy({ orgId, asOfDate: snapshot.journal.entry_date, actorUserId, client });
     await recordPostingProvenance({ client, orgId, journalId, actorUserId, source: effectiveSource, policy, fingerprint });
-    const result = await journalSvc.postDraftJournal({ orgId, journalId, actorUserId, client, sourceApproval });
+    const result = await journalSvc.postDraftJournal({ orgId, journalId, actorUserId, client, sourceApproval, withoutJournalApproval, creatorMayPost });
     if (managesTx) await client.query('COMMIT');
     return { ...result, accountingPolicyVersionId: policy.id, accountingPolicyVersion: policy.version };
   } catch (error) {
@@ -168,13 +170,65 @@ async function postDraftJournal({ orgId, journalId, actorUserId, client: existin
   }
 }
 
-async function postJournal({ orgId, actorUserId, payload, client: existingClient = null, source = null }) {
+async function journalsNeedApproval({ orgId }) {
+  const { approvalRequired } = await documentableSvc.getApprovalContext({ orgId, entityType: 'journal_entry', client: null });
+  return approvalRequired;
+}
+
+const lineKeys = (lines) => normalizePostingLines(lines, { requireBalanced: false })
+  .map((line) => `${line.accountId}|${line.debit}|${line.credit}`).sort().join();
+
+/**
+ * An entry that needs approval cannot be created and posted in one step. The first attempt
+ * saves the journal and submits it; posting the same record again, once the journal is
+ * approved, puts it in the ledger. It runs on its own connection, because the caller's
+ * transaction is rolled back by the refusal and the submitted journal has to survive that.
+ */
+async function requireApprovedJournal({ orgId, actorUserId, payload, source }) {
+  if (!payload.idempotencyKey || !(await journalsNeedApproval({ orgId }))) return;
+  let journal = await journalLookup.findByIdempotencyKey({ orgId, idempotencyKey: payload.idempotencyKey });
+  if (!journal) {
+    const created = await createDraftJournal({ orgId, actorUserId, payload, source });
+    journal = { id: created.journalId, status: created.status };
+  }
+  if (journal.status === 'draft') {
+    await journalSvc.submitDraftJournal({ orgId, journalId: journal.id, actorUserId });
+    throw new AppError(409, 'The journal for this entry was sent for approval. Once it is approved, post this again.',
+      { journalId: journal.id }, 'journal_approval_pending');
+  }
+  if (journal.status === 'submitted') {
+    throw new AppError(409, 'The journal for this entry is still waiting for approval.', { journalId: journal.id }, 'journal_approval_pending');
+  }
+  if (journal.status === 'rejected') {
+    throw new AppError(409, 'The journal for this entry was rejected. Correct it under Journals and submit it again.',
+      { journalId: journal.id }, 'journal_approval_rejected');
+  }
+  if (journal.status === 'approved') {
+    const { lines } = await loadJournalSnapshot(pool, { orgId, journalId: journal.id });
+    if (lineKeys(lines.map((line) => ({ accountId: line.account_id, debit: line.debit, credit: line.credit }))) !== lineKeys(payload.lines)) {
+      throw new AppError(409, 'The approved journal no longer matches this record, so it was not posted.', { journalId: journal.id }, 'journal_approval_mismatch');
+    }
+  }
+}
+
+/**
+ * Two switches for entries the app makes itself. Set them in code only, never from a request.
+ * `withoutJournalApproval`: the source record carries the control, so the journal needs no
+ * approval of its own. `creatorMayPost`: the entry is routine, so the person who completes
+ * the source record may also post it. Period and balance rules always apply.
+ */
+async function postJournal({ orgId, actorUserId, payload, client: existingClient = null, source = null, withoutJournalApproval = false, creatorMayPost = false }) {
+  const normalizedPayload = { ...(payload || {}), entryDate: payload?.entryDate || payload?.journalDate || null };
+  try {
+    normalizedPayload.lines = normalizePostingLines(normalizedPayload.lines || [], { requireBalanced: false });
+    if (!withoutJournalApproval) await requireApprovedJournal({ orgId, actorUserId, payload: normalizedPayload, source });
+  } catch (error) {
+    throw toAppError(error);
+  }
   const client = existingClient || await pool.connect();
   const managesTx = !existingClient;
   try {
     if (managesTx) await client.query('BEGIN');
-    const normalizedPayload = { ...(payload || {}), entryDate: payload?.entryDate || payload?.journalDate || null };
-    normalizedPayload.lines = normalizePostingLines(normalizedPayload.lines || [], { requireBalanced: false });
     const draft = await createDraftJournal({ orgId, actorUserId, payload: normalizedPayload, client, source });
     if (draft.idempotent && ['posted', 'voided'].includes(draft.status)) {
       const snapshot = await loadJournalSnapshot(client, { orgId, journalId: draft.journalId });
@@ -183,7 +237,7 @@ async function postJournal({ orgId, actorUserId, payload, client: existingClient
       return { journalId: draft.journalId, status: draft.status, idempotent: true,
         accountingPolicyVersionId: policy.id, accountingPolicyVersion: policy.version };
     }
-    const result = await postDraftJournal({ orgId, journalId: draft.journalId, actorUserId, client, source });
+    const result = await postDraftJournal({ orgId, journalId: draft.journalId, actorUserId, client, source, withoutJournalApproval, creatorMayPost });
     if (managesTx) await client.query('COMMIT');
     return result;
   } catch (error) {
@@ -194,9 +248,9 @@ async function postJournal({ orgId, actorUserId, payload, client: existingClient
   }
 }
 
-async function postSourceJournal({ orgId, actorUserId, sourceType, sourceId, sourceAction = 'post', sourceReference = null, sourceModule = null, payload, client = null }) {
+async function postSourceJournal({ orgId, actorUserId, sourceType, sourceId, sourceAction = 'post', sourceReference = null, sourceModule = null, payload, client = null, withoutJournalApproval = false, creatorMayPost = false }) {
   if (!sourceType || !sourceId) throw new AppError(422, 'sourceType and sourceId are required for source posting', null, 'posting_source_required');
-  return postJournal({ orgId, actorUserId, payload, client, source: {
+  return postJournal({ orgId, actorUserId, payload, client, withoutJournalApproval, creatorMayPost, source: {
     type: sourceType, id: sourceId, action: sourceAction, reference: sourceReference, module: sourceModule,
   }});
 }
@@ -281,6 +335,7 @@ module.exports = {
   postDraftJournal,
   postJournal,
   postSourceJournal,
+  journalsNeedApproval,
   voidPostedJournal,
   reversePostedJournal,
   batchPostJournals,

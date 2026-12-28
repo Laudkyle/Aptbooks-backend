@@ -3,6 +3,7 @@ const { AppError } = require("../../../../shared/errors/AppError");
 const { propagateDocumentWorkflowToJournal } = require("../../_shared/workflowJournalAudit.service");
 
 const periodIF = require("../../../../interfaces/periodManagement.interface");
+const { outstandingBefore, assertJournalStillHolds, refreshPaidStatus } = require("../../_shared/postedReallocation.service");
 const journalIF = require("../../../../interfaces/journalPosting.interface");
 const partnerIF = require("../../../../interfaces/partnerManagement.interface");
 const paymentIF = require("../../../../interfaces/paymentConfig.interface");
@@ -25,6 +26,7 @@ const { buildDetailMeta, round2 } = require("../../_shared/detailEnrichment");
 const ghWithholdingSvc = require("../../../../core/accounting/tax/ghanaWithholding.service");
 const { writeAudit } = require("../../../../core/foundation/audit-logs/audit.service");
 const { resolvePaymentAccount } = require("../../_shared/paymentAccount.service");
+const { getRefundSummary, assertNoPostedRefunds } = require("../../_shared/refundSources.service");
 
 async function getOrgBaseCurrency(client, orgId) {
   const { rows } = await client.query(
@@ -309,17 +311,8 @@ async function autoAllocateVendorPayment({ orgId, actorUserId, id, rule }) {
 async function reallocateVendorPayment({ orgId, actorUserId, id, allocations }) {
   const { vendorPayment: vp, allocations: before } = await getVendorPaymentDetails({ orgId, id, currentUserId: actorUserId });
 
-  const isPosted = vp.status === "posted";
   if (vp.status !== "draft" && vp.status !== "posted") {
     throw new AppError(409, "Only draft/posted vendor payments can be reallocated");
-  }
-
-  if (isPosted) {
-    const expectedCashCents = moneyUnits(vp.amount_total || "0") - moneyUnits(vp.unapplied_amount || "0");
-    const sumCashCents = (allocations || []).reduce((sum, allocation) => sum + moneyUnits(allocation.amountApplied || "0"), 0n);
-    if (sumCashCents !== expectedCashCents) {
-      throw new AppError(409, "Posted payment reallocation must preserve applied cash amount");
-    }
   }
 
   const vendor = await partnerIF.getPartnerForOrg({ orgId, partnerId: vp.vendor_id });
@@ -334,7 +327,7 @@ async function reallocateVendorPayment({ orgId, actorUserId, id, allocations }) 
     if (bill.vendor_id !== vp.vendor_id) throw new AppError(400, "Allocation bill vendor mismatch");
     if (bill.status !== "issued" && bill.status !== "paid") throw new AppError(409, "Can only allocate to issued/paid bills");
 
-    const outstanding = await getBillOutstanding(orgId, a.billId);
+    const outstanding = outstandingBefore({ payment: vp, current: before, kind: "bill", documentId: a.billId, outstanding: await getBillOutstanding(orgId, a.billId) });
     const cashAppliedCents = moneyUnits(a.amountApplied || "0");
     if (outstanding === null) throw new AppError(400, `Invalid billId: ${a.billId}`);
     if (cashAppliedCents <= 0n) throw new AppError(400, "Allocation amountApplied must be > 0");
@@ -361,6 +354,8 @@ async function reallocateVendorPayment({ orgId, actorUserId, id, allocations }) 
   const amountTotalCents = parseDecimalToBigInt(vp.amount_total, 2);
   if (sumCashCents > amountTotalCents) throw new AppError(409, "Allocations sum exceeds payment amountTotal");
 
+  assertJournalStillHolds({ payment: vp, current: before, proposed });
+
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -384,6 +379,7 @@ async function reallocateVendorPayment({ orgId, actorUserId, id, allocations }) 
       });
     }
 
+    if (vp.status === "posted") await refreshPaidStatus({ client, orgId, kind: "bill", documentIds: [...before.map((a) => a.bill_id), ...proposed.map((a) => a.billId)] });
     await client.query("COMMIT");
   } catch (e) {
     await client.query("ROLLBACK");
@@ -420,15 +416,18 @@ async function getVendorPaymentDetails({ orgId, id, currentUserId }) {
       }
     };
   });
+  const refund = await getRefundSummary({ client: pool, orgId, sourceType: "vendor_payment", sourceId: id });
+  const unapplied = vp.status === "posted" ? refund.available : vp.unapplied_amount || 0;
   return {
     vendorPayment: vp,
+    refund,
     allocations: enrichedAllocations,
-    detail_meta: buildDetailMeta({ header: vp, lines: [], extra: { outstanding: vp.unapplied_amount ?? 0 } }),
+    detail_meta: buildDetailMeta({ header: vp, lines: [], extra: { outstanding: unapplied, unapplied_amount: unapplied } }),
     allocation_summary: {
       allocation_count: enrichedAllocations.length,
       applied_total: moneyNumber(moneyStringFromUnits(enrichedAllocations.reduce((sum, item) => sum + moneyUnits(item.amount_applied || "0"), 0n))),
       discount_total: moneyNumber(moneyStringFromUnits(enrichedAllocations.reduce((sum, item) => sum + moneyUnits(item.discount_taken || "0"), 0n))),
-      unapplied_amount: round2(vp.unapplied_amount || 0),
+      unapplied_amount: round2(unapplied),
     }
   };
 }
@@ -794,14 +793,9 @@ async function voidVendorPayment({ orgId, actorUserId, id, reason }) {
     const vp = vpRows[0];
     if (vp.status !== "posted") throw new AppError(409, "Only posted vendor payments can be voided");
     if (!vp.journal_entry_id) throw new AppError(500, "Vendor payment missing journal reference");
+    await assertNoPostedRefunds({ client, orgId, sourceType: "vendor_payment", sourceId: id });
 
-    const out = await journalIF.voidPostedJournal({
-      orgId,
-      journalId: vp.journal_entry_id,
-      actorUserId,
-      reason,
-      client
-    });
+    const out = await journalIF.voidPostedJournal({ orgId, journalId: vp.journal_entry_id, actorUserId, reason, client });
 
     const { rows } = await client.query(
     `

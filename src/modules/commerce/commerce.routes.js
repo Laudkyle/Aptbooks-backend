@@ -194,7 +194,7 @@ router.post('/orders/:id/cancel', idempotency({ required: true }), requirePermis
   try { res.json(await svc.cancelOrder({ orgId: orgId(req), orderId: req.params.id, payload: req.body })); } catch (e) { next(e); }
 });
 router.post('/orders/:id/refund', idempotency({ required: true }), requirePermission('commerce.orders.manage'), async (req, res, next) => {
-  try { res.json(await svc.refundOrder({ orgId: orgId(req), orderId: req.params.id, payload: req.body })); } catch (e) { next(e); }
+  try { res.json(await svc.refundOrder({ orgId: orgId(req), actorUserId: req.user.id, orderId: req.params.id, payload: req.body })); } catch (e) { next(e); }
 });
 router.post('/orders/:id/fulfill', idempotency({ required: true }), requirePermission('commerce.orders.manage'), async (req, res, next) => {
   try { res.json(await svc.fulfillOrderToSale({ orgId: orgId(req), actorUserId: req.user.id, orderId: req.params.id, payload: req.body })); } catch (e) { next(e); }

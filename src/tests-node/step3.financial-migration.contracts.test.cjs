@@ -31,9 +31,9 @@ test('invoice and bill issuance build posting balances in exact minor units', ()
 test('operational document posting does not aggregate monetary values with Number', () => {
   const src = read('modules/transactions/_shared/operationalDocPosting.service.js');
   assert.match(src, /moneyStringFromUnits/);
-  assert.match(src, /totalTaxUnits/);
+  assert.match(src, /moneyUnits\(taxes\.outputTax\)/);
   assert.doesNotMatch(src, /function round2/);
-  assert.doesNotMatch(src, /Number\(line\.line_total/);
+  assert.doesNotMatch(src, /Number\(/);
 });
 
 test('inventory costing uses six-decimal fixed-point quantities and costs with explicit journal rounding', () => {

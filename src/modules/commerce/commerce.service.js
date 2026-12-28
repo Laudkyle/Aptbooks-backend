@@ -7,6 +7,7 @@ const { syncPosTaxDetailToLedger, syncPosReturnTaxDetailToLedger } = require('..
 const { computeComponentTaxBreakdown } = require('../../shared/tax/taxMath');
 const fiscalizationSvc = require('../integrations/fiscalization/fiscalization.service');
 const reports = require('./commerceReports.repository');
+const posLedger = require('./posLedger.service');
 
 Decimal.set({ precision: 28, rounding: Decimal.ROUND_HALF_UP });
 const D = (v) => new Decimal(v == null || v === '' ? 0 : v);
@@ -235,15 +236,15 @@ async function recordCashMovement({ orgId, actorUserId, payload }) {
 async function shiftSummary({ orgId, shiftId, client = null }) {
   const db = client || pool;
   const { rows: saleRows } = await db.query(
-    `SELECT COALESCE(SUM(total_amount),0)::text total_sales, COALESCE(SUM(paid_amount),0)::text total_paid, COUNT(*)::int sale_count FROM pos_sales WHERE organization_id=$1 AND shift_id=$2 AND status NOT IN ('voided')`, [orgId, shiftId]);
+    `SELECT COALESCE(SUM(total_amount),0)::text total_sales, COALESCE(SUM(paid_amount),0)::text total_paid, COALESCE(SUM(GREATEST(balance_amount,0)),0)::text change_given, COUNT(*)::int sale_count FROM pos_sales WHERE organization_id=$1 AND shift_id=$2 AND status NOT IN ('voided')`, [orgId, shiftId]);
   const { rows: payRows } = await db.query(
     `SELECT pm.code AS payment_method_code, pm.name AS payment_method_name, COALESCE(SUM(p.amount),0)::text amount, COUNT(*)::int count
-       FROM pos_sale_payments p JOIN payment_methods pm ON pm.id=p.payment_method_id
-      WHERE p.organization_id=$1 AND p.shift_id=$2 AND p.status='captured'
+       FROM pos_sale_payments p JOIN payment_methods pm ON pm.id=p.payment_method_id JOIN pos_sales s ON s.id=p.sale_id
+      WHERE p.organization_id=$1 AND p.shift_id=$2 AND p.status='captured' AND s.status<>'voided'
       GROUP BY pm.code, pm.name ORDER BY pm.code`, [orgId, shiftId]);
   const { rows: cashRows } = await db.query(
     `SELECT movement_type, COALESCE(SUM(amount),0)::text amount FROM pos_cash_movements WHERE organization_id=$1 AND shift_id=$2 GROUP BY movement_type`, [orgId, shiftId]);
-  const cashSales = payRows.filter(r => String(r.payment_method_code).toUpperCase()==='CASH').reduce((a,r)=>a.plus(D(r.amount)), D(0));
+  const cashSales = payRows.filter(r => String(r.payment_method_code).toUpperCase()==='CASH').reduce((a,r)=>a.plus(D(r.amount)), D(0)).minus(D(saleRows[0].change_given));
   const cashIn = cashRows.filter(r => r.movement_type==='cash_in').reduce((a,r)=>a.plus(D(r.amount)), D(0));
   const cashOut = cashRows.filter(r => r.movement_type==='cash_out' || r.movement_type==='safe_drop').reduce((a,r)=>a.plus(D(r.amount)), D(0));
   return { ...saleRows[0], payments: payRows, cashMovements: cashRows, cashSales: money(cashSales), cashIn: money(cashIn), cashOut: money(cashOut) };
@@ -437,33 +438,25 @@ async function listSales({ orgId, query = {} }) {
   const { rows } = await pool.query(`SELECT s.id, s.sale_no, s.channel, s.sale_date, s.status, s.total_amount, s.paid_amount, s.balance_amount, bp.name AS customer_name, st.name AS store_name FROM pos_sales s LEFT JOIN business_partners bp ON bp.id=s.customer_id LEFT JOIN pos_stores st ON st.id=s.store_id WHERE ${where.join(' AND ')} ORDER BY s.sale_date DESC, s.created_at DESC LIMIT 200`, params);
   return { data: rows };
 }
-async function getPostingProfile(client, orgId) {
-  const { rows } = await client.query(`SELECT * FROM pos_accounting_profiles WHERE organization_id=$1 AND is_default=true AND status='active' ORDER BY created_at LIMIT 1`, [orgId]);
-  if (!rows.length) throw new AppError(409, 'Default POS accounting profile is not configured');
-  return rows[0];
-}
 async function postSale({ orgId, actorUserId, saleId, payload = {} }) {
   return withTx(async (client) => {
     const sale = await getSale({ orgId, saleId, client });
-    if (sale.status !== 'completed') throw new AppError(409, 'Only completed sales can be posted');
     if (sale.posted_journal_entry_id) return { saleId, journalId: sale.posted_journal_entry_id, idempotent: true };
-    const profile = await getPostingProfile(client, orgId);
+    if (['draft', 'voided'].includes(sale.status)) throw new AppError(409, 'Only completed sales can be posted');
+    const profile = await posLedger.getPostingProfile(client, orgId);
     const taxSettings = (await client.query(`SELECT output_tax_account_id FROM tax_settings WHERE organization_id=$1`, [orgId])).rows[0] || {};
     if (!profile.sales_revenue_account_id || !profile.cogs_account_id || !profile.inventory_account_id) throw new AppError(409, 'POS accounting profile missing revenue/COGS/inventory accounts');
     const period = await periodIF.findOpenPeriodForDate({ orgId, date: sale.sale_date, client });
     const lines = [];
-    const payments = sale.payments || [];
-    for (const p of payments) {
-      const pm = (await client.query(`SELECT pm.*, pmp.clearing_account_id FROM payment_methods pm LEFT JOIN pos_payment_method_profiles pmp ON pmp.organization_id=pm.organization_id AND pmp.payment_method_id=pm.id AND pmp.pos_accounting_profile_id=$3 WHERE pm.organization_id=$1 AND pm.id=$2`, [orgId, p.payment_method_id, profile.id])).rows[0];
-      const acct = pm?.clearing_account_id || profile.default_cash_account_id;
-      if (!acct) throw new AppError(409, `No clearing/cash account mapped for payment method ${pm?.code || p.payment_method_id}`);
-      lines.push({ accountId: acct, debit: p.amount, credit: 0, description: `POS payment ${sale.sale_no} - ${pm.code}` });
+    for (const receipt of await posLedger.netReceipts({ client, orgId, sale, profile })) {
+      lines.push({ accountId: receipt.accountId, debit: money(receipt.amount), credit: 0, description: `POS payment ${sale.sale_no} - ${receipt.code}` });
     }
     if (D(sale.discount_amount).gt(0)) {
       if (!profile.discount_account_id) throw new AppError(409, 'Discount account is required when sale has discounts');
       lines.push({ accountId: profile.discount_account_id, debit: sale.discount_amount, credit: 0, description: `POS discounts ${sale.sale_no}` });
     }
-    lines.push({ accountId: profile.sales_revenue_account_id, debit: 0, credit: sale.subtotal_amount, description: `POS revenue ${sale.sale_no}` });
+    // The subtotal is already net of discounts, which are debited separately above.
+    lines.push({ accountId: profile.sales_revenue_account_id, debit: 0, credit: money(D(sale.subtotal_amount).plus(D(sale.discount_amount))), description: `POS revenue ${sale.sale_no}` });
     const taxesByCode = new Map();
     for (const t of sale.taxes || []) {
       const key = t.tax_code_id || t.tax_code;
@@ -481,8 +474,9 @@ async function postSale({ orgId, actorUserId, saleId, payload = {} }) {
       lines.push({ accountId: profile.cogs_account_id, debit: sale.cogs_amount, credit: 0, description: `POS COGS ${sale.sale_no}` });
       lines.push({ accountId: profile.inventory_account_id, debit: 0, credit: sale.cogs_amount, description: `POS inventory issue ${sale.sale_no}` });
     }
-    const posted = await journalIF.postJournal({ orgId, actorUserId, client, payload: { periodId: period.id, entryDate: sale.sale_date, memo: payload.memo || `POS sale ${sale.sale_no}`, idempotencyKey: `POS:SALE:${sale.id}:POST`, lines } });
-    await client.query(`UPDATE pos_sales SET status='posted', posted_at=now(), posted_by=$3, posted_journal_entry_id=$4, updated_at=now() WHERE organization_id=$1 AND id=$2`, [orgId, sale.id, actorUserId || null, posted.journalId]);
+    const posted = await journalIF.postJournal({ orgId, actorUserId, client, withoutJournalApproval: true, creatorMayPost: true, payload: { periodId: period.id, entryDate: sale.sale_date, memo: payload.memo || `POS sale ${sale.sale_no}`, idempotencyKey: `POS:SALE:${sale.id}:POST`, lines } });
+    await client.query(`UPDATE pos_sales SET status=CASE WHEN status='completed' THEN 'posted' ELSE status END, posted_at=now(), posted_by=$3, posted_journal_entry_id=$4, updated_at=now() WHERE organization_id=$1 AND id=$2`, [orgId, sale.id, actorUserId || null, posted.journalId]);
+    await posLedger.postWaitingEntries({ client, orgId, actorUserId, sale });
     return { saleId: sale.id, journalId: posted.journalId, status: 'posted' };
   });
 }
@@ -499,14 +493,10 @@ async function voidSale({ orgId, actorUserId, saleId, payload = {} }) {
 }
 async function refundSale({ orgId, actorUserId, saleId, payload = {} }) {
   return withTx(async (client) => {
-    const sale = await getSale({ orgId, saleId, client });
-    if (!['posted','completed'].includes(sale.status)) throw new AppError(409, 'Only completed or posted sales can be refunded');
-    const amount = D(payload.amount || sale.total_amount);
-    if (amount.lte(0) || amount.gt(D(sale.total_amount))) throw new AppError(400, 'Invalid refund amount');
-    const { rows } = await client.query(
-      `INSERT INTO pos_refunds(organization_id, sale_id, amount, reason, status, created_by) VALUES($1,$2,$3,$4,'approved',$5) RETURNING *`, [orgId, saleId, money(amount), payload.reason || null, actorUserId || null]);
-    await client.query(`UPDATE pos_sales SET status=CASE WHEN $3::numeric >= total_amount THEN 'refunded' ELSE 'partially_refunded' END, updated_at=now() WHERE organization_id=$1 AND id=$2`, [orgId, saleId, money(amount)]);
-    return rows[0];
+    const sale = await posLedger.lockSale({ client, orgId, saleId });
+    const amount = payload.amount ?? await posLedger.refundableAmount({ client, orgId, sale });
+    const refund = await posLedger.insertRefund({ client, orgId, actorUserId, saleId, amount, reason: payload.reason, status: 'approved' });
+    return posLedger.payRefund({ client, orgId, actorUserId, refundId: refund.id });
   });
 }
 async function receiptData({ orgId, saleId }) {
@@ -572,7 +562,7 @@ async function createReturn({ orgId, actorUserId, payload }) {
   if (!payload?.saleId) throw new AppError(400, 'saleId is required');
   return withTx(async (client) => {
     const sale = await getSale({ orgId, saleId: payload.saleId, client });
-    if (!['completed','posted','partially_returned'].includes(sale.status)) throw new AppError(409, 'Only completed or posted sales can be returned');
+    if (['draft','voided','returned'].includes(sale.status)) throw new AppError(409, 'Only completed or posted sales can be returned');
     let returnLines = Array.isArray(payload.lines) && payload.lines.length ? payload.lines : [];
     if (!returnLines.length) {
       const { rows: saleLines } = await client.query(`SELECT id AS "saleLineId", item_id AS "itemId", quantity, total_amount AS "refundAmount" FROM pos_sale_lines WHERE organization_id=$1 AND sale_id=$2 ORDER BY line_no`, [orgId, payload.saleId]);
@@ -620,7 +610,7 @@ async function rejectReturn({ orgId, actorUserId, returnId, payload = {} }) {
 }
 async function receiveReturn({ orgId, actorUserId, returnId }) {
   return withTx(async (client) => {
-    const { rows: rRows } = await client.query(`SELECT r.*, s.warehouse_id, s.id AS sale_id FROM pos_return_authorizations r JOIN pos_sales s ON s.id=r.sale_id WHERE r.organization_id=$1 AND r.id=$2 FOR UPDATE`, [orgId, returnId]);
+    const { rows: rRows } = await client.query(`SELECT r.*, s.warehouse_id, s.posted_journal_entry_id FROM pos_return_authorizations r JOIN pos_sales s ON s.id=r.sale_id WHERE r.organization_id=$1 AND r.id=$2 FOR UPDATE`, [orgId, returnId]);
     if (!rRows.length) throw new AppError(404, 'Return not found');
     const ret = rRows[0];
     if (ret.status !== 'approved') throw new AppError(409, 'Only approved returns can be received');
@@ -708,9 +698,19 @@ async function receiveReturn({ orgId, actorUserId, returnId }) {
       }
 
       if (line.restock_action === 'restock') {
-        await client.query(`UPDATE inventory_balances SET qty_on_hand=qty_on_hand+$4::numeric, updated_at=now() WHERE organization_id=$1 AND warehouse_id=$2 AND item_id=$3`, [orgId, ret.warehouse_id, line.item_id, line.quantity]);
+        // Goods come back at the cost they were sold at, as the journal below records.
+        await client.query(
+          `UPDATE inventory_balances
+              SET avg_unit_cost=CASE WHEN qty_on_hand+$4::numeric > 0 AND qty_on_hand >= 0
+                                     THEN (qty_on_hand*COALESCE(avg_unit_cost,0)+$4::numeric*$5::numeric)/(qty_on_hand+$4::numeric) ELSE $5::numeric END,
+                  qty_on_hand=qty_on_hand+$4::numeric, updated_at=now()
+            WHERE organization_id=$1 AND warehouse_id=$2 AND item_id=$3`,
+          [orgId, ret.warehouse_id, line.item_id, line.quantity, D(saleLine.cogs_amount).div(soldQty).toFixed(6)]
+        );
       }
     }
+    // Otherwise the entry follows when the sale itself is posted.
+    if (ret.posted_journal_entry_id) await posLedger.postReturnJournal({ client, orgId, actorUserId, returnId, returnNo: ret.return_no });
     await client.query(`UPDATE pos_return_authorizations SET status='received', received_by=$3, received_at=now(), updated_at=now() WHERE organization_id=$1 AND id=$2`, [orgId, returnId, actorUserId || null]);
     const { rows: returnState } = await client.query(
       `SELECT NOT EXISTS (
@@ -734,10 +734,7 @@ async function receiveReturn({ orgId, actorUserId, returnId }) {
 
 async function createRefund({ orgId, actorUserId, payload }) {
   if (!payload?.saleId || D(payload.amount).lte(0)) throw new AppError(400, 'saleId and positive amount are required');
-  const { rows } = await pool.query(
-    `INSERT INTO pos_refunds(organization_id, sale_id, amount, reason, status, created_by)
-     VALUES($1,$2,$3,$4,'draft',$5) RETURNING *`, [orgId, payload.saleId, money(payload.amount), payload.reason || null, actorUserId || null]);
-  return rows[0];
+  return withTx((client) => posLedger.insertRefund({ client, orgId, actorUserId, saleId: payload.saleId, amount: payload.amount, reason: payload.reason, status: 'draft' }));
 }
 async function approveRefund({ orgId, refundId }) {
   const { rows } = await pool.query(`UPDATE pos_refunds SET status='approved', updated_at=now() WHERE organization_id=$1 AND id=$2 AND status='draft' RETURNING *`, [orgId, refundId]);
@@ -745,10 +742,7 @@ async function approveRefund({ orgId, refundId }) {
   return rows[0];
 }
 async function postRefund({ orgId, actorUserId, refundId, payload = {} }) {
-  const { rows } = await pool.query(`UPDATE pos_refunds SET status='posted', updated_at=now() WHERE organization_id=$1 AND id=$2 AND status='approved' RETURNING *`, [orgId, refundId]);
-  if (!rows.length) throw new AppError(404, 'Refund not found or cannot be posted');
-  await pool.query(`UPDATE pos_sales SET status='partially_refunded', updated_at=now() WHERE organization_id=$1 AND id=$2 AND status IN ('completed','posted','partially_returned')`, [orgId, rows[0].sale_id]);
-  return { ...rows[0], posted: true };
+  return withTx((client) => posLedger.payRefund({ client, orgId, actorUserId, refundId, memo: payload.memo }));
 }
 
 async function listPromotions({ orgId }) {
@@ -1144,10 +1138,22 @@ async function cancelOrder({ orgId, orderId, payload = {} }) {
   if (!rows.length) throw new AppError(404, 'Order not found or cannot be cancelled');
   return ok(rows[0]);
 }
-async function refundOrder({ orgId, orderId, payload = {} }) {
-  const { rows } = await pool.query(`UPDATE commerce_orders SET status='refunded', metadata=metadata || $3::jsonb, updated_at=now() WHERE organization_id=$1 AND id=$2 AND status IN ('paid','fulfilled') RETURNING *`, [orgId, orderId, JSON.stringify({ refund: payload || {} })]);
-  if (!rows.length) throw new AppError(404, 'Order not found or cannot be refunded');
-  return ok(rows[0]);
+async function refundOrder({ orgId, actorUserId, orderId, payload = {} }) {
+  return withTx(async (client) => {
+    const { rows } = await client.query(`UPDATE commerce_orders SET status='refunded', metadata=metadata || $3::jsonb, updated_at=now() WHERE organization_id=$1 AND id=$2 AND status IN ('paid','fulfilled') RETURNING *`, [orgId, orderId, JSON.stringify({ refund: payload || {} })]);
+    if (!rows.length) throw new AppError(404, 'Order not found or cannot be refunded');
+    // A fulfilled order became a sale, so whatever is left of that sale is paid back.
+    if (rows[0].pos_sale_id) {
+      const saleId = rows[0].pos_sale_id;
+      const sale = await posLedger.lockSale({ client, orgId, saleId });
+      const amount = await posLedger.refundableAmount({ client, orgId, sale });
+      if (amount.gt(0)) {
+        const refund = await posLedger.insertRefund({ client, orgId, actorUserId, saleId, amount, reason: payload.reason, status: 'approved' });
+        await posLedger.payRefund({ client, orgId, actorUserId, refundId: refund.id });
+      }
+    }
+    return ok(rows[0]);
+  });
 }
 async function shiftSummaryReport({ orgId, query = {} }) {
   query = cleanQuery(query);

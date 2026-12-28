@@ -6,6 +6,7 @@ const partnerIF = require("../../../interfaces/partnerManagement.interface");
 const journalIF = require("../../../interfaces/journalPosting.interface");
 const documentableSvc = require("../../../workflow/documents/documentable.service");
 const { enrichLines, buildDetailMeta } = require("../_shared/detailEnrichment");
+const { refundedAmountSql, getRefundSummary, assertNoPostedRefunds } = require("../_shared/refundSources.service");
 const repo = require("./creditNotes.repository");
 const { propagateDocumentWorkflowToJournal } = require("../_shared/workflowJournalAudit.service");
 const { resolveLineTaxes, round2, loadLineTaxDetails, summarizeResolvedTaxes } = require("../../../shared/tax/multiTax");
@@ -67,7 +68,8 @@ async function getCreditNoteBalances({ orgId, creditNoteId, client }) {
     `SELECT
         cn.total,
         COALESCE((SELECT SUM(td.tax_amount) FROM credit_note_line_tax_details td JOIN credit_note_lines tl ON tl.id = td.line_id WHERE tl.credit_note_id = cn.id AND UPPER(td.tax_type) = 'WITHHOLDING'), 0) AS withholding,
-        COALESCE(SUM(cna.amount_applied),0) AS applied
+        COALESCE(SUM(cna.amount_applied),0) AS applied,
+        ${refundedAmountSql("credit_note", "cn")} AS refunded
      FROM credit_notes cn
      LEFT JOIN credit_note_applications cna ON cna.credit_note_id = cn.id AND cna.organization_id=cn.organization_id
      WHERE cn.organization_id=$1 AND cn.id=$2
@@ -77,10 +79,11 @@ async function getCreditNoteBalances({ orgId, creditNoteId, client }) {
   if (!rows.length) throw new AppError(404, "Credit note not found");
   const total = Number(rows[0].total || 0);
   const applied = Number(rows[0].applied || 0);
+  const refunded = Number(rows[0].refunded || 0);
   // Withholding on the note reverses through its own ledger account, so only the
   // net amount can be applied to the partner balance.
-  const remaining = Number((total - Number(rows[0].withholding || 0) - applied).toFixed(2));
-  return { total, total_amount: total, applied, applied_amount: applied, remaining, remaining_amount: remaining };
+  const remaining = Number((total - Number(rows[0].withholding || 0) - applied - refunded).toFixed(2));
+  return { total, total_amount: total, applied, applied_amount: applied, refunded, refunded_amount: refunded, remaining, remaining_amount: remaining };
 }
 
 async function getInvoiceOpenBalance({ orgId, invoiceId, client }) {
@@ -214,6 +217,7 @@ async function getCreditNoteDetails({ orgId, id, currentUserId }) {
       lines: enrichedLines,
       applications,
       balance: bal,
+      refund: await getRefundSummary({ client, orgId, sourceType: "credit_note", sourceId: id }),
       detail_meta: buildDetailMeta({
         header: { ...cn, unapplied_amount: Number((bal?.remaining_amount ?? bal?.remaining ?? 0)) },
         lines: enrichedLines,
@@ -459,6 +463,7 @@ async function applyCreditNote({ orgId, actorUserId, id, payload }) {
     const cn = await repo.getById({ orgId, id, client });
     if (!cn) throw new AppError(404, "Credit note not found");
     if (cn.status !== 'issued') throw new AppError(409, "Only issued credit notes can be applied");
+    await client.query(`SELECT id FROM credit_notes WHERE organization_id=$1 AND id=$2 FOR UPDATE`, [orgId, id]);
 
     const { rows: invRows } = await client.query(
       `SELECT * FROM invoices WHERE organization_id=$1 AND id=$2`,
@@ -506,6 +511,7 @@ async function voidCreditNote({ orgId, actorUserId, id, reason }) {
       [orgId, id]
     );
     if (apps.length) throw new AppError(409, "Cannot void a credit note that has been applied");
+    await assertNoPostedRefunds({ client, orgId, sourceType: "credit_note", sourceId: id });
 
     await assertSourceNotInFinalizedTaxReturn({ client, orgId, sourceType: "credit_note", sourceId: id });
     await fiscalizationSvc.prepareSourceForVoid({ db: client, orgId, actorUserId, sourceType: "credit_note", sourceId: id });

@@ -1,5 +1,9 @@
 const { insertLineTaxDetails } = require("../../../shared/tax/multiTax");
 const { AppError } = require("../../../shared/errors/AppError");
+const { refundedAmountSql } = require("../_shared/refundSources.service");
+
+// What is left on a credit note after withholding, applications and refunds.
+const REMAINING_SQL = `GREATEST(cn.total - COALESCE((SELECT SUM(td.tax_amount) FROM credit_note_line_tax_details td JOIN credit_note_lines tl ON tl.id = td.line_id WHERE tl.credit_note_id = cn.id AND UPPER(td.tax_type) = 'WITHHOLDING'), 0) - COALESCE(app.applied_amount, 0) - ${refundedAmountSql("credit_note", "cn")}, 0)`;
 
 
 
@@ -13,8 +17,8 @@ async function getById({ orgId, id, currentUserId, client }) {
       bp.phone AS customer_phone,
       LOWER(d.workflow_state_code) AS workflow_status,
       COALESCE(app.applied_amount, 0) AS applied_amount,
-      GREATEST(cn.total - COALESCE((SELECT SUM(td.tax_amount) FROM credit_note_line_tax_details td JOIN credit_note_lines tl ON tl.id = td.line_id WHERE tl.credit_note_id = cn.id AND UPPER(td.tax_type) = 'WITHHOLDING'), 0) - COALESCE(app.applied_amount, 0), 0) AS remaining_amount,
-      (GREATEST(cn.total - COALESCE(app.applied_amount, 0), 0) > 0) AS is_available_for_application,
+      ${REMAINING_SQL} AS remaining_amount,
+      (${REMAINING_SQL} > 0) AS is_available_for_application,
       CASE
         WHEN d.id IS NOT NULL
          AND LOWER(d.workflow_state_code) = 'submitted'
@@ -244,7 +248,7 @@ async function list({ orgId, query, client }) {
 
   const availableOnly = [true, "true", 1, "1", "yes"].includes(query?.available_only) || [true, "true", 1, "1", "yes"].includes(query?.availableOnly);
   if (availableOnly) {
-    where.push(`GREATEST(cn.total - COALESCE(app.applied_amount, 0), 0) > 0`);
+    where.push(`${REMAINING_SQL} > 0`);
     if (!query?.status) where.push(`cn.status='issued'`);
   }
 
@@ -256,8 +260,8 @@ async function list({ orgId, query, client }) {
       bp.email as customer_email,
       bp.phone as customer_phone,
       COALESCE(app.applied_amount, 0) AS applied_amount,
-      GREATEST(cn.total - COALESCE((SELECT SUM(td.tax_amount) FROM credit_note_line_tax_details td JOIN credit_note_lines tl ON tl.id = td.line_id WHERE tl.credit_note_id = cn.id AND UPPER(td.tax_type) = 'WITHHOLDING'), 0) - COALESCE(app.applied_amount, 0), 0) AS remaining_amount,
-      (GREATEST(cn.total - COALESCE(app.applied_amount, 0), 0) > 0) AS is_available_for_application
+      ${REMAINING_SQL} AS remaining_amount,
+      (${REMAINING_SQL} > 0) AS is_available_for_application
      FROM credit_notes cn
      LEFT JOIN business_partners bp ON cn.customer_id = bp.id
      LEFT JOIN LATERAL (

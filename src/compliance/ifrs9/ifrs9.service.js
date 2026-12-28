@@ -1409,6 +1409,7 @@ async function finalizeRun({ orgId, actorUserId, runId, audit = {} }) {
 
 async function postEcl({ orgId, actorUserId, payload, audit = {} }) {
   const client = await pool.connect();
+  let released = false;
   try {
     await client.query("BEGIN");
     const period = await getPeriodOrThrow(client, orgId, payload.period_id);
@@ -1461,6 +1462,7 @@ async function postEcl({ orgId, actorUserId, payload, audit = {} }) {
 
     await client.query("COMMIT");
     client.release();
+    released = true;
 
     const journalPayload = {
       periodId: payload.period_id,
@@ -1484,26 +1486,7 @@ async function postEcl({ orgId, actorUserId, payload, audit = {} }) {
       ]
     };
 
-    const draft = await journalPosting.createDraftJournal({ orgId, actorUserId, payload: journalPayload });
-    let journalId = draft.journalId;
-
-    try {
-      const posted = await journalPosting.postDraftJournal({ orgId, journalId, actorUserId });
-      journalId = posted.journalId || journalId;
-    } catch (err) {
-      const message = String(err?.message || "");
-      const needsWorkflow =
-        err?.status === 409 || err?.code === "conflict"
-          ? /requires approval before post|missing workflow document|workflow document not found|current state not approved/i.test(message)
-          : false;
-
-      if (!needsWorkflow) throw err;
-
-      await journalPosting.submitDraftJournal({ orgId, journalId, actorUserId });
-      await journalPosting.approveSubmittedJournal({ orgId, journalId, actorUserId });
-      const posted = await journalPosting.postDraftJournal({ orgId, journalId, actorUserId });
-      journalId = posted.journalId || journalId;
-    }
+    const { journalId } = await journalPosting.postJournal({ orgId, actorUserId, payload: journalPayload });
 
     const client2 = await pool.connect();
     try {
@@ -1545,10 +1528,10 @@ async function postEcl({ orgId, actorUserId, payload, audit = {} }) {
       client2.release();
     }
   } catch (e) {
-    try { await client.query("ROLLBACK"); } catch (_) {}
+    if (!released) { try { await client.query("ROLLBACK"); } catch (_) {} }
     throw e;
   } finally {
-    try { client.release(); } catch (_) {}
+    if (!released) client.release();
   }
 }
 

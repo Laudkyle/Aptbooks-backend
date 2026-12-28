@@ -3,6 +3,7 @@ const { AppError } = require("../../../../shared/errors/AppError");
 const { propagateDocumentWorkflowToJournal } = require("../../_shared/workflowJournalAudit.service");
 
 const periodIF = require("../../../../interfaces/periodManagement.interface");
+const { outstandingBefore, assertJournalStillHolds, refreshPaidStatus } = require("../../_shared/postedReallocation.service");
 const journalIF = require("../../../../interfaces/journalPosting.interface");
 const partnerIF = require("../../../../interfaces/partnerManagement.interface");
 const paymentIF = require("../../../../interfaces/paymentConfig.interface");
@@ -26,6 +27,7 @@ const repo = require("./customerReceipts.repository");
 const { buildDetailMeta, round2 } = require("../../_shared/detailEnrichment");
 const { writeAudit } = require("../../../../core/foundation/audit-logs/audit.service");
 const { resolvePaymentAccount } = require("../../_shared/paymentAccount.service");
+const { getRefundSummary, assertNoPostedRefunds } = require("../../_shared/refundSources.service");
 
 async function getOrgBaseCurrency(client, orgId) {
   const { rows } = await client.query(
@@ -246,15 +248,18 @@ async function getCustomerReceiptDetails({ orgId, id, currentUserId }) {
       }
     };
   });
+  const refund = await getRefundSummary({ client: pool, orgId, sourceType: "customer_receipt", sourceId: id });
+  const unapplied = cr.status === "posted" ? refund.available : cr.unapplied_amount || 0;
   return {
     customerReceipt: cr,
+    refund,
     allocations: enrichedAllocations,
-    detail_meta: buildDetailMeta({ header: cr, lines: [], extra: { outstanding: cr.unapplied_amount ?? 0 } }),
+    detail_meta: buildDetailMeta({ header: cr, lines: [], extra: { outstanding: unapplied, unapplied_amount: unapplied } }),
     allocation_summary: {
       allocation_count: enrichedAllocations.length,
       applied_total: moneyNumber(moneyStringFromUnits(enrichedAllocations.reduce((sum, item) => sum + moneyUnits(item.amount_applied || "0"), 0n))),
       discount_total: moneyNumber(moneyStringFromUnits(enrichedAllocations.reduce((sum, item) => sum + moneyUnits(item.discount_taken || "0"), 0n))),
-      unapplied_amount: round2(cr.unapplied_amount || 0),
+      unapplied_amount: round2(unapplied),
     }
   };
 }
@@ -351,20 +356,8 @@ async function autoAllocateCustomerReceipt({ orgId, actorUserId, id, rule }) {
 async function reallocateCustomerReceipt({ orgId, actorUserId, id, allocations }) {
   const { customerReceipt: cr, allocations: before } = await getCustomerReceiptDetails({ orgId, id, currentUserId: actorUserId });
 
-  const isPosted = cr.status === "posted";
   if (cr.status !== "draft" && cr.status !== "posted") {
     throw new AppError(409, "Only draft/posted customer receipts can be reallocated");
-  }
-
-  if (isPosted) {
-    // Hard control: require special permission on route-level.
-    // Additional control: do not allow changing totals (cash/discount/unapplied) for posted documents.
-    // We enforce this by requiring the resulting cash allocation sum equals (amount_total - unapplied_amount).
-    const expectedCashCents = moneyUnits(cr.amount_total || "0") - moneyUnits(cr.unapplied_amount || "0");
-    const sumCashCents = (allocations || []).reduce((sum, allocation) => sum + moneyUnits(allocation.amountApplied || "0"), 0n);
-    if (sumCashCents !== expectedCashCents) {
-      throw new AppError(409, "Posted receipt reallocation must preserve applied cash amount");
-    }
   }
 
   const customer = await partnerIF.getActiveCustomerForOrg({ orgId, customerId: cr.customer_id });
@@ -379,7 +372,7 @@ async function reallocateCustomerReceipt({ orgId, actorUserId, id, allocations }
     if (inv.customer_id !== cr.customer_id) throw new AppError(400, "Allocation invoice customer mismatch");
     if (inv.status !== "issued" && inv.status !== "paid") throw new AppError(409, "Can only allocate to issued/paid invoices");
 
-    const outstanding = await getInvoiceOutstanding(orgId, a.invoiceId);
+    const outstanding = outstandingBefore({ payment: cr, current: before, kind: "invoice", documentId: a.invoiceId, outstanding: await getInvoiceOutstanding(orgId, a.invoiceId) });
     const cashAppliedCents = moneyUnits(a.amountApplied || "0");
     if (outstanding === null) throw new AppError(400, `Invalid invoiceId: ${a.invoiceId}`);
     if (cashAppliedCents <= 0n) throw new AppError(400, "Allocation amountApplied must be > 0");
@@ -406,6 +399,8 @@ async function reallocateCustomerReceipt({ orgId, actorUserId, id, allocations }
   const amountTotalCents = parseDecimalToBigInt(cr.amount_total, 2);
   if (sumCashCents > amountTotalCents) throw new AppError(409, "Allocations sum exceeds receipt amountTotal");
 
+  assertJournalStillHolds({ payment: cr, current: before, proposed });
+
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -429,6 +424,7 @@ async function reallocateCustomerReceipt({ orgId, actorUserId, id, allocations }
       });
     }
 
+    if (cr.status === "posted") await refreshPaidStatus({ client, orgId, kind: "invoice", documentIds: [...before.map((a) => a.invoice_id), ...proposed.map((a) => a.invoiceId)] });
     await client.query("COMMIT");
   } catch (e) {
     await client.query("ROLLBACK");
@@ -711,6 +707,7 @@ async function voidCustomerReceipt({ orgId, actorUserId, id, reason }) {
     const cr = receiptRows[0];
     if (cr.status !== "posted") throw new AppError(409, "Only posted customer receipts can be voided");
     if (!cr.journal_entry_id) throw new AppError(500, "Customer receipt missing journal reference");
+    await assertNoPostedRefunds({ client, orgId, sourceType: "customer_receipt", sourceId: id });
 
     const out = await journalIF.voidPostedJournal({ orgId, journalId: cr.journal_entry_id, actorUserId, reason, client });
     const { rows } = await client.query(

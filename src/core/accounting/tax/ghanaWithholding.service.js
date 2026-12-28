@@ -547,7 +547,7 @@ async function postRemittance({ orgId, remittanceId, actorUserId, payload = {} }
     if (!payableAccountId) throw new AppError(409, `${rem.withholding_regime === 'vat_withholding' ? 'VAT withholding' : 'Income withholding'} payable account is not configured`);
     if (!settlementAccountId) throw new AppError(409, 'Settlement account is required');
     const period = await periodIF.findOpenPeriodForDate({ orgId, date: payload.remittanceDate || rem.remittance_date, client });
-    const draft = await journalIF.createDraftJournal({
+    const posted = await journalIF.postJournal({
       orgId,actorUserId,client,payload:{
         periodId:period.id,entryDate:payload.remittanceDate || rem.remittance_date,typeCode:'GENERAL',memo:`GRA withholding remittance ${rem.remittance_no}`,
         idempotencyKey:`ghana_withholding_remittance:${remittanceId}:post`,
@@ -557,7 +557,6 @@ async function postRemittance({ orgId, remittanceId, actorUserId, payload = {} }
         ],
       },
     });
-    const posted = await journalIF.postDraftJournal({ orgId,journalId:draft.journalId,actorUserId,client });
     await client.query(`UPDATE withholding_remittances SET status='posted',settlement_account_id=$3,journal_entry_id=$4,posted_at=NOW(),posted_by=$5,updated_by=$5,updated_at=NOW() WHERE organization_id=$1 AND id=$2`, [orgId,remittanceId,settlementAccountId,posted.journalId,actorUserId || null]);
     await client.query(`UPDATE ghana_withholding_events e SET status='remitted',remittance_id=$3,updated_at=NOW() WHERE e.organization_id=$1 AND e.id IN (SELECT event_id FROM ghana_withholding_remittance_events WHERE remittance_id=$2)`, [orgId,remittanceId,remittanceId]);
     return { remittanceId,journalId:posted.journalId,status:'posted' };

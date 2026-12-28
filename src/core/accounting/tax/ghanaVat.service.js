@@ -318,7 +318,7 @@ async function postInputApportionment({ orgId, actorUserId, apportionmentId, pay
       const amount=minorUnitsToMoney(adjustmentMinor < 0n ? -adjustmentMinor : adjustmentMinor);
       const period=await periodIF.findOpenPeriodForDate({orgId,date:periodRow.period_end,client});
       const positive=adjustmentMinor > 0n;
-      const draft=await journalIF.createDraftJournal({orgId,actorUserId,client,payload:{
+      const posted=await journalIF.postJournal({orgId,actorUserId,client,payload:{
         periodId:period.id,entryDate:periodRow.period_end,typeCode:'GENERAL',
         memo:payload.memo || `Ghana input VAT apportionment ${periodRow.period_start} to ${periodRow.period_end}`,
         idempotencyKey:`tax-apportionment:${periodRow.id}:post`,
@@ -327,8 +327,7 @@ async function postInputApportionment({ orgId, actorUserId, apportionmentId, pay
           {accountId: positive ? settings.non_recoverable_input_tax_account_id : settings.input_tax_account_id, debit:'0.00', credit:amount, description:'Input VAT apportionment adjustment'},
         ]
       }});
-      const posted=await journalIF.postDraftJournal({orgId,journalId:draft.journalId,actorUserId,client});
-      journalId=posted.journalId || posted.id || draft.journalId;
+      journalId=posted.journalId;
     }
 
     const ratio=String(periodRow.allowed_recovery_ratio);
@@ -501,8 +500,8 @@ async function postImportedService({orgId,actorUserId,importedServiceId}){
     if(moneyToMinorUnits(transaction.recoverable_tax_amount)>0n)lines.push({accountId:settings.input_tax_account_id,debit:transaction.recoverable_tax_amount,credit:'0.00',description:`Recoverable tax on imported service ${transaction.document_no||''}`.trim()});
     if(moneyToMinorUnits(transaction.nonrecoverable_tax_amount)>0n)lines.push({accountId:settings.non_recoverable_input_tax_account_id,debit:transaction.nonrecoverable_tax_amount,credit:'0.00',description:`Non-recoverable tax on imported service ${transaction.document_no||''}`.trim()});
     lines.push({accountId:liability,debit:'0.00',credit:transaction.total_tax_amount,description:`Imported-services VAT liability ${transaction.document_no||''}`.trim()});
-    const draft=await journalIF.createDraftJournal({orgId,actorUserId,client,payload:{periodId:period.id,entryDate:transaction.service_date,typeCode:'GENERAL',memo:`Imported services tax — ${transaction.description}`,idempotencyKey:`imported-service:${transaction.id}:post`,lines}});
-    const posted=await journalIF.postDraftJournal({orgId,journalId:draft.journalId,actorUserId,client}); const journalId=posted.journalId||posted.id||draft.journalId;
+    const posted=await journalIF.postJournal({orgId,actorUserId,client,payload:{periodId:period.id,entryDate:transaction.service_date,typeCode:'GENERAL',memo:`Imported services tax — ${transaction.description}`,idempotencyKey:`imported-service:${transaction.id}:post`,lines}});
+    const journalId=posted.journalId;
     const upd=await client.query(`UPDATE imported_service_transactions SET status='posted',journal_entry_id=$3,posted_at=NOW(),posted_by=$4,updated_at=NOW() WHERE organization_id=$1 AND id=$2 RETURNING *`,[orgId,importedServiceId,journalId,actorUserId||null]);
     for(const detail of details) await syncImportedServiceTaxDetailToLedger({client,orgId,importedServiceId,detail});
     return getImportedService({orgId,importedServiceId,client});

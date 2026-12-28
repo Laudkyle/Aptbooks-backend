@@ -6,6 +6,7 @@ const partnerIF = require("../../../interfaces/partnerManagement.interface");
 const journalIF = require("../../../interfaces/journalPosting.interface");
 const documentableSvc = require("../../../workflow/documents/documentable.service");
 
+const { refundedAmountSql, getRefundSummary, assertNoPostedRefunds } = require("../_shared/refundSources.service");
 const repo = require("./debitNotes.repository");
 const { propagateDocumentWorkflowToJournal } = require("../_shared/workflowJournalAudit.service");
 const { resolveLineTaxes, round2, loadLineTaxDetails, summarizeResolvedTaxes } = require("../../../shared/tax/multiTax");
@@ -67,7 +68,8 @@ async function getDebitNoteBalances({ orgId, debitNoteId, client }) {
     `SELECT
         dn.total,
         COALESCE((SELECT SUM(td.tax_amount) FROM debit_note_line_tax_details td JOIN debit_note_lines tl ON tl.id = td.line_id WHERE tl.debit_note_id = dn.id AND UPPER(td.tax_type) = 'WITHHOLDING'), 0) AS withholding,
-        COALESCE(SUM(dna.amount_applied),0) AS applied
+        COALESCE(SUM(dna.amount_applied),0) AS applied,
+        ${refundedAmountSql("debit_note", "dn")} AS refunded
      FROM debit_notes dn
      LEFT JOIN debit_note_applications dna ON dna.debit_note_id = dn.id AND dna.organization_id=dn.organization_id
      WHERE dn.organization_id=$1 AND dn.id=$2
@@ -77,10 +79,11 @@ async function getDebitNoteBalances({ orgId, debitNoteId, client }) {
   if (!rows.length) throw new AppError(404, "Debit note not found");
   const total = Number(rows[0].total || 0);
   const applied = Number(rows[0].applied || 0);
+  const refunded = Number(rows[0].refunded || 0);
   // Withholding on the note reverses through its own ledger account, so only the
   // net amount can be applied to the partner balance.
-  const remaining = Number((total - Number(rows[0].withholding || 0) - applied).toFixed(2));
-  return { total, total_amount: total, applied, applied_amount: applied, remaining, remaining_amount: remaining };
+  const remaining = Number((total - Number(rows[0].withholding || 0) - applied - refunded).toFixed(2));
+  return { total, total_amount: total, applied, applied_amount: applied, refunded, refunded_amount: refunded, remaining, remaining_amount: remaining };
 }
 
 async function getBillOpenBalance({ orgId, billId, client }) {
@@ -201,6 +204,7 @@ async function getDebitNoteDetails({ orgId, id, currentUserId }) {
       lines: enrichedLines,
       applications,
       balance: bal,
+      refund: await getRefundSummary({ client, orgId, sourceType: "debit_note", sourceId: id }),
       detail_meta: buildDetailMeta({
         header: { ...dn, unapplied_amount: Number((bal?.remaining_amount ?? bal?.remaining ?? 0)) },
         lines: enrichedLines,
@@ -451,6 +455,7 @@ async function applyDebitNote({ orgId, actorUserId, id, payload }) {
     const dn = await repo.getById({ orgId, id, client });
     if (!dn) throw new AppError(404, "Debit note not found");
     if (dn.status !== 'issued') throw new AppError(409, "Only issued debit notes can be applied");
+    await client.query(`SELECT id FROM debit_notes WHERE organization_id=$1 AND id=$2 FOR UPDATE`, [orgId, id]);
 
     const { rows: billRows } = await client.query(
       `SELECT * FROM bills WHERE organization_id=$1 AND id=$2`,
@@ -498,6 +503,7 @@ async function voidDebitNote({ orgId, actorUserId, id, reason }) {
       [orgId, id]
     );
     if (apps.length) throw new AppError(409, "Cannot void a debit note that has been applied");
+    await assertNoPostedRefunds({ client, orgId, sourceType: "debit_note", sourceId: id });
 
     await assertSourceNotInFinalizedTaxReturn({ client, orgId, sourceType: "debit_note", sourceId: id });
     await fiscalizationSvc.prepareSourceForVoid({ db: client, orgId, actorUserId, sourceType: "debit_note", sourceId: id });

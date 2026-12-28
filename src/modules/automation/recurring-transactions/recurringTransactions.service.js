@@ -82,14 +82,18 @@ async function setEnabled(orgId, id, actorUserId, isEnabled) {
   return update(orgId, id, actorUserId, { isEnabled });
 }
 
-async function runNow(orgId, actorUserId, id, payload = {}) {
-  return withTransaction(async (client) => {
+async function runNow(orgId, requestedBy, id, payload = {}) {
+  const needsApproval = await journalApi.journalsNeedApproval({ orgId });
+  const { submitAs, ...out } = await withTransaction(async (client) => {
     const def = await repo.getById(orgId, id, client);
     if (!def) throw new AppError(404, 'Recurring transaction not found');
+    // Scheduled runs have no signed-in user, so they run in the name of whoever set them up.
+    const actorUserId = requestedBy || def.created_by_user_id || null;
+    const postNow = def.auto_post && !needsApproval;
     const runDate = normalizeEntryDate(payload.runDate || new Date().toISOString().slice(0, 10));
     const journalPayload = await buildPayloadFromTemplate(orgId, def, runDate);
     let result;
-    if (def.auto_post) {
+    if (postNow) {
       result = await journalApi.postJournal({ orgId, actorUserId, payload: journalPayload, client });
     } else {
       result = await journalApi.createDraftJournal({ orgId, actorUserId, payload: journalPayload, client });
@@ -97,16 +101,18 @@ async function runNow(orgId, actorUserId, id, payload = {}) {
     const journalEntryId = result?.journalId || result?.journalEntryId || null;
     const run = await repo.recordRun(orgId, id, {
       runDate,
-      status: def.auto_post ? 'posted' : 'drafted',
+      status: postNow ? 'posted' : 'drafted',
       journalEntryId,
-      message: def.auto_post ? 'Recurring journal posted' : 'Recurring journal drafted',
+      message: postNow ? 'Recurring journal posted' : def.auto_post ? 'Recurring journal sent for approval' : 'Recurring journal drafted',
       payloadSnapshot: journalPayload,
       resultSnapshot: result
     }, client);
     const nextRunDate = computeNextRunDate(def, runDate);
     await repo.markExecuted(orgId, id, nextRunDate, client);
-    return { data: { recurringTransaction: def, run, result, nextRunDate } };
+    return { data: { recurringTransaction: def, run, result, nextRunDate }, submitAs: def.auto_post && !postNow ? actorUserId : null };
   });
+  if (submitAs) await journalApi.submitDraftJournal({ orgId, journalId: out.data.run.journal_entry_id, actorUserId: submitAs });
+  return out;
 }
 
 async function listRuns(orgId, id) {

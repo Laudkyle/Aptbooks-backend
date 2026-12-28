@@ -1070,7 +1070,12 @@ async function createTaxAdjustment({ orgId, actorUserId, payload }) {
 
   const created = rows[0];
   if (payload.autoPost) {
-    return postTaxAdjustment({ orgId, actorUserId, adjustmentId: created.id });
+    try {
+      return await postTaxAdjustment({ orgId, actorUserId, adjustmentId: created.id });
+    } catch (error) {
+      // The adjustment is saved and its journal awaits approval, so it stays a draft to post later.
+      if (error?.code !== "journal_approval_pending") throw error;
+    }
   }
   return created;
 }
@@ -1123,7 +1128,7 @@ async function postTaxAdjustment({ orgId, actorUserId, adjustmentId }) {
       },
     ];
 
-    const draft = await journalIF.createDraftJournal({
+    const posted = await journalIF.postJournal({
       orgId,
       actorUserId,
       client,
@@ -1135,13 +1140,6 @@ async function postTaxAdjustment({ orgId, actorUserId, adjustmentId }) {
         idempotencyKey: `tax-adjustment:${adj.id}:post`,
         lines,
       },
-    });
-
-    const posted = await journalIF.postDraftJournal({
-      orgId,
-      journalId: draft.journalId,
-      actorUserId,
-      client,
     });
 
     const { rows } = await client.query(

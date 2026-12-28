@@ -121,6 +121,7 @@ const assetRevaluationSchema = z.object({
   entryDate: isoDate,
   newValue: positiveMoneyAmount,
   revaluationReserveAccountId: uuid,
+  revaluationProfitLossAccountId: uuid.optional(),
   memo: z.string().trim().max(500).optional(),
 });
 

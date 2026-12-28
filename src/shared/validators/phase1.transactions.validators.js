@@ -115,11 +115,17 @@ const returnSchema = baseCreateSchema.extend({
 
 const refundSchema = baseCreateSchema.extend({
   refundType: z.enum(["customer_refund", "vendor_refund"]),
+  refundSourceType: z.enum(["customer_receipt", "vendor_payment", "credit_note", "debit_note"]).optional().nullable(),
+  refundSourceId: z.string().uuid().optional().nullable(),
   partnerId: z.string().uuid(),
   cashAccountId: z.string().uuid(),
   primaryAccountId: z.string().uuid(),
   amountTotal: positiveMoneyAmount,
   lines: z.array(lineSchema).optional().default([])
+}).superRefine((val, ctx) => {
+  if (Boolean(val.refundSourceType) !== Boolean(val.refundSourceId)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["refundSourceId"], message: "refundSourceType and refundSourceId must be sent together" });
+  }
 });
 
 module.exports = {

@@ -18,6 +18,10 @@ async function createEmployee({ orgId, actorUserId, payload, audit, writeAudit }
   return created;
 }
 
+async function listEmployeeOptions({ orgId }) {
+  return repo.listEmployeeOptions(orgId);
+}
+
 async function listEmployees({ orgId, query }) {
   return repo.listEmployees(orgId, query);
 }
@@ -209,6 +213,7 @@ async function importEmployeesCsv({ orgId, actorUserId, csvText, mode = "upsert"
 
 module.exports = {
   createEmployee,
+  listEmployeeOptions,
   listEmployees,
   getEmployee,
   updateEmployee,

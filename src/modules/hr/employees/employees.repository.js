@@ -82,6 +82,14 @@ async function createEmployee(orgId, payload) {
   return rows[0];
 }
 
+async function listEmployeeOptions(orgId) {
+  const { rows } = await pool.query(
+    `SELECT id, employee_no, first_name, last_name FROM hr_employees WHERE organization_id=$1 AND status='active' ORDER BY first_name, last_name`,
+    [orgId]
+  );
+  return rows;
+}
+
 async function listEmployees(orgId, query = {}) {
   const status = query.status || null;
   const departmentId = query.department_id || query.departmentId || null;
@@ -243,6 +251,7 @@ async function deleteEmployee(orgId, id) {
 
 module.exports = {
   createEmployee,
+  listEmployeeOptions,
   listEmployees,
   getEmployee,
   getEmployeeByNo,

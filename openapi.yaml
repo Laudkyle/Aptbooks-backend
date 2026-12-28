@@ -8022,6 +8022,14 @@ paths:
       responses:
         "200": { description: OK }
 
+  /modules/hr/employees/options:
+    get:
+      tags: ["Hr"]
+      summary: "GET /modules/hr/employees/options"
+      description: "Permission: hr.employees.read or hr.employees.manage"
+      responses:
+        "200": { description: OK }
+
   /modules/hr/employees/{id}:
     get:
       tags: ["Hr"]

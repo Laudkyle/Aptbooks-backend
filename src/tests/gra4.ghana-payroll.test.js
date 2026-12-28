@@ -113,7 +113,7 @@ test('statutory remittance payment clears payroll liability through a posted jou
   const validator=read('shared/validators/hr.payroll.validators.js');
   assert.match(svc,/ghana_payroll_remittance:\$\{id\}:paid/);
   assert.match(svc,/findOpenPeriodForDate/);
-  assert.match(svc,/postDraftJournal/);
+  assert.match(svc,/const posted=await journalIF\.postJournal\(/);
   assert.match(svc,/settlement_account_id/);
   assert.match(validator,/settlementAccountId/);
   assert.match(validator,/paymentDate/);

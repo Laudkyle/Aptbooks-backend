@@ -298,7 +298,7 @@ async function markRemittancePaid({orgId,id,actorUserId,settlementAccountId,paym
     if(!payableAccountId) throw new AppError(409,`${rem.remittance_type} payable account is not configured`);
 
     const period=await periodIF.findOpenPeriodForDate({orgId,date:paymentDate,client});
-    const draft=await journalIF.createDraftJournal({
+    const posted=await journalIF.postJournal({
       orgId,actorUserId,client,payload:{
         periodId:period.id,entryDate:paymentDate,typeCode:'GENERAL',
         memo:`Ghana payroll statutory remittance ${rem.remittance_type} ${rem.period_start} to ${rem.period_end}`,
@@ -309,7 +309,6 @@ async function markRemittancePaid({orgId,id,actorUserId,settlementAccountId,paym
         ],
       },
     });
-    const posted=await journalIF.postDraftJournal({orgId,journalId:draft.journalId,actorUserId,client});
     const {rows:updated}=await client.query(`UPDATE ghana_payroll_remittances SET status='paid',paid_at=NOW(),paid_by=$4,payment_reference=$3,settlement_account_id=$5,journal_entry_id=$6 WHERE organization_id=$1 AND id=$2 RETURNING *`,[orgId,id,paymentReference||null,actorUserId,settlementAccountId,posted.journalId]);
     return updated[0];
   });

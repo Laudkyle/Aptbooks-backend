@@ -6,6 +6,7 @@ module.exports = createOpsDocService({
   entityType: "return",
   prefix: "RTN",
   partnerRole: null,
+  partnerRoleFor: payload => (payload.returnType === "sales_return" ? "customer" : "vendor"),
   finalAction: "post",
   defaultMeta: payload => ({ returnType: payload.returnType })
 });

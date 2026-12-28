@@ -410,7 +410,7 @@ async function createDraftJournal({ orgId, actorUserId, payload, client: existin
   }
 }
 
-async function postDraftJournal({ orgId, journalId, actorUserId, client: existingClient = null, sourceApproval = null }) {
+async function postDraftJournal({ orgId, journalId, actorUserId, client: existingClient = null, sourceApproval = null, withoutJournalApproval = false, creatorMayPost = false }) {
   const client = existingClient || (await pool.connect());
   const managesTx = !existingClient;
   try {
@@ -443,12 +443,12 @@ async function postDraftJournal({ orgId, journalId, actorUserId, client: existin
         client,
         actionLabel: "post generated journal"
       });
-    } else {
+    } else if (!withoutJournalApproval) {
       await assertJournalApprovalStateAllowsPost({ orgId, journal, client });
     }
 
     const actorIsAdmin = await workflowRulesSvc.mayBypassCreatorRules({ orgId, userId: actorUserId, client });
-    if (!actorIsAdmin) {
+    if (!actorIsAdmin && !creatorMayPost) {
       assertCanPost({
         settings,
         creatorUserId: journal.created_by,

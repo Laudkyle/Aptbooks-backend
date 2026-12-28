@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 const { authRequired } = require("../../../middleware/auth.middleware");
-const { requirePermission } = require("../../../middleware/permission.middleware");
+const { requirePermission, requireAnyPermission } = require("../../../middleware/permission.middleware");
 const { idempotency } = require("../../../middleware/idempotency.middleware");
 const { validate } = require("../../../shared/validators/validate");
 const { writeAudit } = require("../../../core/foundation/audit-logs/audit.service");
@@ -26,6 +26,13 @@ router.get("/", requirePermission("hr.employees.read"), async (req, res, next) =
   try {
     const orgId = req.user.organization_id;
     res.json(await svc.listEmployees({ orgId, query: req.query }));
+  } catch (e) { next(e); }
+});
+
+// Names only, for the staff advance form: no contact or pay details.
+router.get("/options", requireAnyPermission(["hr.employees.read"], ["transactions.advance."]), async (req, res, next) => {
+  try {
+    res.json(await svc.listEmployeeOptions({ orgId: req.user.organization_id }));
   } catch (e) { next(e); }
 });
 

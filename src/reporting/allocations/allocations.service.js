@@ -2,6 +2,7 @@ const { pool } = require("../../db/pool");
 const { AppError } = require("../../shared/errors/AppError");
 const { writeAudit } = require("../../core/foundation/audit-logs/audit.service");
 const journalPosting = require("../../interfaces/journalPosting.interface");
+const { assertIndependentApprover } = require("../../workflow/documents/independentApprover");
 const {
   normalizeCode,
   normalizeStatus,
@@ -277,7 +278,6 @@ async function createRule({
 async function computeAndPersist({ orgId, periodId, ruleIds, memo, replace, actorUserId, req }) {
   assertUuid(periodId, "periodId");
     const organizationId = orgId
-
   if (!Array.isArray(ruleIds) || ruleIds.length === 0) throw new AppError(400, "ruleIds must be a non-empty array");
   for (const id of ruleIds) assertUuid(id, "ruleId");
 
@@ -343,6 +343,7 @@ async function computeAndPersist({ orgId, periodId, ruleIds, memo, replace, acto
 
       const payloadJson = {
         memo: memo || null,
+        computed_by: actorUserId || null,
         source_account_id: rule.sourceAccountId,
         signed_net: signedNet.toFixed(2),
         normalised_net: normalised.toFixed(2),
@@ -539,13 +540,14 @@ async function postAllocation({ orgId, allocationId, entryDate, memo, actorUserI
     const je = await journalPosting.postJournal({
       orgId,
       actorUserId,
+      withoutJournalApproval: true, creatorMayPost: true, // the allocation itself was approved
       payload: {
         periodId: allocation.periodId,  // REQUIRED: Period from allocation
         entryDate: entryDate,           // Date for the journal entry
         memo: memo || allocation.payloadJson?.memo || "Cost allocation posting",
         lines: journalLines,
-        typeCode: "GENERAL"             // Default journal type
-        // idempotencyKey is NOT in payload - it's in headers
+        typeCode: "GENERAL",
+        idempotencyKey: `allocation:${allocationId}:post`, // a retry finds this journal instead of posting twice
       },
       req,
     });
@@ -563,12 +565,12 @@ async function postAllocation({ orgId, allocationId, entryDate, memo, actorUserI
        SET status = 'posted',
            posted_at = NOW(),
            posted_by = $3,
-           posted_journal_entry_id = $4,
+           posted_journal_entry_id = $4::uuid,
            updated_at = NOW(),
            payload_json = jsonb_set(
              COALESCE(payload_json, '{}'::jsonb),
              '{posted_journal_entry_id}',
-             to_jsonb($4::text)
+             to_jsonb($4::uuid::text)
            )
        WHERE organization_id = $1 AND id = $2`,
       [orgId, allocationId, actorUserId, journalEntryId]
@@ -623,6 +625,7 @@ async function approveAllocation({ orgId, allocationId, actorUserId, req }) {
     throw new AppError(409, `Only computed/rejected allocations can be approved (current: ${before.status})`);
   }
   await assertPeriodPostable({ orgId, periodId: before.periodId });
+  await assertIndependentApprover({ orgId, creatorUserId: before.payloadJson?.computed_by, actorUserId, noun: "allocation" });
   const { rows } = await pool.query(
     `UPDATE cost_allocations
         SET status='approved', approved_at=NOW(), approved_by=$3, updated_at=NOW()

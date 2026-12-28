@@ -113,24 +113,29 @@ function createOpsDocService(config) {
     entityType,
     prefix,
     partnerRole,
+    // Who a document is with, for types where that depends on what was entered.
+    partnerRoleFor = () => partnerRole,
     finalAction = "issue",
     defaultMeta = () => ({}),
+    validateDraft = async () => {},
+    validatePosting = async () => {},
     runPostingHookOnApproval = finalAction === "post"
   } = config;
 
-  async function assertCounterparty({ orgId, partnerId }) {
+  async function assertCounterparty({ orgId, partnerId, role }) {
     if (!partnerId) return null;
     const partner = await partnerIF.getPartnerForOrg({ orgId, partnerId });
     if (!partner) throw new AppError(404, "Partner not found");
-    if (partnerRole && partner.type !== partnerRole) {
-      throw new AppError(400, `Partner is not a ${partnerRole}`);
+    if (role && partner.type !== role) {
+      throw new AppError(400, `Partner is not a ${role}`);
     }
     if (partner.status !== "active") throw new AppError(400, "Partner is inactive");
     return partner;
   }
 
   async function createDraft({ orgId, actorUserId, payload }) {
-    await assertCounterparty({ orgId, partnerId: payload.partnerId || null });
+    const role = partnerRoleFor(payload);
+    await assertCounterparty({ orgId, partnerId: payload.partnerId || null, role });
     await assertPostableActiveAccount({ orgId, accountId: payload.cashAccountId || null });
     await assertPostableActiveAccount({ orgId, accountId: payload.primaryAccountId || null });
     for (const line of payload.lines || []) {
@@ -140,14 +145,15 @@ function createOpsDocService(config) {
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
+      await validateDraft({ client, orgId, payload });
       const computed = await computeLinesWithTax({
         client,
         orgId,
         lines: payload.lines || [],
         context: {
           partnerId: payload.partnerId || null,
-          partnerType: partnerRole || null,
-          transactionScope: partnerRole === 'customer' ? 'sales' : 'purchases',
+          partnerType: role || null,
+          transactionScope: role === 'customer' ? 'sales' : 'purchases',
           documentType: moduleCode,
           documentDate: payload.date || null,
           jurisdictionId: payload.jurisdictionId || null,
@@ -177,7 +183,7 @@ function createOpsDocService(config) {
         subtotal: computed.subtotal,
         taxTotal: computed.taxTotal,
         currencyCode: baseCurrency,
-        meta: { ...(defaultMeta(payload) || {}), ...(payload.meta || {}) },
+        meta: { ...(payload.meta || {}), ...(defaultMeta(payload) || {}) },
         createdBy: actorUserId,
         status: "draft"
       });
@@ -197,7 +203,8 @@ function createOpsDocService(config) {
   }
 
   async function updateDraft({ orgId, actorUserId, documentId, payload }) {
-    await assertCounterparty({ orgId, partnerId: payload.partnerId || null });
+    const role = partnerRoleFor(payload);
+    await assertCounterparty({ orgId, partnerId: payload.partnerId || null, role });
     await assertPostableActiveAccount({ orgId, accountId: payload.cashAccountId || null });
     await assertPostableActiveAccount({ orgId, accountId: payload.primaryAccountId || null });
     for (const line of payload.lines || []) {
@@ -210,13 +217,14 @@ function createOpsDocService(config) {
       const header = await repo.getLockedDocument(client, orgId, documentId);
       if (!header || header.module_code !== moduleCode) throw new AppError(404, 'Document not found');
       if (!['draft', 'rejected'].includes(header.status)) throw new AppError(409, `Only draft or rejected ${moduleCode} documents can be edited`);
+      await validateDraft({ client, orgId, payload });
 
       const computed = await computeLinesWithTax({
         client, orgId, lines: payload.lines || [],
         context: {
           partnerId: payload.partnerId || null,
-          partnerType: partnerRole || null,
-          transactionScope: partnerRole === 'customer' ? 'sales' : 'purchases',
+          partnerType: role || null,
+          transactionScope: role === 'customer' ? 'sales' : 'purchases',
           documentType: moduleCode,
           documentDate: payload.date || null,
           jurisdictionId: payload.jurisdictionId || null,
@@ -227,7 +235,7 @@ function createOpsDocService(config) {
         }
       });
       const amountTotal = payload.amountTotal == null ? computed.total : bigIntToDecimalString(parseDecimalToBigInt(payload.amountTotal, 2), 2);
-      const meta = { ...(defaultMeta(payload) || {}), ...(payload.meta || {}) };
+      const meta = { ...(payload.meta || {}), ...(defaultMeta(payload) || {}) };
       const { rows } = await client.query(
         `UPDATE operational_documents
             SET counterparty_partner_id=$3, employee_id=$4, document_date=$5, due_date=$6,
@@ -403,6 +411,7 @@ function createOpsDocService(config) {
       const lines = await repo.getDocumentLines(documentId, client);
       let finalEntity = header;
       if (finalAction === "post") {
+        await validatePosting({ client, orgId, header });
         await buildOperationalDocumentJournal({ orgId, actorUserId, header, lines, client });
         finalEntity = await repo.setStatus(client, orgId, documentId, "posted", actorUserId, {
           posted_at: new Date(),

@@ -1,6 +1,7 @@
 const repo = require("./fixedAssets.repository");
 const { pool } = require("../../../db/pool");
 const { AppError } = require("../../../shared/errors/AppError");
+const revaluation = require('./revaluationAccounting');
 const journalIF = require("../../../interfaces/journalPosting.interface");
 const { writeAudit } = require("../../../core/foundation/audit-logs/audit.service");
 const {
@@ -150,13 +151,10 @@ async function revalueAsset({ orgId, actorUserId, assetId, payload, audit = {} }
     const baseValue = moneyStringFromUnits(baseValueUnits);
     const newValue = moneyStringFromUnits(newValueUnits);
     const delta = moneyStringFromUnits(deltaUnits);
-    const deltaAbs = moneyStringFromUnits(absUnits(deltaUnits));
-    const lines = deltaUnits > 0n
-      ? [{ accountId: asset.asset_account_id, debit: deltaAbs, credit: '0.00', description: 'Asset revaluation increase' },
-         { accountId: payload.revaluationReserveAccountId, debit: '0.00', credit: deltaAbs, description: 'Revaluation reserve' }]
-      : [{ accountId: payload.revaluationReserveAccountId, debit: deltaAbs, credit: '0.00', description: 'Revaluation reserve decrease' },
-         { accountId: asset.asset_account_id, debit: '0.00', credit: deltaAbs, description: 'Asset revaluation decrease' }];
-    const posted = await journalIF.postSourceJournal({ orgId, actorUserId, client, sourceType: 'fixed_asset', sourceId: assetId,
+    const history = await revaluation.loadRevaluationHistory({ orgId, assetId, client });
+    const { lines, profitLoss } = revaluation.revaluationLines({ deltaUnits, history, assetAccountId: asset.asset_account_id,
+      reserveAccountId: payload.revaluationReserveAccountId, profitLossAccountId: payload.revaluationProfitLossAccountId });
+    const posted = await journalIF.postSourceJournal({ orgId, actorUserId, client, withoutJournalApproval: true, sourceType: 'fixed_asset', sourceId: assetId,
       sourceAction: 'revalue', sourceReference: asset.code, sourceModule: 'assets', payload: {
         periodId: payload.periodId, entryDate: payload.entryDate, typeCode: 'GENERAL',
         memo: payload.memo || `Asset revaluation: ${asset.code} - ${asset.name}`,
@@ -164,7 +162,7 @@ async function revalueAsset({ orgId, actorUserId, assetId, payload, audit = {} }
     const updated = await repo.updateCurrentValue({ orgId, assetId, currentValue: newValue, impairmentTotal: null,
       lastRevaluationAt: payload.entryDate, client });
     await repo.insertAssetEvent({ orgId, assetId, eventType: 'revaluation', eventDate: payload.entryDate, memo: payload.memo || null,
-      payloadJson: { priorValue: baseValue, newValue, delta, journalId: posted.journalId, periodId: payload.periodId }, createdBy: actorUserId, client });
+      payloadJson: { priorValue: baseValue, newValue, delta, profitLossChange: moneyStringFromUnits(profitLoss), journalId: posted.journalId, periodId: payload.periodId }, createdBy: actorUserId, client });
     await writeAudit({ organizationId: orgId, actorUserId, action: 'revalue', entityType: 'fixed_asset', entityId: assetId,
       ip: audit.ip, userAgent: audit.userAgent, before: asset, after: updated, client });
     return { asset: updated, journalId: posted.journalId, delta: moneyNumber(delta) };
@@ -184,19 +182,18 @@ async function impairAsset({ orgId, actorUserId, assetId, payload, audit = {} })
     const amount = moneyStringFromUnits(amountUnits);
     const baseValue = moneyStringFromUnits(book.carryingUnits);
     const newValue = moneyStringFromUnits(book.carryingUnits - amountUnits);
-    const posted = await journalIF.postSourceJournal({ orgId, actorUserId, client, sourceType: 'fixed_asset', sourceId: assetId,
+    const { lines, fromReserve } = await revaluation.impairmentLines({ orgId, assetId, client, amountUnits,
+      assetAccountId: asset.asset_account_id, lossAccountId: payload.impairmentLossAccountId });
+    const posted = await journalIF.postSourceJournal({ orgId, actorUserId, client, withoutJournalApproval: true, sourceType: 'fixed_asset', sourceId: assetId,
       sourceAction: 'impair', sourceReference: asset.code, sourceModule: 'assets', payload: {
         periodId: payload.periodId, entryDate: payload.entryDate, typeCode: 'GENERAL',
         memo: payload.memo || `Asset impairment: ${asset.code} - ${asset.name}`,
         idempotencyKey: `asset-imp:${orgId}:${assetId}:${payload.periodId}:${payload.entryDate}`,
-        lines: [
-          { accountId: payload.impairmentLossAccountId, debit: amount, credit: '0.00', description: 'Impairment loss' },
-          { accountId: asset.asset_account_id, debit: '0.00', credit: amount, description: 'Asset impairment' },
-        ] } });
+        lines } });
     const updated = await repo.updateCurrentValue({ orgId, assetId, currentValue: newValue,
       impairmentTotal: moneyStringFromUnits(book.impairmentUnits + amountUnits), lastRevaluationAt: null, client });
     await repo.insertAssetEvent({ orgId, assetId, eventType: 'impairment', eventDate: payload.entryDate, memo: payload.memo || null,
-      payloadJson: { priorValue: baseValue, impairmentAmount: amount, newValue, journalId: posted.journalId, periodId: payload.periodId }, createdBy: actorUserId, client });
+      payloadJson: { priorValue: baseValue, impairmentAmount: amount, fromReserve: moneyStringFromUnits(fromReserve), newValue, journalId: posted.journalId, periodId: payload.periodId }, createdBy: actorUserId, client });
     await writeAudit({ organizationId: orgId, actorUserId, action: 'impair', entityType: 'fixed_asset', entityId: assetId,
       ip: audit.ip, userAgent: audit.userAgent, before: asset, after: updated, client });
     return { asset: updated, journalId: posted.journalId, impairmentAmount: moneyNumber(amount) };
@@ -216,7 +213,7 @@ async function acquireAsset({ orgId, actorUserId, assetId, payload, audit = {} }
     if (costUnits <= 0n) throw new AppError(409, 'Asset cost must be greater than zero to acquire');
     if (!asset.asset_account_id) throw new AppError(409, 'Category missing asset account');
     const cost = moneyStringFromUnits(costUnits);
-    const posted = await journalIF.postSourceJournal({ orgId, actorUserId, client, sourceType: 'fixed_asset', sourceId: assetId,
+    const posted = await journalIF.postSourceJournal({ orgId, actorUserId, client, withoutJournalApproval: true, sourceType: 'fixed_asset', sourceId: assetId,
       sourceAction: 'acquire', sourceReference: asset.code, sourceModule: 'assets', payload: {
         periodId: payload.periodId, entryDate: payload.entryDate, typeCode: 'GENERAL',
         memo: payload.memo || `Asset acquisition: ${asset.code} - ${asset.name}`,
@@ -278,7 +275,7 @@ async function disposeAsset({ orgId, actorUserId, assetId, payload, audit = {} }
     const debitUnits = sumMoneyUnits(lines.map((line) => line.debit || '0'));
     const creditUnits = sumMoneyUnits(lines.map((line) => line.credit || '0'));
     if (debitUnits !== creditUnits) throw new AppError(500, 'Disposal journal is not balanced');
-    const posted = await journalIF.postSourceJournal({ orgId, actorUserId, client, sourceType: 'fixed_asset', sourceId: assetId,
+    const posted = await journalIF.postSourceJournal({ orgId, actorUserId, client, withoutJournalApproval: true, sourceType: 'fixed_asset', sourceId: assetId,
       sourceAction: 'dispose', sourceReference: asset.code, sourceModule: 'assets', payload: {
         periodId: payload.periodId, entryDate: payload.entryDate, typeCode: 'GENERAL',
         memo: payload.memo || `Asset disposal: ${asset.code} - ${asset.name}`,

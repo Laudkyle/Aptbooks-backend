@@ -13,6 +13,7 @@ async function createDraftJournal(args) { return postingEngine.createDraftJourna
 async function postDraftJournal(args) { return postingEngine.postDraftJournal(args); }
 async function postJournal(args) { return postingEngine.postJournal(args); }
 async function postSourceJournal(args) { return postingEngine.postSourceJournal(args); }
+async function journalsNeedApproval(args) { return postingEngine.journalsNeedApproval(args); }
 async function voidPostedJournal(args) { return postingEngine.voidPostedJournal(args); }
 async function reversePostedJournal(args) { return postingEngine.reversePostedJournal(args); }
 
@@ -33,6 +34,7 @@ module.exports = {
   postDraftJournal,
   postJournal,
   postSourceJournal,
+  journalsNeedApproval,
   voidPostedJournal,
   reversePostedJournal,
   listJournals,

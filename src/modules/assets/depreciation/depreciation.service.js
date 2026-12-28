@@ -339,7 +339,7 @@ async function runPeriodEndDepreciation({ orgId, actorUserId, periodId, entryDat
     if (!totals.balanced) throw new AppError(500, 'Depreciation journal is not balanced');
 
     const posted = await journalIF.postSourceJournal({
-      orgId, actorUserId, client, sourceType: 'asset_depreciation_run', sourceId: run.id,
+      orgId, actorUserId, client, withoutJournalApproval: true, creatorMayPost: true, sourceType: 'asset_depreciation_run', sourceId: run.id,
       sourceAction: 'period_end', sourceReference: periodId, sourceModule: 'assets',
       payload: { periodId, entryDate: postingDate, typeCode: 'ADJUSTMENT',
         memo: memo || `Period depreciation (${periodId})`, idempotencyKey: `depr:${orgId}:${periodId}`, lines: journalLines },
