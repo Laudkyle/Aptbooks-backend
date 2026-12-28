@@ -7,7 +7,7 @@ const { pool } = require("../../db/pool");
  *
  * Backwards compatible: keeps the existing document_* columns.
  */
-async function listInbox({ orgId, userId, limit = 50, offset = 0, documentTypeId = null, state = null, source = null }) {
+async function listInbox({ orgId, userId, limit = 50, offset = 0, documentTypeId = null, state = null, source = null, countOnly = false }) {
   const params = [orgId, userId];
 
   // Tier-10 rows are always pending approval rows. Visibility is assignment-based,
@@ -29,6 +29,23 @@ async function listInbox({ orgId, userId, limit = 50, offset = 0, documentTypeId
       )
     )`;
 
+  // The sections below list records by their own status. A record whose workflow document
+  // has an open approval level is already listed above (for the people assigned to that
+  // level), so it is left out here. What remains is shown to whoever may approve it.
+  const ownSourceClause = (alias, permissionCode) => `
+        AND NOT EXISTS (
+          SELECT 1 FROM document_approvals da_open
+          WHERE da_open.document_id = ${alias}.workflow_document_id AND da_open.status='PENDING'
+        )
+        AND EXISTS (
+          SELECT 1
+          FROM user_roles ur_mod
+          JOIN roles r_mod ON r_mod.id = ur_mod.role_id AND r_mod.organization_id = $1
+          JOIN role_permissions rp_mod ON rp_mod.role_id = r_mod.id
+          JOIN permissions p_mod ON p_mod.id = rp_mod.permission_id
+          WHERE ur_mod.user_id = $2 AND p_mod.code = '${permissionCode}'
+        )`;
+
   let documentTypeParam = null;
   if (documentTypeId) {
     params.push(documentTypeId);
@@ -46,10 +63,13 @@ async function listInbox({ orgId, userId, limit = 50, offset = 0, documentTypeId
     sourceParam = `$${params.length}`;
   }
 
-  params.push(limit);
-  params.push(offset);
-  const limitParam = `$${params.length - 1}`;
-  const offsetParam = `$${params.length}`;
+  let limitParam = null;
+  let offsetParam = null;
+  if (!countOnly) {
+    params.push(limit, offset);
+    limitParam = `$${params.length - 1}`;
+    offsetParam = `$${params.length}`;
+  }
 
   const { rows } = await pool.query(
     `
@@ -78,7 +98,14 @@ async function listInbox({ orgId, userId, limit = 50, offset = 0, documentTypeId
         d.updated_at,
         d.created_by_user_id AS requested_by_user_id,
         u.full_name AS requested_by_name,
-        jsonb_build_object('kind','document') AS meta
+        jsonb_build_object(
+          'kind','document',
+          'parent_id', CASE d.entity_type
+            WHEN 'budget' THEN (SELECT bv.budget_id::text FROM budget_versions bv WHERE bv.id::text = d.entity_id::text)
+            WHEN 'forecast' THEN (SELECT fv.forecast_id::text FROM forecast_versions fv WHERE fv.id::text = d.entity_id::text)
+            WHEN 'lease_modification' THEN (SELECT lm.lease_id::text FROM lease_modifications lm WHERE lm.id::text = d.entity_id::text)
+          END
+        ) AS meta
       FROM document_approvals da
       JOIN documents d ON d.id = da.document_id
       JOIN document_types dt ON dt.id = d.document_type_id
@@ -115,7 +142,7 @@ async function listInbox({ orgId, userId, limit = 50, offset = 0, documentTypeId
         jsonb_build_object('kind','journal','entry_no', j.entry_no, 'entry_date', j.entry_date, 'memo', j.memo) AS meta
       FROM journal_entries j
       LEFT JOIN users u ON u.id = j.submitted_by
-      WHERE j.organization_id=$1 AND j.status='submitted'
+      WHERE j.organization_id=$1 AND j.status='submitted'${ownSourceClause('j', 'accounting.journal.approve')}
 
       UNION ALL
 
@@ -153,7 +180,7 @@ async function listInbox({ orgId, userId, limit = 50, offset = 0, documentTypeId
         LIMIT 1
       ) wa ON TRUE
       LEFT JOIN users u ON u.id = wa.actor_user_id
-      WHERE w.organization_id=$1 AND w.status='submitted'
+      WHERE w.organization_id=$1 AND w.status='submitted'${ownSourceClause('w', 'writeoffs.approve')}
 
       UNION ALL
 
@@ -184,7 +211,7 @@ async function listInbox({ orgId, userId, limit = 50, offset = 0, documentTypeId
         jsonb_build_object('kind','stock_count','warehouse_id', sc.warehouse_id, 'count_date', sc.count_date, 'memo', sc.memo) AS meta
       FROM inventory_stock_counts sc
       LEFT JOIN users u ON u.id = sc.submitted_by
-      WHERE sc.organization_id=$1 AND sc.status='submitted'
+      WHERE sc.organization_id=$1 AND sc.status='submitted'${ownSourceClause('sc', 'inventory.transactions.approve')}
 
       UNION ALL
 
@@ -215,7 +242,7 @@ async function listInbox({ orgId, userId, limit = 50, offset = 0, documentTypeId
         jsonb_build_object('kind','leave_request','employee_id', lr.employee_id, 'leave_type_id', lr.leave_type_id, 'start_date', lr.start_date, 'end_date', lr.end_date, 'days', lr.days) AS meta
       FROM hr_leave_requests lr
       LEFT JOIN users u ON u.id = lr.created_by_user_id
-      WHERE lr.organization_id=$1 AND lr.status='submitted'
+      WHERE lr.organization_id=$1 AND lr.status='submitted'${ownSourceClause('lr', 'hr.leave.approve')}
 
       UNION ALL
 
@@ -247,7 +274,7 @@ async function listInbox({ orgId, userId, limit = 50, offset = 0, documentTypeId
       FROM budget_versions bv
       JOIN budgets b ON b.id = bv.budget_id
       LEFT JOIN users u ON u.id = bv.submitted_by_user_id
-      WHERE bv.organization_id=$1 AND bv.workflow_status='in_review'
+      WHERE bv.organization_id=$1 AND bv.workflow_status='in_review'${ownSourceClause('bv', 'reporting.budgets.approve')}
 
       UNION ALL
 
@@ -279,16 +306,16 @@ async function listInbox({ orgId, userId, limit = 50, offset = 0, documentTypeId
       FROM forecast_versions fv
       JOIN forecasts f ON f.id = fv.forecast_id
       LEFT JOIN users u ON u.id = fv.submitted_by_user_id
-      WHERE fv.organization_id=$1 AND fv.workflow_status='in_review'
+      WHERE fv.organization_id=$1 AND fv.workflow_status='in_review'${ownSourceClause('fv', 'reporting.forecasts.approve')}
     )
-    SELECT *
+    SELECT ${countOnly ? 'COUNT(*)::int AS value' : '*'}
     FROM unified
     WHERE 1=1
       ${documentTypeParam ? `AND document_type_id = ${documentTypeParam}` : ''}
       ${stateParam ? `AND (LOWER(COALESCE(approval_status,'')) = ${stateParam} OR LOWER(COALESCE(workflow_state_code,'')) = ${stateParam})` : ''}
       ${sourceParam ? `AND LOWER(source) = ${sourceParam}` : ''}
-    ORDER BY COALESCE(submitted_at, updated_at, created_at) DESC, source ASC
-    LIMIT ${limitParam} OFFSET ${offsetParam}
+    ${countOnly ? '' : `ORDER BY COALESCE(submitted_at, updated_at, created_at) DESC, source ASC
+    LIMIT ${limitParam} OFFSET ${offsetParam}`}
     `,
     params
   );
@@ -296,4 +323,9 @@ async function listInbox({ orgId, userId, limit = 50, offset = 0, documentTypeId
   return rows;
 }
 
-module.exports = { listInbox };
+async function countInbox({ orgId, userId }) {
+  const [row] = await listInbox({ orgId, userId, countOnly: true });
+  return row?.value || 0;
+}
+
+module.exports = { listInbox, countInbox };

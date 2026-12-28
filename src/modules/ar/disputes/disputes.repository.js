@@ -29,9 +29,15 @@ async function deleteReasonCode({ orgId, code, client }) {
 
 async function listDisputes({ orgId, status, client }) {
   const { rows } = await client.query(
-    `SELECT d.*, rc.code AS reason_code
+    `SELECT d.*, rc.code AS reason_code,
+            COALESCE(inv.invoice_no, bl.bill_no) AS document_no,
+            COALESCE(inv.currency_code, bl.currency_code) AS currency_code,
+            p.name AS partner_name
        FROM disputes d
        LEFT JOIN dispute_reason_codes rc ON rc.id=d.reason_code_id
+       LEFT JOIN invoices inv ON d.entity_type='invoice' AND inv.id=d.entity_id AND inv.organization_id=d.organization_id
+       LEFT JOIN bills bl ON d.entity_type='bill' AND bl.id=d.entity_id AND bl.organization_id=d.organization_id
+       LEFT JOIN business_partners p ON p.id=d.partner_id AND p.organization_id=d.organization_id
       WHERE d.organization_id=$1 AND ($2::text IS NULL OR d.status=$2)
       ORDER BY d.opened_at DESC, d.id DESC`,
     [orgId, status || null]
@@ -41,15 +47,21 @@ async function listDisputes({ orgId, status, client }) {
 
 async function getDispute({ orgId, id, client }) {
   const { rows } = await client.query(
-    `SELECT d.*, rc.code AS reason_code
+    `SELECT d.*, rc.code AS reason_code,
+            COALESCE(inv.invoice_no, bl.bill_no) AS document_no,
+            COALESCE(inv.currency_code, bl.currency_code) AS currency_code,
+            p.name AS partner_name
        FROM disputes d
        LEFT JOIN dispute_reason_codes rc ON rc.id=d.reason_code_id
+       LEFT JOIN invoices inv ON d.entity_type='invoice' AND inv.id=d.entity_id AND inv.organization_id=d.organization_id
+       LEFT JOIN bills bl ON d.entity_type='bill' AND bl.id=d.entity_id AND bl.organization_id=d.organization_id
+       LEFT JOIN business_partners p ON p.id=d.partner_id AND p.organization_id=d.organization_id
       WHERE d.organization_id=$1 AND d.id=$2`,
     [orgId, id]
   );
   if (!rows.length) throw new AppError(404, 'Dispute not found');
   const actions = await client.query(
-    `SELECT * FROM dispute_actions WHERE organization_id=$1 AND dispute_id=$2 ORDER BY id ASC`,
+    `SELECT * FROM dispute_actions WHERE organization_id=$1 AND dispute_id=$2 ORDER BY created_at ASC, id ASC`,
     [orgId, id]
   );
   return { ...rows[0], actions: actions.rows };

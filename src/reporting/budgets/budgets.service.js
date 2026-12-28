@@ -282,6 +282,7 @@ async function submitVersion({ orgId, budgetId, versionId, actorUserId, req }) {
         submittedByUserId: actorUserId,
         rejectionReason: null,
       },
+      client,
     });
   });
   const before = await repo.getVersion({ orgId, budgetId, versionId });
@@ -299,39 +300,42 @@ async function submitVersion({ orgId, budgetId, versionId, actorUserId, req }) {
   return updated;
 }
 
-async function approveVersion({ orgId, budgetId, versionId, actorUserId, req }) {
+async function approveVersion({ orgId, budgetId, versionId, comment = null, actorUserId, req }) {
   const updated = await withTransaction(async (client) => {
-    const version = await repo.getVersion({ orgId, budgetId, versionId });
+    const version = await repo.getVersion({ orgId, budgetId, versionId, client });
     if (!version) throw new AppError(404, "Budget version not found");
-    if (version.workflow_status !== "in_review") throw new AppError(409, "Only in_review versions can be approved");
-    await documentableSvc.approveEntityDocument({
+    // "approved" is accepted so versions marked approved too early can still finish their remaining levels.
+    if (!["in_review", "approved"].includes(version.workflow_status)) throw new AppError(409, "Only in_review versions can be approved");
+    const approval = await documentableSvc.approveEntityDocument({
       orgId,
       actorUserId,
       entityType: "budget",
       workflowDocumentId: version.workflow_document_id,
       creatorUserId: version.created_by_user_id,
+      comment,
       client
     });
-    return repo.updateVersionWorkflow({
-      orgId, budgetId, versionId, patch: { workflowStatus: "approved", approvedAt: new Date().toISOString(), approvedByUserId: actorUserId }
-    });
+    const patch = approval?.next
+      ? { workflowStatus: "in_review" }
+      : { workflowStatus: "approved", approvedAt: new Date().toISOString(), approvedByUserId: actorUserId };
+    return repo.updateVersionWorkflow({ orgId, budgetId, versionId, patch, client });
   });
   await writeAudit({
-    organizationId: orgId, actorUserId, action: "reporting.budget.version.approve", entityType: "budget_version", entityId: versionId, ip: req.ip, userAgent: req.headers["user-agent"], before: null, after: updated,
+    organizationId: orgId, actorUserId, action: updated.workflow_status === "approved" ? "reporting.budget.version.approve" : "reporting.budget.version.approval_step", entityType: "budget_version", entityId: versionId, ip: req.ip, userAgent: req.headers["user-agent"], before: null, after: updated,
   });
   return updated;
 }
 
 async function rejectVersion({ orgId, budgetId, versionId, reason, actorUserId, req }) {
   const updated = await withTransaction(async (client) => {
-    const version = await repo.getVersion({ orgId, budgetId, versionId });
+    const version = await repo.getVersion({ orgId, budgetId, versionId, client });
     if (!version) throw new AppError(404, "Budget version not found");
     if (version.workflow_status !== "in_review") throw new AppError(409, "Only in_review versions can be rejected");
     await documentableSvc.rejectEntityDocument({
       orgId, actorUserId, entityType: "budget", workflowDocumentId: version.workflow_document_id, creatorUserId: version.created_by_user_id, comment: reason || "Rejected", client
     });
     return repo.updateVersionWorkflow({
-      orgId, budgetId, versionId, patch: { workflowStatus: "rejected", rejectedAt: new Date().toISOString(), rejectedByUserId: actorUserId, rejectionReason: reason || "Rejected" }
+      orgId, budgetId, versionId, patch: { workflowStatus: "rejected", rejectedAt: new Date().toISOString(), rejectedByUserId: actorUserId, rejectionReason: reason || "Rejected" }, client
     });
   });
   await writeAudit({
@@ -387,6 +391,12 @@ async function massAdjustLines({ orgId, budgetId, versionId, pct, accountId, per
 
 async function listAlertRules({ orgId, budgetId }) {
   return repo.listAlertRules({ orgId, budgetId });
+}
+
+async function getAlertRule({ orgId, budgetId, ruleId }) {
+  const rule = await repo.getAlertRule({ orgId, budgetId, ruleId });
+  if (!rule) throw new AppError(404, "Budget alert rule not found");
+  return rule;
 }
 
 async function createAlertRule({ orgId, budgetId, name, thresholdPct, accountId, dimensionJson, isEnabled, actorUserId, req }) {
@@ -609,6 +619,7 @@ module.exports = {
   copyVersion,
   massAdjustLines,
   listAlertRules,
+  getAlertRule,
   createAlertRule,
   updateAlertRule,
   deleteAlertRule,

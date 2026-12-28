@@ -10,7 +10,7 @@ test('tax workspace exposes one read-only aggregate endpoint ahead of tax.read g
   const root = read('core/accounting/tax/tax.routes.js');
   const workspace = read('core/accounting/tax/tax-workspace.routes.js');
   assert.match(root, /router\.use\(workspaceRoutes\)/);
-  assert.ok(root.indexOf('router.use(workspaceRoutes)') < root.indexOf('router.use(requirePermission("tax.read"))'));
+  assert.ok(root.indexOf('router.use(workspaceRoutes)') < root.indexOf('router.use(taxGuard)'));
   assert.match(workspace, /router\.get\(['"]\/workspace['"]/);
   assert.match(workspace, /getWorkspaceSummary/);
 });

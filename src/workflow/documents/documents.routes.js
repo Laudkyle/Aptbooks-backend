@@ -12,6 +12,7 @@ const {
 const { env } = require("../../config/env");
 const entityResolver = require("../../interfaces/entityResolver.interface");
 const svc = require("./documents.service");
+const entityApproval = require("../approvals/entityApproval.dispatcher");
 const {
   createDocumentSchema,
   listDocumentsQuerySchema,
@@ -432,11 +433,14 @@ router.post(
     try {
       const orgId = req.user.organization_id;
       const body = validate(approvalActionSchema, req.body || {});
-      const result = await svc.approveDocument({
+      const result = await entityApproval.actOnDocument({
+        action: "approve",
         orgId,
         documentId: req.params.id,
         userId: req.user.id,
-        comment: body.comment,
+        comment: body.comment || body.reason || null,
+        req,
+        writeAudit,
       });
 
       await writeAudit({
@@ -469,11 +473,14 @@ router.post(
     try {
       const orgId = req.user.organization_id;
       const body = validate(approvalActionSchema, req.body || {});
-      const result = await svc.rejectDocument({
+      const result = await entityApproval.actOnDocument({
+        action: "reject",
         orgId,
         documentId: req.params.id,
         userId: req.user.id,
-        comment: body.comment,
+        comment: body.comment || body.reason || null,
+        req,
+        writeAudit,
       });
 
       await writeAudit({

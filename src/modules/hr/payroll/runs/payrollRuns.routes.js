@@ -122,7 +122,7 @@ router.post(
 router.post(
   "/:id/approve",
   idempotency({ required: true }),
-  requirePermission("hr.payroll.manage"),
+  requirePermission("hr.payroll.approve"),
   async (req, res, next) => {
     try {
       const orgId = req.user.organization_id;
@@ -135,12 +135,12 @@ router.post(
 router.post(
   "/:id/reject",
   idempotency({ required: true }),
-  requirePermission("hr.payroll.manage"),
+  requirePermission("hr.payroll.approve"),
   async (req, res, next) => {
     try {
       const orgId = req.user.organization_id;
       const actorUserId = req.user.id;
-      res.json(await svc.rejectRunWorkflow({ orgId, actorUserId, runId: req.params.id, comment: req.body?.comment || null }));
+      res.json(await svc.rejectRunWorkflow({ orgId, actorUserId, runId: req.params.id, comment: req.body?.comment || req.body?.reason || null }));
     } catch (e) { next(e); }
   }
 );

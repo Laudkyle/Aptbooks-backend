@@ -31,6 +31,9 @@ router.post('/:paymentRunId/approve', idempotency({ required: true }), requirePe
 router.post('/:paymentRunId/execute', idempotency({ required: true }), requirePermission('banking.treasury.execute'), async (req, res, next) => {
   try { res.json(await svc.execute(req.user.organization_id, req.params.paymentRunId, req.user.id)); } catch (e) { next(e); }
 });
+router.post('/:paymentRunId/reject', idempotency({ required: true }), requirePermission('banking.treasury.approve'), async (req, res, next) => {
+  try { res.json(await svc.reject(req.user.organization_id, req.params.paymentRunId, req.body?.reason, req.user.id)); } catch (e) { next(e); }
+});
 router.post('/:paymentRunId/cancel', idempotency({ required: true }), requirePermission('banking.treasury.manage'), async (req, res, next) => {
   try { res.json(await svc.cancel(req.user.organization_id, req.params.paymentRunId, req.body?.reason, req.user.id)); } catch (e) { next(e); }
 });

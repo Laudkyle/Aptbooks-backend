@@ -2,7 +2,7 @@ const { createModuleBodyContract } = require("../../shared/http/requestValidatio
 const router = require('express').Router();
 router.use(createModuleBodyContract(['address', 'amount', 'batchNo', 'cartId', 'cashOverShortAccountId', 'channel', 'channelCode', 'closingCashAmount', 'code', 'cogsAccountId', 'config', 'countedAmount', 'currencyCode', 'currency_code', 'customerId', 'defaultCashAccountId', 'deviceCode', 'deviceLabel', 'deviceName', 'discountAccountId', 'discountValue', 'displayName', 'disposition', 'effectiveFrom', 'effectiveTo', 'email', 'endsAt', 'event', 'eventId', 'expectedAmount', 'id', 'idempotencyKey', 'inventoryAccountId', 'isDefault', 'itemId', 'lines', 'maxDiscountAmount', 'memo', 'metadata', 'minSpendAmount', 'movementType', 'name', 'note', 'notes', 'openingCashAmount', 'orderDate', 'orderId', 'orderNo', 'payments', 'phone', 'points', 'price', 'promotionId', 'promotionType', 'provider', 'providerId', 'providerPayload', 'providerType', 'reason', 'reference', 'registerId', 'requiresApproval', 'returnNo', 'rows', 'saleDate', 'saleId', 'saleNo', 'sales', 'localId', 'salesReturnsAccountId', 'salesRevenueAccountId', 'shiftId', 'sourceOrderId', 'startsAt', 'status', 'storeId', 'subtotal', 'taxCodeId', 'taxInclusive', 'type', 'usageLimit', 'warehouseId']));
 const { authRequired } = require('../../middleware/auth.middleware');
-const { requirePermission } = require('../../middleware/permission.middleware');
+const { requirePermission, requireAnyPermission } = require('../../middleware/permission.middleware');
 const { idempotency } = require('../../middleware/idempotency.middleware');
 const svc = require('./commerce.service');
 const { AppError } = require('../../shared/errors/AppError');
@@ -26,13 +26,16 @@ router.post('/payments/webhooks/:provider', (req, res, next) => {
   return next(new AppError(410, `Use /modules/integrations/payments/webhooks/${supported} for provider callbacks`));
 });
 
+// What the POS register screen loads; people who can sell need it without setup rights.
+const POS_REGISTER_USERS = ['pos.sale.read', 'pos.sale.create', 'pos.sale.post'];
+
 router.use(authRequired);
 
 // Existing master data exposed for POS/e-commerce without duplicating products/customers.
-router.get('/catalog/products', requirePermission('commerce.catalog.read'), async (req, res, next) => {
+router.get('/catalog/products', requireAnyPermission(['commerce.catalog.read', ...POS_REGISTER_USERS]), async (req, res, next) => {
   try { res.json(await svc.listProducts({ orgId: orgId(req), query: req.query })); } catch (e) { next(e); }
 });
-router.get('/catalog/prices', requirePermission('commerce.catalog.read'), async (req, res, next) => {
+router.get('/catalog/prices', requireAnyPermission(['commerce.catalog.read', ...POS_REGISTER_USERS]), async (req, res, next) => {
   try { res.json(await svc.catalogPrices({ orgId: orgId(req), query: req.query })); } catch (e) { next(e); }
 });
 router.get('/catalog/products/:id', requirePermission('commerce.catalog.read'), async (req, res, next) => {
@@ -63,7 +66,7 @@ router.put('/price-lists/:id/items', idempotency({ required: true }), requirePer
 });
 
 // POS setup
-router.get('/pos/stores', requirePermission('pos.setup.read'), async (req, res, next) => {
+router.get('/pos/stores', requireAnyPermission(['pos.setup.read', ...POS_REGISTER_USERS]), async (req, res, next) => {
   try { res.json(await svc.listStores({ orgId: orgId(req) })); } catch (e) { next(e); }
 });
 router.post('/pos/stores', idempotency({ required: true }), requirePermission('pos.setup.manage'), async (req, res, next) => {
@@ -75,7 +78,7 @@ router.put('/pos/stores/:id', idempotency({ required: true }), requirePermission
 router.patch('/pos/stores/:id', idempotency({ required: true }), requirePermission('pos.setup.manage'), async (req, res, next) => {
   try { res.json(await svc.updateStore({ orgId: orgId(req), storeId: req.params.id, payload: req.body })); } catch (e) { next(e); }
 });
-router.get('/pos/registers', requirePermission('pos.setup.read'), async (req, res, next) => {
+router.get('/pos/registers', requireAnyPermission(['pos.setup.read', ...POS_REGISTER_USERS]), async (req, res, next) => {
   try { res.json(await svc.listRegisters({ orgId: orgId(req), query: req.query })); } catch (e) { next(e); }
 });
 router.post('/pos/registers', idempotency({ required: true }), requirePermission('pos.setup.manage'), async (req, res, next) => {
@@ -88,7 +91,7 @@ router.patch('/pos/registers/:id', idempotency({ required: true }), requirePermi
   try { res.json(await svc.updateRegister({ orgId: orgId(req), registerId: req.params.id, payload: req.body })); } catch (e) { next(e); }
 });
 
-router.get('/pos/shifts', requirePermission('pos.setup.read'), async (req, res, next) => {
+router.get('/pos/shifts', requireAnyPermission(['pos.setup.read', ...POS_REGISTER_USERS]), async (req, res, next) => {
   try { res.json(await svc.listShifts({ orgId: orgId(req), query: req.query })); } catch (e) { next(e); }
 });
 router.get('/pos/devices', requirePermission('pos.setup.read'), async (req, res, next) => {
@@ -100,7 +103,7 @@ router.get('/pos/accounting-profiles', requirePermission('pos.setup.read'), asyn
 router.post('/pos/accounting-profiles', idempotency({ required: true }), requirePermission('pos.setup.manage'), async (req, res, next) => {
   try { res.status(201).json(await svc.saveAccountingProfile({ orgId: orgId(req), payload: req.body })); } catch (e) { next(e); }
 });
-router.get('/payment-methods', requirePermission('pos.setup.read'), async (req, res, next) => {
+router.get('/payment-methods', requireAnyPermission(['pos.setup.read', ...POS_REGISTER_USERS]), async (req, res, next) => {
   try { res.json(await svc.listPaymentMethods({ orgId: orgId(req), query: req.query })); } catch (e) { next(e); }
 });
 router.get('/payment-providers', requirePermission('pos.setup.read'), async (req, res, next) => {

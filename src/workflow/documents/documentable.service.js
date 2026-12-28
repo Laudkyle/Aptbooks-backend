@@ -51,7 +51,9 @@ async function ensureWorkflowDocumentForEntity({ orgId, actorUserId, entityType,
   const documentType = await ensureDocumentTypeForEntity({ orgId, entityType, client });
   if (workflowDocumentId) {
     const existing = await repo.getDocumentById({ orgId, documentId: workflowDocumentId, client });
-    if (existing) return existing;
+    // A rejected workflow document is a closed record of that decision. Resubmitting
+    // starts a new approval round and leaves the rejected one in place as history.
+    if (existing && existing.workflow_state_code !== "REJECTED") return existing;
   }
 
   return documentsSvc.createDocument({
@@ -93,7 +95,7 @@ async function submitEntityForApproval({ orgId, actorUserId, entityType, entity,
     client
   });
 
-  if (!workflowDocumentId && typeof persistWorkflowDocumentId === "function") {
+  if (doc.id !== workflowDocumentId && typeof persistWorkflowDocumentId === "function") {
     await persistWorkflowDocumentId(doc.id);
   }
 
@@ -125,8 +127,26 @@ async function finalizeWhenApprovalNotRequired({ orgId, entityType, workflowDocu
   return repo.setDocumentState({ orgId, documentId: workflowDocumentId, stateCode: "APPROVED", client });
 }
 
+// The approvals inbox used to approve the workflow document without touching the
+// record for these entity types, leaving it "submitted" with every level signed off.
+// Their services check the record's own status first, so a finished document here
+// means the record only has to catch up.
+const CATCH_UP_ENTITY_TYPES = new Set([
+  "journal_entry", "stock_adjustment", "stock_transfer", "stock_issue", "stock_receive", "stock_count",
+  "leave_request", "payroll_run", "budget", "tax_return", "withholding_remittance",
+  "withholding_certificate", "ifrs9_model_change"
+]);
+
+async function findAlreadyApprovedDocument({ orgId, entityType, workflowDocumentId, client }) {
+  if (!workflowDocumentId || !CATCH_UP_ENTITY_TYPES.has(entityType)) return null;
+  const doc = await repo.getDocumentById({ orgId, documentId: workflowDocumentId, client });
+  return doc?.workflow_state_code === "APPROVED" ? doc : null;
+}
+
 async function approveEntityDocument({ orgId, actorUserId, entityType, workflowDocumentId, creatorUserId, comment, client }) {
   const { documentType } = await getApprovalContext({ orgId, entityType, client });
+  const alreadyApproved = await findAlreadyApprovedDocument({ orgId, entityType, workflowDocumentId, client });
+  if (alreadyApproved) return { document: alreadyApproved, approval: null, next: null };
   const finalized = await finalizeWhenApprovalNotRequired({ orgId, entityType, workflowDocumentId, client });
   if (finalized) return { document: finalized, approval: null, next: null };
   return documentsSvc.approveDocument({

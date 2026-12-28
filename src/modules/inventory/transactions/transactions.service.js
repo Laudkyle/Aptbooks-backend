@@ -270,7 +270,7 @@ async function approveTransactionWorkflow({ orgId, actorUserId, transactionId, c
       client
     });
 
-    const updated = await repo.setStatus2(client, orgId, transactionId, "approved", actorUserId);
+    const updated = await repo.setStatus2(client, orgId, transactionId, doc?.next ? "submitted" : "approved", actorUserId);
     return { transaction: updated, workflowDocument: doc };
   });
 }

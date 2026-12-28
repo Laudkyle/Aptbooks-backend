@@ -16,6 +16,9 @@ router.post('/', idempotency({ required: true }), requirePermission('banking.tre
 router.post('/:batchId/items', idempotency({ required: true }), requirePermission('banking.treasury.manage'), async (req, res, next) => { try { res.status(201).json(await svc.addItems(req.user.organization_id, req.params.batchId, req.body)); } catch (e) { next(e); } });
 router.post('/:batchId/submit', idempotency({ required: true }), requirePermission('banking.treasury.manage'), async (req, res, next) => { try { res.json(await svc.submit(req.user.organization_id, req.params.batchId, req.user.id)); } catch (e) { next(e); } });
 router.post('/:batchId/approve', idempotency({ required: true }), requirePermission('banking.treasury.approve'), async (req, res, next) => { try { res.json(await svc.approve(req.user.organization_id, req.params.batchId, req.user.id)); } catch (e) { next(e); } });
+router.post('/:batchId/reject', idempotency({ required: true }), requirePermission('banking.treasury.approve'), async (req, res, next) => {
+  try { res.json(await svc.reject(req.user.organization_id, req.params.batchId, req.body?.reason, req.user.id)); } catch (e) { next(e); }
+});
 router.post('/:batchId/cancel', idempotency({ required: true }), requirePermission('banking.treasury.manage'), async (req, res, next) => { try { res.json(await svc.cancel(req.user.organization_id, req.params.batchId, req.body?.reason, req.user.id)); } catch (e) { next(e); } });
 
 module.exports = router;

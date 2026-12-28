@@ -89,6 +89,17 @@ router.put('/:id', requirePermission('printing.templates.manage'), async (req, r
   } catch (e) { next(e); }
 });
 
+router.post('/:id/publish', requirePermission('printing.templates.manage'), async (req, res, next) => {
+  try {
+    res.json(await svc.publishTemplate({
+      orgId: req.user.organization_id,
+      actorUserId: req.user.id,
+      templateId: req.params.id,
+      audit: { ip: req.audit?.ip, userAgent: req.audit?.userAgent }
+    }));
+  } catch (e) { next(e); }
+});
+
 router.post('/:id/versions', requirePermission('printing.templates.manage'), async (req, res, next) => {
   try {
     const orgId = req.user.organization_id;

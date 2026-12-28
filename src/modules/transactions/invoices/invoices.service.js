@@ -221,7 +221,7 @@ async function updateDraftInvoice({ orgId, actorUserId, invoiceId, payload }) {
     );
     if (!rows.length) throw new AppError(404, "Invoice not found");
     const before = rows[0];
-    if (before.status !== 'draft') throw new AppError(409, "Only draft invoices can be edited");
+    if (!['draft', 'rejected'].includes(before.status)) throw new AppError(409, "Only draft or rejected invoices can be edited");
 
     const { computed, subtotal, taxTotal, withholdingTotal, netSettlementTotal, total } = await prepareInvoiceLines({
       client, orgId, payload, lines: payload.lines
@@ -528,7 +528,7 @@ async function issueInvoice({ orgId, actorUserId, invoiceId }) {
     const taxMap = await loadLineTaxDetails({ client, tableName: "invoice_line_tax_details", lineIds: lines.map((l) => l.id) });
     const revenueMap = new Map();
     const postingLines = lines.map((l) => ({ ...l, taxDetails: taxMap.get(l.id) || [] }));
-    const taxSummary = summarizeLineTaxDetails(postingLines);
+    const taxSummary = summarizeLineTaxDetails(postingLines, { side: 'sale' });
     const exactTaxSummary = taxSummary.exact;
     for (const l of postingLines) {
       await assertRevenueAccount({ orgId, accountId: l.revenue_account_id });
@@ -665,6 +665,7 @@ async function submitInvoiceForApproval({ orgId, actorUserId, invoiceId }) {
     );
     if (!rows.length) throw new AppError(404, "Invoice not found");
     const invoice = rows[0];
+    if (!['draft', 'rejected'].includes(invoice.status)) throw new AppError(409, "Only draft or rejected invoices can be submitted");
 
     const { rows: lines } = await client.query(
       `SELECT * FROM invoice_lines WHERE invoice_id=$1 ORDER BY line_no`,
@@ -722,12 +723,10 @@ async function submitInvoiceForApproval({ orgId, actorUserId, invoiceId }) {
 
 async function approveInvoiceWorkflow({ orgId, actorUserId, invoiceId, comment }) {
   return withTransaction(async (client) => {
-    const { rows } = await client.query(
-      `SELECT id, workflow_document_id, created_by FROM invoices WHERE organization_id=$1 AND id=$2`,
-      [orgId, invoiceId]
-    );
+    const { rows } = await client.query(`SELECT id, status, workflow_document_id, created_by FROM invoices WHERE organization_id=$1 AND id=$2 FOR UPDATE`, [orgId, invoiceId]);
     if (!rows.length) throw new AppError(404, "Invoice not found");
     const invoice = rows[0];
+    if (invoice.status !== "submitted") throw new AppError(409, "Only submitted invoices can be approved");
     if (!invoice.workflow_document_id) throw new AppError(409, "Invoice has no workflow document");
 
     const result = await documentableSvc.approveEntityDocument({
@@ -758,12 +757,10 @@ async function approveInvoiceWorkflow({ orgId, actorUserId, invoiceId, comment }
 
 async function rejectInvoiceWorkflow({ orgId, actorUserId, invoiceId, comment }) {
   return withTransaction(async (client) => {
-    const { rows } = await client.query(
-      `SELECT id, workflow_document_id, created_by FROM invoices WHERE organization_id=$1 AND id=$2`,
-      [orgId, invoiceId]
-    );
+    const { rows } = await client.query(`SELECT id, status, workflow_document_id, created_by FROM invoices WHERE organization_id=$1 AND id=$2 FOR UPDATE`, [orgId, invoiceId]);
     if (!rows.length) throw new AppError(404, "Invoice not found");
     const invoice = rows[0];
+    if (invoice.status !== "submitted") throw new AppError(409, "Only submitted invoices can be rejected");
     if (!invoice.workflow_document_id) throw new AppError(409, "Invoice has no workflow document");
 
     await documentableSvc.rejectEntityDocument({

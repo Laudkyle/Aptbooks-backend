@@ -65,8 +65,8 @@ async function listFinancialStatements({ orgId, periodId, statementType, limit =
   return rows;
 }
 
-async function getDefaultTemplate({ orgId, statementType }) {
-  const { rows } = await pool.query(
+async function getDefaultTemplate({ orgId, statementType, db = pool }) {
+  const { rows } = await db.query(
     `
     SELECT *
     FROM statement_templates
@@ -79,8 +79,8 @@ async function getDefaultTemplate({ orgId, statementType }) {
   return rows[0] || null;
 }
 
-async function createTemplate({ orgId, statementType, name, description }) {
-  const { rows } = await pool.query(
+async function createTemplate({ orgId, statementType, name, description, db = pool }) {
+  const { rows } = await db.query(
     `
     INSERT INTO statement_templates(organization_id, name, statement_type, description, is_default, status)
     VALUES ($1,$2,$3,$4,true,'active')
@@ -90,7 +90,7 @@ async function createTemplate({ orgId, statementType, name, description }) {
   );
   return rows[0];
 }
-async function bulkInsertLines({ orgId, templateId, lines }) {
+async function bulkInsertLines({ orgId, templateId, lines, db = pool }) {
   if (!lines.length) return [];
   
   logger.debug({ orgId, templateId, lineCount: lines.length }, "Bulk inserting statement lines");
@@ -136,7 +136,7 @@ async function bulkInsertLines({ orgId, templateId, lines }) {
   `;
   
   try {
-    const { rows } = await pool.query(query, params);
+    const { rows } = await db.query(query, params);
     logger.debug({ orgId, templateId, insertedCount: rows.length }, "Statement lines inserted");
     return rows;
   } catch (error) {
@@ -145,7 +145,7 @@ async function bulkInsertLines({ orgId, templateId, lines }) {
   }
 }
 
-async function bulkInsertLineAccounts({ mappings }) {
+async function bulkInsertLineAccounts({ mappings, db = pool }) {
   if (!mappings.length) return [];
 
   const values = [];
@@ -175,7 +175,7 @@ async function bulkInsertLineAccounts({ mappings }) {
     RETURNING line_id, account_id
   `;
 
-  const { rows } = await pool.query(query, params);
+  const { rows } = await db.query(query, params);
   return rows;
 }
 async function getTemplateGraph({ orgId, templateId }) {
@@ -235,7 +235,40 @@ async function getTemplateGraph({ orgId, templateId }) {
   return { lines, mappings: maps };
 }
 
+// Accounts in use, plus closed ones that still hold posted amounts: leaving
+// those out would make the statement disagree with the ledger.
+async function listStatementAccounts({ orgId, db = pool }) {
+  const { rows } = await db.query(
+    `
+    SELECT
+      coa.id,
+      coa.code,
+      coa.name,
+      coa.parent_account_id,
+      coa.is_postable,
+      at.code AS account_type,
+      at.normal_balance,
+      ac.name AS category_name
+    FROM chart_of_accounts coa
+    JOIN account_types at ON at.id = coa.account_type_id
+    LEFT JOIN account_categories ac ON ac.id = coa.category_id
+    WHERE coa.organization_id=$1
+      AND (
+        (coa.status='active' AND coa.archived_at IS NULL)
+        OR EXISTS (
+          SELECT 1 FROM accounting_posted_ledger_totals src
+          WHERE src.organization_id = coa.organization_id AND src.account_id = coa.id
+        )
+      )
+    ORDER BY coa.code
+    `,
+    [orgId]
+  );
+  return rows;
+}
+
 module.exports = {
+  listStatementAccounts,
   insertFinancialStatement,
   listFinancialStatements,
   getDefaultTemplate,

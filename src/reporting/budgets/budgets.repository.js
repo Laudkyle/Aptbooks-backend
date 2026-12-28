@@ -96,8 +96,8 @@ async function createVersion({ orgId, budgetId, versionNo, name, status, created
   return rows[0];
 }
 
-async function getVersion({ orgId, budgetId, versionId }) {
-  const { rows } = await pool.query(
+async function getVersion({ orgId, budgetId, versionId, client = pool }) {
+  const { rows } = await client.query(
     `
     SELECT * FROM budget_versions
     WHERE organization_id=$1 AND budget_id=$2 AND id=$3
@@ -177,7 +177,7 @@ async function upsertLine({ orgId, versionId, accountId, periodId, amount, dimen
   return rows[0];
 }
 
-async function updateVersionWorkflow({ orgId, budgetId, versionId, patch }) {
+async function updateVersionWorkflow({ orgId, budgetId, versionId, patch, client = pool }) {
   const {
     workflowStatus,
     submittedAt,
@@ -191,17 +191,17 @@ async function updateVersionWorkflow({ orgId, budgetId, versionId, patch }) {
     templateSourceVersionId,
   } = patch || {};
 
-  const { rows } = await pool.query(
+  const { rows } = await client.query(
     `
     UPDATE budget_versions
     SET workflow_status = COALESCE($4, workflow_status),
         submitted_at = COALESCE($5, submitted_at),
         submitted_by_user_id = COALESCE($6, submitted_by_user_id),
-        approved_at = COALESCE($7, approved_at),
-        approved_by_user_id = COALESCE($8, approved_by_user_id),
-        rejected_at = COALESCE($9, rejected_at),
-        rejected_by_user_id = COALESCE($10, rejected_by_user_id),
-        rejection_reason = COALESCE($11, rejection_reason),
+        approved_at = CASE WHEN $4='in_review' THEN NULL ELSE COALESCE($7, approved_at) END,
+        approved_by_user_id = CASE WHEN $4='in_review' THEN NULL ELSE COALESCE($8, approved_by_user_id) END,
+        rejected_at = CASE WHEN $4='in_review' THEN NULL ELSE COALESCE($9, rejected_at) END,
+        rejected_by_user_id = CASE WHEN $4='in_review' THEN NULL ELSE COALESCE($10, rejected_by_user_id) END,
+        rejection_reason = CASE WHEN $4='in_review' THEN NULL ELSE COALESCE($11, rejection_reason) END,
         scenario_key = COALESCE($12, scenario_key),
         template_source_version_id = COALESCE($13, template_source_version_id),
         updated_at = NOW()

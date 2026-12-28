@@ -69,7 +69,7 @@ async function getStockCount({ orgId, id }) {
 async function recordLines({ orgId, actorUserId, id, lines }) {
   const sc = await repo.getStockCount(orgId, id);
   if (!sc) throw new AppError(404, "Stock count not found");
-  if (sc.status !== 'draft') throw new AppError(409, "Only draft stock counts can be edited");
+  if (!['draft', 'rejected'].includes(sc.status)) throw new AppError(409, "Only draft or rejected stock counts can be edited");
   if (!Array.isArray(lines) || !lines.length) throw new AppError(400, "lines[] is required");
   for (const l of lines) {
     if (!l.itemId) throw new AppError(400, "itemId required");
@@ -133,7 +133,7 @@ async function approveStockCountWorkflow({ orgId, actorUserId, id, comment }) {
       client
     });
 
-    const updated = await repo.setStatus(orgId, id, 'approved', actorUserId, {}, client);
+    const updated = await repo.setStatus(orgId, id, doc?.next ? 'submitted' : 'approved', actorUserId, {}, client);
     await client.query("COMMIT");
     return { stockCount: updated, workflowDocument: doc };
   } catch (e) {

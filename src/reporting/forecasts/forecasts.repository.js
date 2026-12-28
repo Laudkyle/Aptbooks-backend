@@ -142,7 +142,7 @@ async function listForecasts({ orgId, limit = 100, offset = 0, status }) {
 
   const { rows } = await pool.query(
     `
-    SELECT id, name, currency_code, status, created_at, updated_at
+    SELECT id, name, currency_code, fiscal_year, status, created_at, updated_at
     FROM forecasts
     ${where}
     ORDER BY created_at DESC
@@ -153,18 +153,18 @@ async function listForecasts({ orgId, limit = 100, offset = 0, status }) {
   return rows;
 }
 
-async function createForecastWithDefaultVersion({ orgId, name, currencyCode, status, createdByUserId }) {
+async function createForecastWithDefaultVersion({ orgId, name, currencyCode, fiscalYear = null, status, createdByUserId }) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
 
     const { rows: fr } = await client.query(
       `
-      INSERT INTO forecasts(organization_id, name, currency_code, status, created_by_user_id)
-      VALUES ($1,$2,$3,$4,$5)
-      RETURNING id, name, currency_code, status, created_at, updated_at
+      INSERT INTO forecasts(organization_id, name, currency_code, status, created_by_user_id, fiscal_year)
+      VALUES ($1,$2,$3,$4,$5,$6)
+      RETURNING id, name, currency_code, fiscal_year, status, created_at, updated_at
       `,
-      [orgId, name, currencyCode, status, createdByUserId || null]
+      [orgId, name, currencyCode, status, createdByUserId || null, fiscalYear]
     );
     const forecast = fr[0];
 
@@ -237,6 +237,7 @@ async function listVersions({ orgId, forecastId }) {
     name: row.name,
     status: row.status,
     workflow_status: row.workflow_status,
+    workflow_document_id: row.workflow_document_id,
     probability_weight: row.probability_weight,
     scenario_id: row.scenario_id,
     created_at: row.created_at,
@@ -266,7 +267,7 @@ async function getVersion({ orgId, versionId }) {
 }
 
 // Get a specific version by ID with its lines
-async function getVersionById({ orgId, id, forecastId, includeLines = true }) {
+async function getVersionById({ orgId, id, forecastId, includeLines = true, client = pool }) {
   const params = [orgId, id];
   let sql = `
     SELECT 
@@ -287,11 +288,8 @@ async function getVersionById({ orgId, id, forecastId, includeLines = true }) {
     sql += ` AND fv.forecast_id=$3`;
   }
   sql += ` LIMIT 1`;
-  
-  const { rows } = await pool.query(sql, params);
-  
+  const { rows } = await client.query(sql, params);
   if (rows.length === 0) return null;
-  
   const row = rows[0];
   
   // Build version object with nested scenario
@@ -302,6 +300,7 @@ async function getVersionById({ orgId, id, forecastId, includeLines = true }) {
     name: row.name,
     status: row.status,
     workflow_status: row.workflow_status,
+    workflow_document_id: row.workflow_document_id,
     probability_weight: row.probability_weight,
     scenario_id: row.scenario_id,
     created_at: row.created_at,
@@ -529,7 +528,7 @@ async function createVersion({ orgId, forecastId, versionNo, name, probabilityWe
   return rows[0];
 }
 
-async function updateVersionWorkflow({ orgId, forecastId, versionId, patch }) {
+async function updateVersionWorkflow({ orgId, forecastId, versionId, patch, client = pool }) {
   const {
     workflowStatus,
     submittedAt,
@@ -544,17 +543,17 @@ async function updateVersionWorkflow({ orgId, forecastId, versionId, patch }) {
     templateSourceVersionId,
   } = patch || {};
 
-  const { rows } = await pool.query(
+  const { rows } = await client.query(
     `
     UPDATE forecast_versions
     SET workflow_status = COALESCE($4, workflow_status),
         submitted_at = COALESCE($5, submitted_at),
         submitted_by_user_id = COALESCE($6, submitted_by_user_id),
-        approved_at = COALESCE($7, approved_at),
-        approved_by_user_id = COALESCE($8, approved_by_user_id),
-        rejected_at = COALESCE($9, rejected_at),
-        rejected_by_user_id = COALESCE($10, rejected_by_user_id),
-        rejection_reason = COALESCE($11, rejection_reason),
+        approved_at = CASE WHEN $4='in_review' THEN NULL ELSE COALESCE($7, approved_at) END,
+        approved_by_user_id = CASE WHEN $4='in_review' THEN NULL ELSE COALESCE($8, approved_by_user_id) END,
+        rejected_at = CASE WHEN $4='in_review' THEN NULL ELSE COALESCE($9, rejected_at) END,
+        rejected_by_user_id = CASE WHEN $4='in_review' THEN NULL ELSE COALESCE($10, rejected_by_user_id) END,
+        rejection_reason = CASE WHEN $4='in_review' THEN NULL ELSE COALESCE($11, rejection_reason) END,
         scenario_id = COALESCE($12, scenario_id),
         probability_weight = COALESCE($13, probability_weight),
         template_source_version_id = COALESCE($14, template_source_version_id),

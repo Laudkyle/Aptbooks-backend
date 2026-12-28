@@ -1,6 +1,6 @@
 const router = require("express").Router();
 const { authRequired } = require("../../../middleware/auth.middleware");
-const { requirePermission } = require("../../../middleware/permission.middleware");
+const { requirePermission, requireAnyPermission, requireLookupPermission } = require("../../../middleware/permission.middleware");
 const { validate } = require("../../../shared/validators/validate");
 const { z } = require("zod");
 const svc = require("./payment-config.service");
@@ -8,7 +8,7 @@ const svc = require("./payment-config.service");
 router.use(authRequired);
 
 // ---- Payment terms (read)
-router.get("/payment-terms", requirePermission("partners.read"), async (req, res, next) => {
+router.get("/payment-terms", requireLookupPermission("partners.read"), async (req, res, next) => {
   try {
     const orgId = req.user.organization_id;
     res.json(await svc.listPaymentTerms({ orgId }));
@@ -60,7 +60,7 @@ router.delete("/payment-terms/:id", requirePermission("payment_config.manage"), 
 });
 
 // ---- Payment methods (read)
-router.get("/payment-methods", requirePermission("partners.read"), async (req, res, next) => {
+router.get("/payment-methods", requireLookupPermission("partners.read"), async (req, res, next) => {
   try {
     const orgId = req.user.organization_id;
     res.json(await svc.listPaymentMethods({ orgId }));
@@ -119,7 +119,8 @@ const paymentSettingsSchema = z.object({
   onlinePaymentMethodId: z.string().uuid().nullable().optional()   // Changed from number to UUID string
 });
 
-router.get("/payment-settings", requirePermission("payment_config.manage"), async (req, res, next) => {
+// The page is open to partner readers too; only managers may save.
+router.get("/payment-settings", requireAnyPermission(["payment_config.manage", "partners.read"]), async (req, res, next) => {
   try {
     const orgId = req.user.organization_id;
     res.json(await svc.getPaymentSettings({ orgId }));

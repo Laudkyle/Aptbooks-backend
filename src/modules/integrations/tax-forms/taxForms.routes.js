@@ -15,7 +15,7 @@ router.put("/vendors/:vendorId/profile", requirePermission("taxforms.manage"), a
     const orgId = req.user.organization_id;
     const actorUserId = req.user.id;
     const payload = validate(upsertVendorTaxProfileSchema, req.body || {});
-    const out = await svc.upsertVendorTaxProfile({ orgId, vendorId: Number(req.params.vendorId), payload });
+    const out = await svc.upsertVendorTaxProfile({ orgId, vendorId: req.params.vendorId, payload });
     await writeAudit({ organizationId: orgId, actorUserId, action: "taxforms.vendor_profile_upserted", entityType: "vendor_tax_profiles", entityId: out.id, ip: req.audit?.ip, userAgent: req.audit?.userAgent, after: out });
     res.json(out);
   } catch (e) { next(e); }
@@ -24,9 +24,15 @@ router.put("/vendors/:vendorId/profile", requirePermission("taxforms.manage"), a
 router.get("/vendors/:vendorId/profile", requirePermission("taxforms.read"), async (req, res, next) => {
   try {
     const orgId = req.user.organization_id;
-    const out = await svc.getVendorTaxProfile({ orgId, vendorId: Number(req.params.vendorId) });
+    const out = await svc.getVendorTaxProfile({ orgId, vendorId: req.params.vendorId });
     if (!out) throw new AppError(404, "Vendor tax profile not found");
     res.json(out);
+  } catch (e) { next(e); }
+});
+
+router.get("/runs", requirePermission("taxforms.read"), async (req, res, next) => {
+  try {
+    res.json({ data: await svc.listRuns({ orgId: req.user.organization_id }) });
   } catch (e) { next(e); }
 });
 

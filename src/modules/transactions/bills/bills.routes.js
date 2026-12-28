@@ -1,6 +1,6 @@
 const router = require("express").Router();
 const { authRequired } = require("../../../middleware/auth.middleware");
-const { requirePermission } = require("../../../middleware/permission.middleware");
+const { requirePermission, requireLookupPermission } = require("../../../middleware/permission.middleware");
 const { idempotency } = require("../../../middleware/idempotency.middleware");
 const { validate } = require("../../../shared/validators/validate");
 
@@ -54,7 +54,7 @@ router.put("/:id", idempotency({ required: true }), requirePermission("transacti
   } catch (e) { next(e); }
 });
 
-router.get("/", requirePermission("transactions.bill.read"), async (req, res, next) => {
+router.get("/", requireLookupPermission("transactions.bill.read"), async (req, res, next) => {
   try {
     const orgId = req.user.organization_id;
     res.json(await svc.listBills({ orgId, query: req.query }));

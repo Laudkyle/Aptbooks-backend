@@ -159,7 +159,8 @@ const journalLineUpdateSchema = z
   });
 
 const journalRejectSchema = z.object({
-  reason: z.string().min(1).max(300)
+  reason: z.string().min(1).max(300).optional(),
+  comment: z.string().min(1).max(300).optional()
 });
 
 const journalBatchPostSchema = z.object({

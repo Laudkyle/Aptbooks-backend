@@ -2,11 +2,10 @@ const { createModuleBodyContract } = require("../../../shared/http/requestValida
 const express = require('express');
 const { requirePermission } = require('../../../middleware/permission.middleware');
 const svc = require('./writeoffs.service');
-const notificationsSvc = require('../../../notifications/notifications.service');
 
 const router = express.Router();
 
-router.use(createModuleBodyContract(['amount', 'ap_writeoff_income_account_id', 'ar_bad_debt_expense_account_id', 'code', 'description', 'entity_id', 'entity_type', 'is_active', 'notes', 'partner_id', 'postingDate', 'reason', 'reason_code']));
+router.use(createModuleBodyContract(['amount', 'ap_writeoff_income_account_id', 'ar_bad_debt_expense_account_id', 'code', 'comment', 'description', 'entity_id', 'entity_type', 'is_active', 'notes', 'partner_id', 'postingDate', 'reason', 'reason_code']));
 // Reason codes
 router.get('/reason-codes', requirePermission('writeoffs.read'), async (req, res, next) => {
   try {
@@ -56,7 +55,7 @@ router.get('/', requirePermission('writeoffs.read'), async (req, res, next) => {
 router.get('/:id', requirePermission('writeoffs.read'), async (req, res, next) => {
   try {
     const { organization_id: orgId } = req.user;
-    res.json({ data: await svc.getWriteoff({ orgId, id: Number(req.params.id) }) });
+    res.json({ data: await svc.getWriteoff({ orgId, id: req.params.id }) });
   } catch (e) { next(e); }
 });
 
@@ -70,37 +69,23 @@ router.post('/', requirePermission('writeoffs.manage'), async (req, res, next) =
 router.post('/:id/submit', requirePermission('writeoffs.manage'), async (req, res, next) => {
   try {
     const { organization_id: orgId, id: actorUserId } = req.user;
-    const data = await svc.submit({ orgId, id: Number(req.params.id), actorUserId });
-
-    await notificationsSvc.createNotification({
-      orgId,
-      actorUserId,
-      payload: {
-        type: 'approval',
-        severity: 'info',
-        title: 'Write-off submitted for approval',
-        body: `A write-off has been submitted and is awaiting approval. (Write-off ID: ${req.params.id})`,
-        entityType: 'writeoffs',
-        entityId: req.params.id
-      }
-    });
-
+    const data = await svc.submit({ orgId, id: req.params.id, actorUserId });
     res.json({ data });
   } catch (e) { next(e); }
 });
 
-router.post('/:id/approve', requirePermission('writeoffs.manage'), async (req, res, next) => {
+router.post('/:id/approve', requirePermission('writeoffs.approve'), async (req, res, next) => {
   try {
     const { organization_id: orgId, id: actorUserId } = req.user;
-    res.json({ data: await svc.approve({ orgId, id: Number(req.params.id), actorUserId }) });
+    res.json({ data: await svc.approve({ orgId, id: req.params.id, actorUserId, comment: req.body?.comment || null }) });
   } catch (e) { next(e); }
 });
 
-router.post('/:id/reject', requirePermission('writeoffs.manage'), async (req, res, next) => {
+router.post('/:id/reject', requirePermission('writeoffs.approve'), async (req, res, next) => {
   try {
     const { organization_id: orgId, id: actorUserId } = req.user;
-    const { reason } = req.body;
-    res.json({ data: await svc.reject({ orgId, id: Number(req.params.id), actorUserId, reason }) });
+    const reason = req.body?.reason || req.body?.comment || null;
+    res.json({ data: await svc.reject({ orgId, id: req.params.id, actorUserId, reason }) });
   } catch (e) { next(e); }
 });
 
@@ -108,14 +93,14 @@ router.post('/:id/post', requirePermission('writeoffs.manage'), async (req, res,
   try {
     const { organization_id: orgId, id: actorUserId } = req.user;
     const { postingDate } = req.body;
-    res.json({ data: await svc.post({ orgId, id: Number(req.params.id), actorUserId, postingDate }) });
+    res.json({ data: await svc.post({ orgId, id: req.params.id, actorUserId, postingDate }) });
   } catch (e) { next(e); }
 });
 
 router.post('/:id/void', requirePermission('writeoffs.manage'), async (req, res, next) => {
   try {
     const { organization_id: orgId, id: actorUserId } = req.user;
-    res.json({ data: await svc.voidWriteoff({ orgId, id: Number(req.params.id), actorUserId }) });
+    res.json({ data: await svc.voidWriteoff({ orgId, id: req.params.id, actorUserId, reason: req.body?.reason || null }) });
   } catch (e) { next(e); }
 });
 

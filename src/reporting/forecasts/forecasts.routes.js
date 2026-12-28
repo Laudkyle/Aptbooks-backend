@@ -7,7 +7,7 @@ const { AppError } = require('../../shared/errors/AppError');
 const notificationsSvc = require("../../notifications/notifications.service");
 
 const router = express.Router();
-router.use(createModuleBodyContract(['approvedAt', 'approvedByUserId', 'code', 'currencyCode', 'currency_code', 'description', 'dimension_json', 'fiscal_year', 'isActive', 'isDefault', 'is_active', 'is_default', 'lines', 'metadata', 'name', 'newVersionNo', 'probabilityWeight', 'probability_weight', 'reason', 'rejectedAt', 'rejectedByUserId', 'rejectionReason', 'scenarioId', 'status', 'submittedAt', 'submittedByUserId', 'templateSourceVersionId', 'versionNo', 'version_no', 'workflowStatus']));
+router.use(createModuleBodyContract(['approvedAt', 'approvedByUserId', 'code', 'comment', 'currencyCode', 'currency_code', 'description', 'dimension_json', 'fiscalYear', 'fiscal_year', 'isActive', 'isDefault', 'is_active', 'is_default', 'lines', 'metadata', 'name', 'newVersionNo', 'probabilityWeight', 'probability_weight', 'reason', 'rejectedAt', 'rejectedByUserId', 'rejectionReason', 'scenarioId', 'status', 'submittedAt', 'submittedByUserId', 'templateSourceVersionId', 'versionNo', 'version_no', 'workflowStatus']));
 const { resolveOrgId } = require("../_util");
 
 // ============================
@@ -252,6 +252,26 @@ router.get("/", requirePermission("reporting.forecasts.read"), async (req, res, 
     next(err);
   }
 });
+
+// Registered before /:id so "vs-budget" is not read as a forecast id
+router.get(
+  "/vs-budget",
+  requirePermission("reporting.forecasts.read"),
+  async (req, res, next) => {
+    try {
+      const orgId = resolveOrgId(req);
+      const { forecastVersionId, budgetVersionId, periodId } = req.query;
+      if (!forecastVersionId || !budgetVersionId || !periodId) {
+        throw new AppError(400, "forecastVersionId, budgetVersionId and periodId are required");
+      }
+
+      const data = await svc.forecastVsBudget({ orgId, forecastVersionId, budgetVersionId, periodId });
+      res.json({ data });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
 
 // GET single forecast by ID with all versions and lines
 router.get("/:id", requirePermission("reporting.forecasts.read"), async (req, res, next) => {
@@ -626,7 +646,7 @@ router.post(
           type: "approval",
           severity: "info",
           title: "Forecast submitted for approval",
-          body: `A forecast version has been submitted and is awaiting approval. (Forecast ID: ${req.params.id}, Version ID: ${req.params.versionId})`,
+          body: 'A forecast version has been submitted and is awaiting approval.',
           entityType: "forecast_versions",
           entityId: req.params.versionId
         }
@@ -641,13 +661,13 @@ router.post(
 
 router.post(
   "/:id/versions/:versionId/approve",
-  requirePermission("reporting.forecasts.manage"),
+  requirePermission("reporting.forecasts.approve"),
   idempotency({ required: true }),
   async (req, res, next) => {
     try {
       const orgId = resolveOrgId(req);
     const actorUserId = req.user?.id;
-      const data = await svc.approveVersion({ 
+      const data = await svc.approveVersion({ comment: req.body?.comment || null, 
         orgId, 
         forecastId: req.params.id, 
         versionId: req.params.versionId, 
@@ -663,7 +683,7 @@ router.post(
 
 router.post(
   "/:id/versions/:versionId/reject",
-  requirePermission("reporting.forecasts.manage"),
+  requirePermission("reporting.forecasts.approve"),
   idempotency({ required: true }),
   async (req, res, next) => {
     try {
@@ -673,7 +693,7 @@ router.post(
         orgId, 
         forecastId: req.params.id, 
         versionId: req.params.versionId, 
-        reason: req.body?.reason, 
+        reason: req.body?.reason || req.body?.comment, 
         actorUserId, 
         req 
       });
@@ -727,28 +747,6 @@ router.get(
         forecastId: req.params.id, 
         baseVersionId, 
         compareVersionId, 
-        periodId 
-      });
-      
-      res.json({ data });
-    } catch (err) {
-      next(err);
-    }
-  }
-);
-
-router.get(
-  "/vs-budget",
-  requirePermission("reporting.forecasts.read"),
-  async (req, res, next) => {
-    try {
-      const orgId = resolveOrgId(req);
-      const { forecastVersionId, budgetVersionId, periodId } = req.query;
-      
-      const data = await svc.forecastVsBudget({ 
-        orgId, 
-        forecastVersionId, 
-        budgetVersionId, 
         periodId 
       });
       

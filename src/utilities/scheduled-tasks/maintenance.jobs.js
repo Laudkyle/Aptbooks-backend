@@ -109,7 +109,34 @@ async function purgeSavedReportRunsDaily() {
   return { withPolicy: withPolicyDeleted, default: defaultDeleted };
 }
 
+// Sign-in tokens and idempotency records are useless once expired. Kept for a while
+// after that, so a recent problem can still be looked into.
+async function purgeExpiredSecurityRecordsDaily() {
+  const tokenDays = Number(process.env.REFRESH_TOKEN_RETENTION_DAYS || 30);
+  const idempotencyDays = Number(process.env.IDEMPOTENCY_KEY_RETENTION_DAYS || 30);
+  const deleted = { refreshTokens: 0, idempotencyKeys: 0 };
+  for (const organizationId of await organizationIds()) {
+    bindTenant(organizationId);
+    const tokens = await pool.query(
+      `DELETE FROM refresh_tokens
+        WHERE organization_id=$1 AND expires_at < now() - ($2::text || ' days')::interval`,
+      [organizationId, tokenDays]
+    );
+    const keys = await pool.query(
+      `DELETE FROM api_idempotency_keys
+        WHERE organization_id=$1 AND status <> 'IN_PROGRESS'
+          AND updated_at < now() - ($2::text || ' days')::interval`,
+      [organizationId, idempotencyDays]
+    );
+    deleted.refreshTokens += tokens.rowCount;
+    deleted.idempotencyKeys += keys.rowCount;
+  }
+  logger.info({ ...deleted, tokenDays, idempotencyDays }, 'Expired token and idempotency record cleanup complete');
+  return deleted;
+}
+
 module.exports = {
+  purgeExpiredSecurityRecordsDaily,
   maintenanceRetentionDaily,
   maintenanceRateLimitCleanupDaily,
   purgeReportCacheHourly,

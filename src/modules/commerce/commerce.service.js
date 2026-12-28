@@ -6,6 +6,7 @@ const periodIF = require('../../interfaces/periodManagement.interface');
 const { syncPosTaxDetailToLedger, syncPosReturnTaxDetailToLedger } = require('../../shared/tax/taxLedger');
 const { computeComponentTaxBreakdown } = require('../../shared/tax/taxMath');
 const fiscalizationSvc = require('../integrations/fiscalization/fiscalization.service');
+const reports = require('./commerceReports.repository');
 
 Decimal.set({ precision: 28, rounding: Decimal.ROUND_HALF_UP });
 const D = (v) => new Decimal(v == null || v === '' ? 0 : v);
@@ -564,59 +565,6 @@ async function fulfillOrderToSale({ orgId, actorUserId, orderId, payload }) {
   return { orderId, saleId: sale.id, status: 'fulfilled' };
 }
 
-async function dailySalesReport({ orgId, query = {} }) {
-  const from = query.from || new Date().toISOString().slice(0,10); const to = query.to || from;
-  const { rows } = await pool.query(
-    `SELECT sale_date, COUNT(*)::int sale_count, COALESCE(SUM(subtotal_amount),0)::text subtotal, COALESCE(SUM(discount_amount),0)::text discounts, COALESCE(SUM(tax_amount),0)::text tax, COALESCE(SUM(total_amount),0)::text total, COALESCE(SUM(cogs_amount),0)::text cogs, COALESCE(SUM(total_amount-cogs_amount),0)::text gross_margin
-       FROM pos_sales WHERE organization_id=$1 AND sale_date BETWEEN $2 AND $3 AND status NOT IN ('voided') GROUP BY sale_date ORDER BY sale_date`, [orgId, from, to]);
-  return { from, to, data: rows };
-}
-async function productSalesReport({ orgId, query = {} }) {
-  const from = query.from || '1900-01-01'; const to = query.to || '2999-12-31';
-  const { rows } = await pool.query(
-    `SELECT i.sku, i.name, COALESCE(SUM(l.quantity),0)::text quantity, COALESCE(SUM(l.total_amount),0)::text sales, COALESCE(SUM(l.cogs_amount),0)::text cogs, COALESCE(SUM(l.total_amount-l.cogs_amount),0)::text gross_margin
-       FROM pos_sale_lines l JOIN pos_sales s ON s.id=l.sale_id JOIN inventory_items i ON i.id=l.item_id
-      WHERE l.organization_id=$1 AND s.sale_date BETWEEN $2 AND $3 AND s.status NOT IN ('voided')
-      GROUP BY i.sku, i.name ORDER BY sales::numeric DESC LIMIT 200`, [orgId, from, to]);
-  return { from, to, data: rows };
-}
-async function paymentReconciliationReport({ orgId, query = {} }) {
-  const from = query.from || '1900-01-01'; const to = query.to || '2999-12-31';
-  const { rows } = await pool.query(
-    `SELECT pm.code, pm.name, COUNT(*)::int payment_count, COALESCE(SUM(p.amount),0)::text amount
-       FROM pos_sale_payments p JOIN pos_sales s ON s.id=p.sale_id JOIN payment_methods pm ON pm.id=p.payment_method_id
-      WHERE p.organization_id=$1 AND s.sale_date BETWEEN $2 AND $3 AND p.status='captured'
-      GROUP BY pm.code, pm.name ORDER BY pm.code`, [orgId, from, to]);
-  return { from, to, data: rows };
-}
-async function taxSummaryReport({ orgId, query = {} }) {
-  const from = query.from || '1900-01-01'; const to = query.to || '2999-12-31';
-  const { rows } = await pool.query(
-    `SELECT COALESCE(tc.code, tle.metadata->>'taxCode') AS tax_code,
-            COALESCE(tc.name, tle.metadata->>'taxName') AS tax_name,
-            tle.tax_rate::text AS rate,
-            COALESCE(tle.tax_type,tc.tax_type) AS tax_type,
-            COALESCE(tle.box_code,tc.box_code) AS box_code,
-            COALESCE(tle.metadata->>'reportingGroup',tc.reporting_group) AS reporting_group,
-            COALESCE(SUM(tle.taxable_amount * tle.sign_factor),0)::text AS taxable_amount,
-            COALESCE(SUM(tle.tax_amount * tle.sign_factor),0)::text AS tax_amount
-       FROM tax_ledger_entries tle
-       LEFT JOIN tax_codes tc ON tc.id=tle.tax_code_id
-      WHERE tle.organization_id=$1
-        AND tle.document_date BETWEEN $2::date AND $3::date
-        AND (
-          (tle.source_type='pos_sale' AND EXISTS (
-            SELECT 1 FROM pos_sales s WHERE s.organization_id=tle.organization_id AND s.id=tle.source_id
-              AND s.status IN ('completed','posted','partially_returned','returned','partially_refunded','refunded')
-          )) OR
-          (tle.source_type='pos_return' AND EXISTS (
-            SELECT 1 FROM pos_return_authorizations r WHERE r.organization_id=tle.organization_id AND r.id=tle.source_id AND r.status='received'
-          ))
-        )
-      GROUP BY tc.code, tc.name, tle.tax_rate, COALESCE(tle.tax_type,tc.tax_type), COALESCE(tle.box_code,tc.box_code), COALESCE(tle.metadata->>'reportingGroup',tc.reporting_group)
-      ORDER BY tax_code`, [orgId, from, to]);
-  return { from, to, data: rows };
-}
 
 
 async function createReturn({ orgId, actorUserId, payload }) {
@@ -986,29 +934,6 @@ async function paymentStatus({ orgId, paymentId }) {
   return rows[0];
 }
 
-async function categorySalesReport({ orgId, query = {} }) {
-  const from = query.from || '1900-01-01'; const to = query.to || '2999-12-31';
-  const { rows } = await pool.query(`SELECT COALESCE(c.name,'Uncategorised') AS category, COALESCE(SUM(l.quantity),0)::text quantity, COALESCE(SUM(l.total_amount),0)::text sales FROM pos_sale_lines l JOIN pos_sales s ON s.id=l.sale_id JOIN inventory_items i ON i.id=l.item_id LEFT JOIN item_categories c ON c.id=i.category_id WHERE l.organization_id=$1 AND s.sale_date BETWEEN $2 AND $3 AND s.status NOT IN ('voided') GROUP BY c.name ORDER BY sales::numeric DESC`, [orgId, from, to]);
-  return { from, to, data: rows };
-}
-async function grossMarginReport(args) { return productSalesReport(args); }
-async function refundsReturnsReport({ orgId, query = {} }) {
-  const { rows } = await pool.query(`SELECT s.sale_no, r.amount::text, r.status, r.reason, r.created_at FROM pos_refunds r JOIN pos_sales s ON s.id=r.sale_id WHERE r.organization_id=$1 ORDER BY r.created_at DESC LIMIT 200`, [orgId]);
-  return { data: rows };
-}
-async function discountsReport({ orgId, query = {} }) {
-  const from = query.from || '1900-01-01'; const to = query.to || '2999-12-31';
-  const { rows } = await pool.query(`SELECT sale_date, COUNT(*)::int sale_count, COALESCE(SUM(discount_amount),0)::text discount_amount FROM pos_sales WHERE organization_id=$1 AND sale_date BETWEEN $2 AND $3 AND discount_amount > 0 GROUP BY sale_date ORDER BY sale_date`, [orgId, from, to]);
-  return { from, to, data: rows };
-}
-async function customerSalesReport({ orgId, query = {} }) {
-  const { rows } = await pool.query(`SELECT bp.name AS customer_name, COUNT(s.id)::int sale_count, COALESCE(SUM(s.total_amount),0)::text total_sales FROM pos_sales s LEFT JOIN business_partners bp ON bp.id=s.customer_id WHERE s.organization_id=$1 GROUP BY bp.name ORDER BY total_sales::numeric DESC LIMIT 200`, [orgId]);
-  return { data: rows };
-}
-async function ecommerceOrdersReport({ orgId, query = {} }) {
-  const { rows } = await pool.query(`SELECT status, COUNT(*)::int order_count, COALESCE(SUM(total_amount),0)::text total_amount FROM commerce_orders WHERE organization_id=$1 GROUP BY status ORDER BY status`, [orgId]);
-  return { data: rows };
-}
 
 
 async function catalogPrices({ orgId, query = {} }) {
@@ -1045,7 +970,7 @@ async function listShifts({ orgId, query = {} }) {
   if (query.status) { where.push(`sh.status=$${n++}`); params.push(query.status); }
   const limit = Math.min(Number(query.limit || 100), 250);
   const { rows } = await pool.query(
-    `SELECT sh.*, sh.id::text AS shift_no, r.code AS register_code, r.name AS register_name, st.code AS store_code, st.name AS store_name
+    `SELECT sh.*, r.code AS register_code, r.name AS register_name, st.code AS store_code, st.name AS store_name
        FROM pos_shifts sh JOIN pos_registers r ON r.id=sh.register_id JOIN pos_stores st ON st.id=sh.store_id
       WHERE ${where.join(' AND ')} ORDER BY sh.opened_at DESC LIMIT ${limit}`, params);
   return rowList(rows);
@@ -1233,7 +1158,7 @@ async function shiftSummaryReport({ orgId, query = {} }) {
 async function cashierSalesReport({ orgId, query = {} }) {
   query = cleanQuery(query);
   const from = query.from || '1900-01-01'; const to = query.to || '2999-12-31';
-  const { rows } = await pool.query(`SELECT u.id AS cashier_id, COALESCE(u.full_name,u.email::text,'Unknown') AS cashier_name, COUNT(s.id)::int sale_count, COALESCE(SUM(s.total_amount),0)::text total_sales FROM pos_sales s LEFT JOIN users u ON u.id=s.cashier_user_id WHERE s.organization_id=$1 AND s.sale_date BETWEEN $2 AND $3 AND s.status NOT IN ('voided') GROUP BY u.id, u.full_name, u.email ORDER BY total_sales::numeric DESC`, [orgId, from, to]);
+  const { rows } = await pool.query(`SELECT u.id AS cashier_id, COALESCE(u.full_name,u.email::text,'Unknown') AS cashier_name, COUNT(s.id)::int sale_count, COALESCE(SUM(s.total_amount),0)::text total_sales FROM pos_sales s LEFT JOIN users u ON u.id=s.cashier_user_id WHERE s.organization_id=$1 AND s.sale_date BETWEEN $2 AND $3 AND s.status NOT IN ('voided') GROUP BY u.id, u.full_name, u.email ORDER BY SUM(s.total_amount) DESC`, [orgId, from, to]);
   return rowList(rows, { from, to });
 }
 
@@ -1256,6 +1181,6 @@ module.exports = {
   recordCashCount: wrap(recordCashCount), createCashDeposit: wrap(createCashDeposit), registerDevice: wrap(registerDevice), listDevices: wrap(listDevices), syncOfflineBatch: wrap(syncOfflineBatch), syncStatus: wrap(syncStatus),
   initializePayment: wrap(initializePayment), confirmPayment: wrap(confirmPayment), refundPayment: wrap(refundPayment), paymentStatus: wrap(paymentStatus),
   listPaymentMethods: wrap(listPaymentMethods), listPaymentProviders: wrap(listPaymentProviders), savePaymentProvider: wrap(savePaymentProvider), listAccountingProfiles: wrap(listAccountingProfiles), saveAccountingProfile: wrap(saveAccountingProfile),
-  dailySalesReport: wrap(dailySalesReport), productSalesReport: wrap(productSalesReport), paymentReconciliationReport: wrap(paymentReconciliationReport), taxSummaryReport: wrap(taxSummaryReport),
-  categorySalesReport: wrap(categorySalesReport), grossMarginReport: wrap(grossMarginReport), refundsReturnsReport: wrap(refundsReturnsReport), discountsReport: wrap(discountsReport), customerSalesReport: wrap(customerSalesReport), ecommerceOrdersReport: wrap(ecommerceOrdersReport), shiftSummaryReport: wrap(shiftSummaryReport), cashierSalesReport: wrap(cashierSalesReport)
+  dailySalesReport: wrap(reports.dailySalesReport), productSalesReport: wrap(reports.productSalesReport), paymentReconciliationReport: wrap(reports.paymentReconciliationReport), taxSummaryReport: wrap(reports.taxSummaryReport),
+  categorySalesReport: wrap(reports.categorySalesReport), grossMarginReport: wrap(reports.grossMarginReport), refundsReturnsReport: wrap(reports.refundsReturnsReport), discountsReport: wrap(reports.discountsReport), customerSalesReport: wrap(reports.customerSalesReport), ecommerceOrdersReport: wrap(reports.ecommerceOrdersReport), shiftSummaryReport: wrap(shiftSummaryReport), cashierSalesReport: wrap(cashierSalesReport)
 };

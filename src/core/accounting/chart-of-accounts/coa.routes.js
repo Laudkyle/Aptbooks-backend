@@ -1,6 +1,6 @@
 const router = require("express").Router();
 const { authRequired } = require("../../../middleware/auth.middleware");
-const { requirePermission } = require("../../../middleware/permission.middleware");
+const { requirePermission, requireLookupPermission } = require("../../../middleware/permission.middleware");
 const { validate } = require("../../../shared/validators/validate");
 const { coaCreateSchema, coaUpdateSchema } = require("../../../shared/validators/accounting.validators");
 const coaAPI = require("../../../interfaces/coaManagement.interface");
@@ -29,7 +29,7 @@ router.post("/", requirePermission("accounting.coa.manage"), async (req, res, ne
   } catch (e) { next(e); }
 });
 
-router.get("/", requirePermission("accounting.coa.read"), async (req, res, next) => {
+router.get("/", requireLookupPermission("accounting.coa.read"), async (req, res, next) => {
   try {
     const orgId = req.user.organization_id;
     const includeArchived = req.query.includeArchived === "true";

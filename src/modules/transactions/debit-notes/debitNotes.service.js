@@ -66,17 +66,20 @@ async function getDebitNoteBalances({ orgId, debitNoteId, client }) {
   const { rows } = await db.query(
     `SELECT
         dn.total,
+        COALESCE((SELECT SUM(td.tax_amount) FROM debit_note_line_tax_details td JOIN debit_note_lines tl ON tl.id = td.line_id WHERE tl.debit_note_id = dn.id AND UPPER(td.tax_type) = 'WITHHOLDING'), 0) AS withholding,
         COALESCE(SUM(dna.amount_applied),0) AS applied
      FROM debit_notes dn
      LEFT JOIN debit_note_applications dna ON dna.debit_note_id = dn.id AND dna.organization_id=dn.organization_id
      WHERE dn.organization_id=$1 AND dn.id=$2
-     GROUP BY dn.total`,
+     GROUP BY dn.id, dn.total`,
     [orgId, debitNoteId]
   );
   if (!rows.length) throw new AppError(404, "Debit note not found");
   const total = Number(rows[0].total || 0);
   const applied = Number(rows[0].applied || 0);
-  const remaining = Number((total - applied).toFixed(2));
+  // Withholding on the note reverses through its own ledger account, so only the
+  // net amount can be applied to the partner balance.
+  const remaining = Number((total - Number(rows[0].withholding || 0) - applied).toFixed(2));
   return { total, total_amount: total, applied, applied_amount: applied, remaining, remaining_amount: remaining };
 }
 
@@ -96,7 +99,7 @@ async function getBillOpenBalance({ orgId, billId, client }) {
       WHERE dna.organization_id=$1 AND dn.status='issued'
       GROUP BY dna.bill_id
     )
-    SELECT b.total,
+    SELECT COALESCE(b.net_settlement_total, b.total) AS total,
            COALESCE(palloc.allocated,0) AS payments_allocated,
            COALESCE(dnalloc.applied,0) AS debit_applied
       FROM bills b
@@ -149,7 +152,7 @@ async function updateDraftDebitNote({ orgId, actorUserId, id, payload }) {
     const { rows } = await client.query(`SELECT * FROM debit_notes WHERE organization_id=$1 AND id=$2 FOR UPDATE`, [orgId, id]);
     if (!rows.length) throw new AppError(404, "Debit Note not found");
     const before = rows[0];
-    if (before.status !== 'draft') throw new AppError(409, "Only draft debit notes can be edited");
+    if (!['draft', 'rejected'].includes(before.status)) throw new AppError(409, "Only draft or rejected debit notes can be edited");
 
     const totals = await calcTotals({ client, orgId, lines: payload.lines, payload });
     const { rows: updatedRows } = await client.query(
@@ -229,10 +232,11 @@ async function submitDebitNoteForApproval({ orgId, actorUserId, id }) {
   return withTransaction(async (client) => {
     const docEntity = await repo.getById({ orgId, id, client });
     if (!docEntity) throw new AppError(404, "Debit note not found");
+    if (!["draft", "rejected"].includes(docEntity.status)) throw new AppError(409, "Only draft or rejected debit notes can be submitted");
     const lines = await repo.getLines({ id, client });
     const taxMap = await loadLineTaxDetails({ client, tableName: 'debit_note_line_tax_details', lineIds: lines.map((l) => l.id) });
     const applications = await repo.getApplications ? await repo.getApplications({ orgId, id, client }) : [];
-    return documentableSvc.submitEntityForApproval({
+    await documentableSvc.submitEntityForApproval({
       orgId,
       actorUserId,
       entityType: "debit_note",
@@ -261,6 +265,9 @@ async function submitDebitNoteForApproval({ orgId, actorUserId, id }) {
         );
       }
     });
+
+    const { rows } = await client.query(`UPDATE debit_notes SET status='submitted', submitted_at=NOW(), submitted_by=$3, approved_at=NULL, approved_by=NULL, rejected_at=NULL, rejected_by=NULL, rejection_reason=NULL, updated_at=NOW() WHERE organization_id=$1 AND id=$2 RETURNING *`, [orgId, id, actorUserId]);
+    return rows[0];
   });
 }
 
@@ -268,6 +275,8 @@ async function approveDebitNoteWorkflow({ orgId, actorUserId, id, comment }) {
   return withTransaction(async (client) => {
     const docEntity = await repo.getById({ orgId, id, client });
     if (!docEntity) throw new AppError(404, "Debit note not found");
+    // Notes submitted before the status fix still carry "draft".
+    if (!["submitted", "draft"].includes(docEntity.status)) throw new AppError(409, "Only submitted debit notes can be approved");
     if (!docEntity.workflow_document_id) throw new AppError(409, "Debit note has no workflow document");
 
     const approved = await documentableSvc.approveEntityDocument({
@@ -294,6 +303,8 @@ async function rejectDebitNoteWorkflow({ orgId, actorUserId, id, comment }) {
   return withTransaction(async (client) => {
     const docEntity = await repo.getById({ orgId, id, client });
     if (!docEntity) throw new AppError(404, "Debit note not found");
+    // Notes submitted before the status fix still carry "draft".
+    if (!["submitted", "draft"].includes(docEntity.status)) throw new AppError(409, "Only submitted debit notes can be rejected");
     if (!docEntity.workflow_document_id) throw new AppError(409, "Debit note has no workflow document");
 
     const rejected = await documentableSvc.rejectEntityDocument({
@@ -342,7 +353,7 @@ async function issueDebitNote({ orgId, actorUserId, id }) {
 
     const postingLines = lines.map((l) => ({ ...l, taxDetails: taxMap.get(l.id) || [] }));
     const { summarizeLineTaxDetails } = require("../../../shared/tax/posting");
-    const taxSummary = summarizeLineTaxDetails(postingLines);
+    const taxSummary = summarizeLineTaxDetails(postingLines, { side: 'purchase' });
 
     const expenseMap = new Map();
     for (const l of postingLines) {

@@ -201,7 +201,7 @@ router.post(
           type: "approval",
           severity: "info",
           title: "Leave request submitted for approval",
-          body: `A leave request has been submitted and is awaiting approval. (Leave Request ID: ${req.params.id})`,
+          body: 'A leave request has been submitted and is awaiting approval.',
           entityType: "hr_leave_requests",
           entityId: req.params.id
         }
@@ -215,7 +215,7 @@ router.post(
 router.post(
   "/requests/:id/approve",
   idempotency({ required: true }),
-  requirePermission("hr.leave.manage"),
+  requirePermission("hr.leave.approve"),
   async (req, res, next) => {
     try {
       res.json(await svc.approveLeaveRequest({ orgId: req.user.organization_id, actorUserId: req.user.id, requestId: req.params.id, audit: req.audit, writeAudit }));
@@ -226,7 +226,7 @@ router.post(
 router.post(
   "/requests/:id/reject",
   idempotency({ required: true }),
-  requirePermission("hr.leave.manage"),
+  requirePermission("hr.leave.approve"),
   async (req, res, next) => {
     try {
       const payload = validate(rejectLeaveRequestSchema, req.body || {});

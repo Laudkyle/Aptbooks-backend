@@ -51,8 +51,11 @@ async function addVersionFromBuffer({
 }) {
   const doc = await repo.getDocumentById({ orgId, documentId, client });
   if (!doc) throw new AppError(404, "Document not found");
-  if (doc.workflow_state_code !== "DRAFT") {
-    throw new AppError(409, "Cannot upload new versions unless document is in DRAFT state");
+  if (doc.workflow_state_code === "REJECTED") {
+    // A new version answers the rejection, so the document can go through approval again.
+    await repo.reopenRejectedDocument({ orgId, documentId, client });
+  } else if (doc.workflow_state_code !== "DRAFT") {
+    throw new AppError(409, "Cannot upload new versions unless document is in DRAFT or REJECTED state");
   }
   const versionNo = await repo.getNextVersionNo({ documentId, client });
   const filename = safeFilename(originalFilename);
@@ -125,14 +128,14 @@ async function submitDocument({ orgId, documentId, actorUserId = null, client = 
         client: txClient,
       });
       const requestActorUserId = actorUserId || doc.created_by_user_id || null;
-      const actorIsAdmin = await workflowRulesSvc.isOrganizationAdmin({
+      const actorMayBypass = await workflowRulesSvc.mayBypassCreatorRules({
         orgId, userId: requestActorUserId, client: txClient
       });
       const approvalRequests = await repo.createCurrentApprovalNotifications({
         orgId,
         documentId,
         actorUserId: requestActorUserId,
-        allowCreatorApproval: Boolean(actorIsAdmin || rules.allow_self_approval || rules.creator_can_approve),
+        allowCreatorApproval: Boolean(actorMayBypass || rules.allow_self_approval || rules.creator_can_approve),
         client: txClient,
       });
       if (!approvalRequests.length) {
@@ -172,7 +175,8 @@ async function approveDocument({ orgId, documentId, userId, comment, client = nu
       client: txClient
     });
     const actorIsAdmin = await workflowRulesSvc.isOrganizationAdmin({ orgId, userId, client: txClient });
-    if (!actorIsAdmin) {
+    const actorMayBypass = await workflowRulesSvc.mayBypassCreatorRules({ orgId, userId, client: txClient });
+    if (!actorMayBypass) {
       workflowRulesSvc.assertCanApprove({
         rules,
         creatorUserId: creatorUserId || doc.created_by_user_id || null,
@@ -217,7 +221,7 @@ async function approveDocument({ orgId, documentId, userId, comment, client = nu
       orgId,
       documentId,
       actorUserId: userId || null,
-      allowCreatorApproval: Boolean(actorIsAdmin || rules.allow_self_approval || rules.creator_can_approve),
+      allowCreatorApproval: Boolean(actorMayBypass || rules.allow_self_approval || rules.creator_can_approve),
       client: txClient,
     });
     if (!nextApprovalRequests.length) {
@@ -263,7 +267,8 @@ async function rejectDocument({ orgId, documentId, userId, comment, client = nul
       client: txClient
     });
     const actorIsAdmin = await workflowRulesSvc.isOrganizationAdmin({ orgId, userId, client: txClient });
-    if (!actorIsAdmin) {
+    const actorMayBypass = await workflowRulesSvc.mayBypassCreatorRules({ orgId, userId, client: txClient });
+    if (!actorMayBypass) {
       workflowRulesSvc.assertCanReject({
         rules,
         creatorUserId: creatorUserId || doc.created_by_user_id || null,

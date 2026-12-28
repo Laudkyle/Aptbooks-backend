@@ -13,13 +13,21 @@ async function list(orgId) {
 }
 
 async function get(orgId, batchId, client = pool) {
-  const { rows } = await client.query(`SELECT * FROM payment_approval_batches WHERE organization_id=$1 AND id=$2`, [orgId, batchId]);
+  const { rows } = await client.query(`SELECT pab.*, COALESCE(u.full_name, u.email) AS approved_by_name
+       FROM payment_approval_batches pab
+       LEFT JOIN users u ON u.id = pab.approved_by_user_id
+      WHERE pab.organization_id=$1 AND pab.id=$2`, [orgId, batchId]);
   return rows[0] || null;
 }
 
 async function getItems(orgId, batchId, client = pool) {
   const { rows } = await client.query(
-    `SELECT * FROM payment_approval_batch_items WHERE organization_id=$1 AND batch_id=$2 ORDER BY created_at ASC`,
+    `SELECT bi.*, COALESCE(pr.code, bt.code) AS item_code, COALESCE(pr.memo, bt.memo) AS item_memo
+       FROM payment_approval_batch_items bi
+       LEFT JOIN payment_runs pr ON bi.item_type='payment_run' AND pr.id=bi.item_id AND pr.organization_id=bi.organization_id
+       LEFT JOIN bank_transfers bt ON bi.item_type='bank_transfer' AND bt.id=bi.item_id AND bt.organization_id=bi.organization_id
+      WHERE bi.organization_id=$1 AND bi.batch_id=$2
+      ORDER BY bi.created_at ASC`,
     [orgId, batchId]
   );
   return rows;
@@ -53,10 +61,11 @@ async function addItems(orgId, batchId, items, client = pool) {
 
 async function updateStatus(orgId, batchId, status, patch = {}, client = pool) {
   const params=[orgId,batchId,status]; const sets=['status=$3'];
-  const fields=[['approved_by_user_id',patch.approvedByUserId],['submitted_by_user_id',patch.submittedByUserId],['cancelled_reason',patch.cancelledReason]];
+  const fields=[['approved_by_user_id',patch.approvedByUserId],['submitted_by_user_id',patch.submittedByUserId],['cancelled_reason',patch.cancelledReason], ['rejected_by_user_id', patch.rejectedByUserId], ['rejection_reason', patch.rejectionReason]];
   for(const [col,val] of fields){if(val!==undefined){params.push(val);sets.push(`${col}=$${params.length}`);}}
   if(patch.submittedAt) sets.push('submitted_at=NOW()');
   if(patch.approvedAt) sets.push('approved_at=NOW()');
+  if(patch.rejectedAt) sets.push('rejected_at=NOW()');
   sets.push('updated_at=NOW()');
   const {rows}=await client.query(`UPDATE payment_approval_batches SET ${sets.join(', ')} WHERE organization_id=$1 AND id=$2 RETURNING *`,params);
   return rows[0]||null;

@@ -11,6 +11,7 @@ async function listBucketSets({ orgId }) {
 }
 
 async function createBucketSet({ orgId, payload }) {
+  if (!String(payload.name || '').trim()) throw new AppError(400, 'name is required');
   return withTransaction(async (client) => {
     const { rows } = await client.query(
       `INSERT INTO aging_bucket_sets (organization_id, name, is_default)
@@ -46,7 +47,8 @@ async function deleteBucketSet({ orgId, id }) {
 async function updateBucketSet({ orgId, id, payload }) {
   if (payload.is_default) {
     // If setting default, do it atomically.
-    return setDefaultBucketSet({ orgId, id });
+    const updated = await setDefaultBucketSet({ orgId, id });
+    if (!payload.name) return updated;
   }
   return withTransaction(async (client) => {
     const { rows } = await client.query(

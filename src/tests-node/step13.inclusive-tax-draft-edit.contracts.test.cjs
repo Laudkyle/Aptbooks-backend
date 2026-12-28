@@ -39,14 +39,14 @@ test('detail enrichment treats entered line total as inclusive gross and only ad
   assert.match(src, /lineGrossTotal/);
 });
 
-test('all core transaction drafts expose draft-only update commands', () => {
+test('all core transaction drafts expose draft and rejected update commands', () => {
   const pairs = [
-    ['src/modules/transactions/invoices/invoices.routes.js', 'src/modules/transactions/invoices/invoices.service.js', 'updateDraftInvoice', /Only draft invoices can be edited/],
-    ['src/modules/transactions/bills/bills.routes.js', 'src/modules/transactions/bills/bills.service.js', 'updateDraftBill', /Only draft bills can be edited/],
-    ['src/modules/transactions/receipts/customer-receipts/customerReceipts.routes.js', 'src/modules/transactions/receipts/customer-receipts/customerReceipts.service.js', 'updateDraftCustomerReceipt', /Only draft customer receipts can be edited/],
-    ['src/modules/transactions/payments/vendor-payments/vendorPayments.routes.js', 'src/modules/transactions/payments/vendor-payments/vendorPayments.service.js', 'updateDraftVendorPayment', /Only draft vendor payments can be edited/],
-    ['src/modules/transactions/credit-notes/creditNotes.routes.js', 'src/modules/transactions/credit-notes/creditNotes.service.js', 'updateDraftCreditNote', /Only draft credit notes can be edited/],
-    ['src/modules/transactions/debit-notes/debitNotes.routes.js', 'src/modules/transactions/debit-notes/debitNotes.service.js', 'updateDraftDebitNote', /Only draft debit notes can be edited/],
+    ['src/modules/transactions/invoices/invoices.routes.js', 'src/modules/transactions/invoices/invoices.service.js', 'updateDraftInvoice', /Only draft or rejected invoices can be edited/],
+    ['src/modules/transactions/bills/bills.routes.js', 'src/modules/transactions/bills/bills.service.js', 'updateDraftBill', /Only draft or rejected bills can be edited/],
+    ['src/modules/transactions/receipts/customer-receipts/customerReceipts.routes.js', 'src/modules/transactions/receipts/customer-receipts/customerReceipts.service.js', 'updateDraftCustomerReceipt', /Only draft or rejected customer receipts can be edited/],
+    ['src/modules/transactions/payments/vendor-payments/vendorPayments.routes.js', 'src/modules/transactions/payments/vendor-payments/vendorPayments.service.js', 'updateDraftVendorPayment', /Only draft or rejected vendor payments can be edited/],
+    ['src/modules/transactions/credit-notes/creditNotes.routes.js', 'src/modules/transactions/credit-notes/creditNotes.service.js', 'updateDraftCreditNote', /Only draft or rejected credit notes can be edited/],
+    ['src/modules/transactions/debit-notes/debitNotes.routes.js', 'src/modules/transactions/debit-notes/debitNotes.service.js', 'updateDraftDebitNote', /Only draft or rejected debit notes can be edited/],
   ];
   for (const [routeFile, serviceFile, fn, guard] of pairs) {
     const routes = read(routeFile);
@@ -60,5 +60,5 @@ test('all core transaction drafts expose draft-only update commands', () => {
   const opsService = read('src/modules/transactions/_shared/opsDocs.service.js');
   assert.match(opsRoutes, /router\.put\("\/:id"/);
   assert.match(opsService, /async function updateDraft/);
-  assert.match(opsService, /Only draft \$\{moduleCode\} documents can be edited/);
+  assert.match(opsService, /Only draft or rejected \$\{moduleCode\} documents can be edited/);
 });

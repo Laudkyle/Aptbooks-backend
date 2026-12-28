@@ -3,7 +3,7 @@ const router = require("express").Router();
 router.use(createModuleBodyContract(['baseCurrencyCode', 'challengeId', 'displayName', 'display_name', 'email', 'fid', 'first_name', 'image', 'isActive', 'is_active', 'jti', 'last_name', 'newPassword', 'notes', 'organizationId', 'organizationName', 'organization_id', 'otp', 'password', 'phone', 'refreshToken', 'roleIds', 'signatureDisplayName', 'signatureImage', 'signatureIsActive', 'signatureNotes', 'signatureTitle', 'signature_display_name', 'signature_image', 'signature_is_active', 'signature_notes', 'signature_title', 'status', 'sub', 'title', 'token', 'typ', 'ver']));
 const bcrypt = require("bcrypt"); 
 const { authRequired } = require("../../../middleware/auth.middleware");
-const { requirePermission } = require("../../../middleware/permission.middleware");
+const { requirePermission, requireLookupPermission } = require("../../../middleware/permission.middleware");
 const { pool } = require("../../../db/pool");
 const { env } = require("../../../config/env");
 const { AppError } = require("../../../shared/errors/AppError");
@@ -326,7 +326,7 @@ router.post("/create/", requirePermission("users.manage"), async (req, res, next
   }
 });
 
-router.get("/", requirePermission("users.read"), async (req, res, next) => {
+router.get("/", requireLookupPermission("users.read"), async (req, res, next) => {
   try {
     const orgId = req.user.organization_id;
     const { rows } = await pool.query(

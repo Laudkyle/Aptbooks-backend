@@ -32,7 +32,18 @@ function bucketsToStrings(buckets) {
   );
 }
 
-function summarizeLineTaxDetails(lines = []) {
+/**
+ * Tax packs store withholding lines with direction `withholding`, which does not
+ * say who withholds. Callers that post to the ledger pass `side`: on a purchase
+ * we withhold from the supplier (payable), on a sale the customer withholds from
+ * us (receivable).
+ */
+function resolveWithholdingDirection(direction, side) {
+  if (direction === 'input' || direction === 'output') return direction;
+  return side === 'purchase' ? 'input' : 'output';
+}
+
+function summarizeLineTaxDetails(lines = [], { side = null } = {}) {
   const minor = {
     totalTax: 0n,
     recoverableInputTax: 0n,
@@ -56,7 +67,8 @@ function summarizeLineTaxDetails(lines = []) {
       const recoverablePercent = d.recoverablePercent ?? d.recoverable_percent ?? 1;
       const postingAccountId = d.postingAccountId || d.posting_account_id || null;
       const taxType = d.taxType || d.tax_type || null;
-      const direction = d.direction || null;
+      const isWithholding = String(taxType || '').toUpperCase() === 'WITHHOLDING';
+      const direction = isWithholding ? resolveWithholdingDirection(d.direction, side) : d.direction || null;
       const reverseCharge = d.reverseCharge === true || d.reverse_charge === true;
       const recovery = applyRecoverablePercent(taxAmount, recoverablePercent);
       const recoverableMinor = moneyToMinorUnits(recovery.recoverableAmount);
@@ -64,11 +76,14 @@ function summarizeLineTaxDetails(lines = []) {
 
       minor.totalTax += taxMinor;
       buckets.total += taxMinor;
-      buckets.recoverable += recoverableMinor;
-      buckets.nonRecoverable += nonRecoverableMinor;
+      // Withholding is a settlement deduction, never part of the cost or revenue.
+      if (!isWithholding) {
+        buckets.recoverable += recoverableMinor;
+        buckets.nonRecoverable += nonRecoverableMinor;
+      }
 
-      if (direction === 'output') minor.outputTax += taxMinor;
-      if (direction === 'input' && taxType !== 'WITHHOLDING') {
+      if (direction === 'output' && !isWithholding) minor.outputTax += taxMinor;
+      if (direction === 'input' && !isWithholding) {
         minor.recoverableInputTax += recoverableMinor;
         minor.nonRecoverableInputTax += nonRecoverableMinor;
       }
@@ -76,11 +91,11 @@ function summarizeLineTaxDetails(lines = []) {
         minor.reverseChargeTax += taxMinor;
         buckets.reverseCharge += taxMinor;
       }
-      if (taxType === 'WITHHOLDING' && direction === 'input') {
+      if (isWithholding && direction === 'input') {
         minor.withholdingPayable += taxMinor;
         buckets.withholding += taxMinor;
       }
-      if (taxType === 'WITHHOLDING' && direction === 'output') {
+      if (isWithholding && direction === 'output') {
         minor.withholdingReceivable += taxMinor;
         buckets.withholding += taxMinor;
       }

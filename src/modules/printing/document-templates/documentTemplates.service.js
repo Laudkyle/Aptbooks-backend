@@ -74,12 +74,22 @@ async function getTemplate({ orgId, templateId }) {
   return found;
 }
 
+// The code is optional on the form; when it is left out, build one from the name.
+async function nextTemplateCode({ orgId, name, client }) {
+  const base = String(name).toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'TEMPLATE';
+  for (let n = 1; ; n += 1) {
+    const code = n === 1 ? base : `${base}_${n}`;
+    if (!await repo.getTemplateByCode({ orgId, code, client })) return code;
+  }
+}
+
 async function createTemplate({ orgId, actorUserId, payload, audit = {} }) {
   const out = await withTransaction(async (client) => {
     const created = await repo.createTemplate(client, {
       orgId,
       actorUserId,
       ...payload,
+      code: payload.code || await nextTemplateCode({ orgId, name: payload.name, client }),
       isSystem: false
     });
     if (payload.isDefault) {
@@ -94,7 +104,7 @@ async function createTemplate({ orgId, actorUserId, payload, audit = {} }) {
       status: 'published',
       isPublished: true
     });
-    return repo.getTemplateById({ orgId, templateId: created.id });
+    return repo.getTemplateById({ orgId, templateId: created.id, client });
   });
 
   await writeAudit({
@@ -129,7 +139,7 @@ async function updateTemplate({ orgId, actorUserId, templateId, payload, audit =
         isPublished: true
       });
     }
-    return repo.getTemplateById({ orgId, templateId });
+    return repo.getTemplateById({ orgId, templateId, client });
   });
   await writeAudit({
     organizationId: orgId,
@@ -157,7 +167,7 @@ async function createTemplateVersion({ orgId, actorUserId, templateId, payload, 
       status: payload.status || 'published',
       isPublished: payload.isPublished !== false
     });
-    return repo.getTemplateById({ orgId, templateId });
+    return repo.getTemplateById({ orgId, templateId, client });
   });
   await writeAudit({
     organizationId: orgId,
@@ -170,6 +180,29 @@ async function createTemplateVersion({ orgId, actorUserId, templateId, payload, 
     after: version
   });
   return version;
+}
+
+async function publishTemplate({ orgId, actorUserId, templateId, audit = {} }) {
+  const before = await getTemplate({ orgId, templateId });
+  await withTransaction(async (client) => {
+    const published = await repo.publishLatestVersion(client, { templateId });
+    if (!published) {
+      await repo.createVersion(client, { templateId, actorUserId, status: 'published', isPublished: true });
+    }
+  });
+  const out = await repo.getTemplateById({ orgId, templateId });
+  await writeAudit({
+    organizationId: orgId,
+    actorUserId,
+    action: 'document_template.published',
+    entityType: 'document_template',
+    entityId: templateId,
+    ip: audit.ip,
+    userAgent: audit.userAgent,
+    before: { versionId: before.current_version_id, versionNo: before.current_version_no },
+    after: { versionId: out.current_version_id, versionNo: out.current_version_no }
+  });
+  return out;
 }
 
 async function listAssignments({ orgId }) {
@@ -215,6 +248,7 @@ module.exports = {
   createTemplate,
   updateTemplate,
   createTemplateVersion,
+  publishTemplate,
   listAssignments,
   upsertAssignment,
   listSupportedDocumentTypes

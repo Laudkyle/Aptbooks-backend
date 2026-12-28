@@ -16,6 +16,7 @@ const { runFinancialIntegrityDaily } = require('./accountingIntegrity.jobs');
 const {
   maintenanceRetentionDaily,
   maintenanceRateLimitCleanupDaily,
+  purgeExpiredSecurityRecordsDaily,
   purgeReportCacheHourly,
   purgeSavedReportRunsDaily,
 } = require("./maintenance.jobs");
@@ -101,6 +102,12 @@ function listTasks() {
       name: "Purge rate limit windows (daily)",
       schedule: { type: "daily_at_utc", dailyHourUtc: 2, dailyMinuteUtc: 10 },
       handler: async () => maintenanceRateLimitCleanupDaily(),
+    },
+    {
+      code: "maintenance.expired_tokens.cleanup.daily",
+      name: "Purge expired sign-in tokens and idempotency records (daily)",
+      schedule: { type: "daily_at_utc", dailyHourUtc: 2, dailyMinuteUtc: 30 },
+      handler: async () => purgeExpiredSecurityRecordsDaily(),
     },
     {
       code: "reporting.report_cache.purge.hourly",

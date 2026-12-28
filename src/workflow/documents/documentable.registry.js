@@ -1,3 +1,10 @@
+function payDate({ pay_date: value }) {
+  if (!value) return "";
+  if (!(value instanceof Date)) return String(value).slice(0, 10);
+  const pad = (part) => String(part).padStart(2, "0");
+  return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
+}
+
 const registry = {
   invoice: {
     entityType: "invoice",
@@ -135,8 +142,8 @@ const registry = {
     documentTypeName: "Payroll Run",
     noun: "payroll run",
     blockedActionLabel: "post",
-    title: (entity) => `Payroll Run ${entity.id}`,
-    description: (entity) => `Payroll run for period ${entity.period_id}`,
+    title: (entity) => `Payroll Run ${payDate(entity)}`.trim(),
+    description: (entity) => `Payroll run paid ${payDate(entity)}`.trim(),
     versionFilename: (entity) => `payroll-run-${entity.id}.json`
   },
   payslip: {
@@ -381,6 +388,16 @@ const registry = {
     title: (entity) => `IFRS9 Model Change ${entity.code || entity.id}`,
     description: (entity) => entity.memo || null,
     versionFilename: (entity) => `ifrs9-model-change-${entity.id}.json`
+  },
+  writeoff: {
+    entityType: "writeoff",
+    documentTypeCode: "WRITEOFF",
+    documentTypeName: "Write-off",
+    noun: "write-off",
+    blockedActionLabel: "post",
+    title: (entity) => `Write-off of ${entity.entity_no || `${entity.entity_type} ${entity.entity_id}`}`,
+    description: (entity) => entity.notes || null,
+    versionFilename: (entity) => `write-off-${entity.id}.json`
   }
 };
 

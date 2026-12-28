@@ -206,39 +206,6 @@ async function getVendorPaymentById(orgId, id, currentUserId) {
 
   return rows[0] || null;
 }
-async function listVendorPayments({ orgId, query }) {
-  const params = [orgId];
-  const where = ["vp.organization_id=$1"];
-  let i = 2;
-
-  if (query?.status) { 
-    where.push(`vp.status=$${i++}`); 
-    params.push(query.status); 
-  }
-  if (query?.vendor_id) { 
-    where.push(`vp.vendor_id=$${i++}`); 
-    params.push(query.vendor_id); 
-  }
-
-  const { rows } = await pool.query(
-    `SELECT 
-      vp.*,
-      bp.name as vendor_name,
-      addr.line1 as vendor_address_line1,
-      addr.city as vendor_address_city,
-      addr.country as vendor_address_country,
-      pm.name as payment_method_name
-     FROM vendor_payments vp
-     LEFT JOIN business_partners bp ON vp.vendor_id = bp.id
-     LEFT JOIN business_partner_addresses addr ON bp.id = addr.partner_id AND addr.is_primary = TRUE
-     LEFT JOIN payment_methods pm ON vp.payment_method_id = pm.id
-     WHERE ${where.join(" AND ")} 
-     ORDER BY vp.payment_date DESC, vp.created_at DESC`,
-    params
-  );
-  return rows;
-}
-
 async function deleteAllocations(client, vendorPaymentId) {
   await client.query(
     `DELETE FROM vendor_payment_allocations WHERE vendor_payment_id=$1`,

@@ -209,9 +209,27 @@ router.post("/templates", requirePermission("rbac.roles.manage"), validateBody(r
 
     const presets = {
       admin: { name: "Admin", include: ["%"] },
-      accountant: { name: "Accountant", include: ["accounting.%", "reporting.%", "banking.%", "tax.%", "settings.read"] },
-      clerk: { name: "Clerk", include: ["accounting.%read%", "modules.%read%", "banking.%read%", "settings.read"] },
-      viewer: { name: "Viewer", include: ["%read%", "settings.read"] }
+      accountant: {
+        name: "Accountant",
+        include: [
+          "accounting.%", "reporting.%", "banking.%", "tax.%", "compliance.%", "transactions.%", "partners.%",
+          "payment_config.%", "assets.%", "collections.%", "disputes.%", "writeoffs.%", "payment_plans.%",
+          "documents.%", "einvoicing.%", "fiscalization.%", "taxforms.%", "printing.%", "approvals.%",
+          "inventory.%.read", "hr.payroll.read", "hr.reports.read", "commerce.%.read", "pos.reports.view",
+          "users.read", "notifications.read", "search.read", "settings.read"
+        ]
+      },
+      // Enters and submits everyday documents; approving, posting and voiding stay with others.
+      clerk: {
+        name: "Clerk",
+        include: [
+          "accounting.%.read", "banking.%.read", "tax.read", "tax.code.read", "partners.read", "partners.manage",
+          "transactions.%.read", "transactions.%.manage", "inventory.%.read", "documents.read", "documents.create",
+          "printing.render", "printing.templates.read", "reporting.ar.read", "reporting.ap.read",
+          "notifications.read", "search.read", "settings.read"
+        ]
+      },
+      viewer: { name: "Viewer", include: ["%.read", "pos.reports.view", "search.read", "settings.read"] }
     };
     const preset = presets[template];
     if (!preset) throw new AppError(400, "Unknown template");

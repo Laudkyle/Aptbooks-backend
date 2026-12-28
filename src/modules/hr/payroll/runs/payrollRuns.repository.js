@@ -17,9 +17,15 @@ async function listRuns(orgId, query = {}) {
   const status = query.status || null;
   const { rows } = await pool.query(
     `
-      SELECT r.*, p.code AS period_code, p.start_date, p.end_date
+      SELECT r.*, p.code AS period_code, p.start_date, p.end_date,
+             totals.gross_amount, totals.net_amount
       FROM hr_payroll_runs r
       JOIN accounting_periods p ON p.id=r.period_id
+      LEFT JOIN LATERAL (
+        SELECT SUM(l.gross_pay) AS gross_amount, SUM(l.net_pay) AS net_amount
+        FROM hr_payroll_run_lines l
+        WHERE l.organization_id=r.organization_id AND l.payroll_run_id=r.id
+      ) totals ON true
       WHERE r.organization_id=$1
         AND ($2::uuid IS NULL OR r.period_id=$2)
         AND ($3::text IS NULL OR r.status=$3)

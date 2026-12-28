@@ -1,3 +1,4 @@
+const { deprecatedAlias } = require("../../middleware/deprecatedAlias.middleware");
 const router = require("express").Router();
 const treasuryRouter = require("express").Router();
 
@@ -23,16 +24,7 @@ router.use("/reconciliations", reconciliationsRoutes);
 router.use("/cashbook", cashbookRoutes);
 router.use("/matching", matchingRoutes);
 
-// Backward-compatible direct treasury mounts
-router.use("/payment-runs", paymentRunsRoutes);
-router.use("/bank-transfers", bankTransfersRoutes);
-router.use("/approval-batches", approvalBatchesRoutes);
-router.use("/cheques", chequesRoutes);
-router.use("/cash-forecast", cashForecastRoutes);
-router.use("/treasury-dashboard", treasuryDashboardRoutes);
-router.use("/treasury-controls", treasuryControlsRoutes);
-
-// Frontend-compatible nested treasury mounts
+// Treasury
 treasuryRouter.use("/payment-runs", paymentRunsRoutes);
 treasuryRouter.use("/bank-transfers", bankTransfersRoutes);
 treasuryRouter.use("/approval-batches", approvalBatchesRoutes);
@@ -41,5 +33,14 @@ treasuryRouter.use("/cash-forecast", cashForecastRoutes);
 treasuryRouter.use("/dashboard", treasuryDashboardRoutes);
 treasuryRouter.use("/controls", treasuryControlsRoutes);
 router.use("/treasury", treasuryRouter);
+
+// Older addresses for the same routes, kept for existing clients
+router.use("/payment-runs", deprecatedAlias("/modules/banking/treasury/payment-runs"), paymentRunsRoutes);
+router.use("/bank-transfers", deprecatedAlias("/modules/banking/treasury/bank-transfers"), bankTransfersRoutes);
+router.use("/approval-batches", deprecatedAlias("/modules/banking/treasury/approval-batches"), approvalBatchesRoutes);
+router.use("/cheques", deprecatedAlias("/modules/banking/treasury/cheques"), chequesRoutes);
+router.use("/cash-forecast", deprecatedAlias("/modules/banking/treasury/cash-forecast"), cashForecastRoutes);
+router.use("/treasury-dashboard", deprecatedAlias("/modules/banking/treasury/dashboard"), treasuryDashboardRoutes);
+router.use("/treasury-controls", deprecatedAlias("/modules/banking/treasury/controls"), treasuryControlsRoutes);
 
 module.exports = router;

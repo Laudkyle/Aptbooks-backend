@@ -1,4 +1,6 @@
 const { pool } = require('../../../db/pool');
+const { countInventoryExceptions } = require('../../../interfaces/inventoryIntegrity.interface');
+const { countPendingApprovals } = require('../../../interfaces/pendingApprovals.interface');
 
 async function baseCurrency(organizationId) {
   const { rows } = await pool.query(
@@ -175,11 +177,7 @@ async function lowStock({ organizationId }) {
   return {kind:'scalar',value:rows[0]?.value||0};
 }
 async function inventoryExceptions({ organizationId }) {
-  const {rows}=await pool.query(
-    `SELECT
-       (SELECT COUNT(*) FROM inventory_balances b WHERE b.organization_id=$1 AND (b.qty_on_hand<0 OR b.avg_unit_cost<0))::int
-       + (SELECT COUNT(*) FROM inventory_transactions t WHERE t.organization_id=$1 AND t.status='approved' AND t.journal_entry_id IS NULL)::int AS value`,[organizationId]);
-  return {kind:'scalar',value:rows[0]?.value||0};
+  return {kind:'scalar',value:await countInventoryExceptions({orgId:organizationId})};
 }
 
 async function assetSummary({ organizationId, field }) {
@@ -242,9 +240,8 @@ async function planningCount({ organizationId, table, statusValues }) {
   const {rows}=await pool.query(`SELECT COUNT(*)::int AS value FROM ${table} WHERE organization_id=$1 AND status=ANY($2::text[])`,[organizationId,statusValues]);
   return {kind:'scalar',value:rows[0]?.value||0};
 }
-async function pendingApprovals({ organizationId }) {
-  const {rows}=await pool.query(`SELECT COUNT(*)::int AS value FROM document_approvals da JOIN documents d ON d.id=da.document_id WHERE d.organization_id=$1 AND da.status='PENDING'`,[organizationId]);
-  return {kind:'scalar',value:rows[0]?.value||0};
+async function pendingApprovals({ organizationId, userId }) {
+  return {kind:'scalar',value:await countPendingApprovals({orgId:organizationId,userId})};
 }
 
 module.exports={

@@ -30,8 +30,8 @@ async function listTemplates({ orgId }) {
   return rows;
 }
 
-async function getTemplateById({ orgId, templateId }) {
-  const { rows } = await pool.query(
+async function getTemplateById({ orgId, templateId, client = null }) {
+  const { rows } = await (client || pool).query(
     `
     SELECT t.*,
            v.id AS current_version_id,
@@ -169,6 +169,23 @@ async function createVersion(client, payload) {
     return updatedRows[0];
   }
   return rows[0];
+}
+
+// Publishes the newest version. Returns null when the template has no versions.
+async function publishLatestVersion(client, { templateId }) {
+  const { rows } = await client.query(
+    `UPDATE document_template_versions
+        SET status = 'published', is_published = TRUE, published_at = COALESCE(published_at, NOW())
+      WHERE id = (
+        SELECT id FROM document_template_versions
+         WHERE template_id = $1
+         ORDER BY version_no DESC
+         LIMIT 1
+      )
+      RETURNING id, version_no, published_at`,
+    [templateId]
+  );
+  return rows[0] || null;
 }
 
 async function updateTemplate(client, { orgId, templateId, actorUserId, patch }) {
@@ -347,6 +364,7 @@ module.exports = {
   createTemplate,
   createTemplateIfMissing,
   createVersion,
+  publishLatestVersion,
   updateTemplate,
   listAssignments,
   upsertAssignment,

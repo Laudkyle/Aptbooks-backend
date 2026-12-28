@@ -1,3 +1,4 @@
+const Decimal = require('decimal.js');
 const { findOpenPeriodForDate } = require('../../../interfaces/periodManagement.interface');
 const {
   pool, AppError, workflow,

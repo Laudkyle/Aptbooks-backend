@@ -28,6 +28,9 @@ router.post('/:bankTransferId/approve', idempotency({ required: true }), require
 router.post('/:bankTransferId/post', idempotency({ required: true }), requirePermission('banking.treasury.execute'), async (req, res, next) => {
   try { res.json(await svc.post(req.user.organization_id, req.params.bankTransferId, req.user.id)); } catch (e) { next(e); }
 });
+router.post('/:bankTransferId/reject', idempotency({ required: true }), requirePermission('banking.treasury.approve'), async (req, res, next) => {
+  try { res.json(await svc.reject(req.user.organization_id, req.params.bankTransferId, req.body?.reason, req.user.id)); } catch (e) { next(e); }
+});
 router.post('/:bankTransferId/cancel', idempotency({ required: true }), requirePermission('banking.treasury.manage'), async (req, res, next) => {
   try { res.json(await svc.cancel(req.user.organization_id, req.params.bankTransferId, req.body?.reason, req.user.id)); } catch (e) { next(e); }
 });

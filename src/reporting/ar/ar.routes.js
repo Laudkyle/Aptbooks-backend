@@ -1,10 +1,13 @@
 const express = require("express");
 const { requirePermission } = require("../../middleware/permission.middleware");
+const { createModuleBodyContract } = require("../../shared/http/requestValidation");
 const svc = require("./ar.service");
+const statementEmail = require("./customerStatementEmail.service");
 
 const router = express.Router();
 const { resolveOrgId } = require("../_util");
 
+router.use(createModuleBodyContract(["customerId", "from", "to"]));
 router.use(requirePermission("reporting.ar.read"));
 
 router.get("/aged-receivables", async (req, res, next) => {
@@ -59,6 +62,16 @@ router.get("/customer-statement", async (req, res, next) => {
       fromDate: from, 
       toDate: to 
     });
+    res.json({ data });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/customer-statement/email", async (req, res, next) => {
+  try {
+    const { customerId, from, to } = req.body || {};
+    const data = await statementEmail.emailCustomerStatement({ orgId: resolveOrgId(req), customerId, fromDate: from, toDate: to });
     res.json({ data });
   } catch (err) {
     next(err);

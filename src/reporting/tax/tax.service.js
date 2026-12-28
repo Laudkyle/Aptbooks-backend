@@ -555,12 +555,12 @@ async function approveReturnWorkflow({ orgId, actorUserId, returnId, comment }) 
     const tr = await getReturnById({ orgId, returnId, client });
     if (!tr) throw new AppError(404, "Tax return not found");
     if (!tr.workflow_document_id) throw new AppError(409, "Tax return has no workflow document");
-
-    await documentableSvc.approveEntityDocument({ orgId, actorUserId, entityType: "tax_return", workflowDocumentId: tr.workflow_document_id, creatorUserId: tr.created_by || null, comment: comment || null, client });
+    if (!["submitted", "approved"].includes(tr.workflow_status)) throw new AppError(409, "Only submitted tax returns can be approved");
+    const approval = await documentableSvc.approveEntityDocument({ orgId, actorUserId, entityType: "tax_return", workflowDocumentId: tr.workflow_document_id, creatorUserId: tr.created_by || null, comment: comment || null, client });
 
     const { rows } = await client.query(
-      `UPDATE tax_returns SET workflow_status='approved', approved_at=NOW(), approved_by_user_id=$3, rejected_at=NULL, rejected_by_user_id=NULL, rejection_reason=NULL WHERE organization_id=$1 AND id=$2 RETURNING *`,
-      [orgId, returnId, actorUserId]
+      `UPDATE tax_returns SET workflow_status=CASE WHEN $4 THEN 'submitted' ELSE 'approved' END, approved_at=CASE WHEN $4 THEN NULL ELSE NOW() END, approved_by_user_id=CASE WHEN $4 THEN NULL ELSE $3::uuid END, rejected_at=NULL, rejected_by_user_id=NULL, rejection_reason=NULL WHERE organization_id=$1 AND id=$2 RETURNING *`,
+      [orgId, returnId, actorUserId, Boolean(approval?.next)]
     );
     return rows[0];
   });

@@ -25,6 +25,7 @@ const submitDocumentSchema = z.object({
 
 const approvalActionSchema = z.object({
   comment: z.string().max(2000).optional(),
+  reason: z.string().max(2000).optional(),
 });
 
 const createDocumentTypeSchema = z.object({

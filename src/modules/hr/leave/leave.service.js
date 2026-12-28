@@ -254,7 +254,7 @@ async function approveLeaveRequest({ orgId, actorUserId, requestId, audit, write
     if (req.status !== "submitted") throw new AppError(409, "BAD_STATE", "Only submitted requests can be approved");
 
     if (!req.workflow_document_id && !req.document_id) throw new AppError(409, "BAD_STATE", "Leave request has no workflow document");
-    await documentableSvc.approveEntityDocument({
+    const approval = await documentableSvc.approveEntityDocument({
       orgId,
       actorUserId,
       entityType: "leave_request",
@@ -262,6 +262,8 @@ async function approveLeaveRequest({ orgId, actorUserId, requestId, audit, write
       creatorUserId: req.created_by_user_id,
       client
     });
+    // Leave is only granted, and the balance only reduced, once every level has approved.
+    if (approval?.next) return { ...req, approval_pending: true };
 
     const lt = await repo.getLeaveType(orgId, req.leave_type_id);
     if (!lt) throw new AppError(409, "CONFIG", "Leave type missing");
@@ -287,7 +289,7 @@ async function approveLeaveRequest({ orgId, actorUserId, requestId, audit, write
     await writeAudit({
       organizationId: orgId,
       actorUserId,
-      action: "hr.leave_request.approved",
+      action: result.approval_pending ? "hr.leave_request.approval_step_completed" : "hr.leave_request.approved",
       entityType: "hr_leave_requests",
       entityId: requestId,
       ip: audit?.ip,

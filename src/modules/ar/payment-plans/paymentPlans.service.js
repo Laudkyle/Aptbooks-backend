@@ -45,20 +45,17 @@ async function getPlan({ orgId, id }) {
 
 async function createPlan({ orgId, actorUserId, payload }) {
   const schedule = buildSchedule(payload);
-  return withTransaction(async (client) => {
-    const created = await repo.createPlan({ orgId, actorUserId, payload, client });
-    await repo.insertInstallments({ orgId, planId: created.id, schedule, client });
-    return repo.getPlan({ orgId, id: created.id, client });
-  });
+  return withTransaction(async (client) => repo.createPlan({ orgId, actorUserId, payload, installments: schedule, client }));
 }
 
 async function cancelPlan({ orgId, id, actorUserId }) {
-  return withTransaction(async (client) => repo.setStatus({ orgId, id, status: 'cancelled', actorUserId, client }));
+  return withTransaction(async (client) => repo.cancelPlan({ orgId, id, actorUserId, client }));
 }
 
-async function markInstallmentPaid({ orgId, planId, installmentId, actorUserId, settlement_ref }) {
+async function markInstallmentPaid({ orgId, planId, installmentId, settlement_ref }) {
   return withTransaction(async (client) => {
-    await repo.markInstallmentPaid({ orgId, planId, installmentId, actorUserId, settlement_ref, client });
+    await repo.markInstallmentPaid({ orgId, planId, installmentId, settlement_ref, client });
+    await repo.completePlanWhenSettled({ orgId, planId, client });
     return repo.getPlan({ orgId, id: planId, client });
   });
 }

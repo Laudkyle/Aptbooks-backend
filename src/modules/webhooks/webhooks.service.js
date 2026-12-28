@@ -276,13 +276,13 @@ async function dispatchPending({ limit = 50, orgId = null }) {
     let remaining = safeLimit;
     for (const organization of organizations) {
       if (remaining <= 0) break;
-      const tenantResults = await runWithTenant(organization.id, () =>
+      const { results: tenantResults } = await runWithTenant(organization.id, () =>
         dispatchPending({ limit: remaining, orgId: organization.id })
       );
       combined.push(...tenantResults);
       remaining = Math.max(0, remaining - tenantResults.length);
     }
-    return combined;
+    return { processed: combined.length, results: combined };
   }
 
   const events = await claimPending({ limit: safeLimit, orgId });

@@ -180,7 +180,7 @@ async function updateDraftVendorPayment({ orgId, actorUserId, id, payload }) {
     const { rows } = await client.query(`SELECT * FROM vendor_payments WHERE organization_id=$1 AND id=$2 FOR UPDATE`, [orgId, id]);
     if (!rows.length) throw new AppError(404, "Vendor payment not found");
     const before = rows[0];
-    if (before.status !== 'draft') throw new AppError(409, "Only draft vendor payments can be edited");
+    if (!['draft', 'rejected'].includes(before.status)) throw new AppError(409, "Only draft or rejected vendor payments can be edited");
     const { accountId: paymentAccountId } = await resolvePaymentAccount({
       orgId, paymentMethodId: payload.paymentMethodId, cashAccountId: payload.cashAccountId, client
     });
@@ -456,6 +456,7 @@ async function submitVendorPaymentForApproval({ orgId, actorUserId, id }) {
     const { rows } = await client.query(`SELECT * FROM vendor_payments WHERE organization_id=$1 AND id=$2 FOR UPDATE`, [orgId, id]);
     if (!rows.length) throw new AppError(404, "Vendor payment not found");
     const vp = rows[0];
+    if (!["draft", "rejected"].includes(vp.status)) throw new AppError(409, "Only draft or rejected vendor payments can be submitted");
     const allocations = await repo.getAllocations(id);
 
     const doc = await documentableSvc.submitEntityForApproval({
@@ -484,8 +485,7 @@ async function submitVendorPaymentForApproval({ orgId, actorUserId, id }) {
         await client.query(`UPDATE vendor_payments SET workflow_document_id=$3, updated_at=NOW() WHERE organization_id=$1 AND id=$2`, [orgId, id, workflowDocumentId]);
       }
     });
-
-    await client.query(`UPDATE vendor_payments SET status='submitted', submitted_at=NOW(), submitted_by=$3, updated_at=NOW() WHERE organization_id=$1 AND id=$2`, [orgId, id, actorUserId]);
+    await client.query(`UPDATE vendor_payments SET status='submitted', submitted_at=NOW(), submitted_by=$3, approved_at=NULL, approved_by=NULL, rejected_at=NULL, rejected_by=NULL, rejection_reason=NULL, updated_at=NOW() WHERE organization_id=$1 AND id=$2`, [orgId, id, actorUserId]);
     await client.query("COMMIT");
     return doc;
   } catch (e) {
@@ -503,6 +503,7 @@ async function approveVendorPaymentWorkflow({ orgId, actorUserId, id, comment })
     const { rows } = await client.query(`SELECT * FROM vendor_payments WHERE organization_id=$1 AND id=$2 FOR UPDATE`, [orgId, id]);
     if (!rows.length) throw new AppError(404, "Vendor payment not found");
     const vp = rows[0];
+    if (vp.status !== "submitted") throw new AppError(409, "Only submitted vendor payments can be approved");
     if (!vp.workflow_document_id) throw new AppError(409, "Vendor payment has no workflow document");
 
     const approved = await documentableSvc.approveEntityDocument({
@@ -515,9 +516,7 @@ async function approveVendorPaymentWorkflow({ orgId, actorUserId, id, comment })
       client
     });
 
-    if (approved?.next) {
-      await client.query(`UPDATE vendor_payments SET status='submitted', updated_at=NOW() WHERE organization_id=$1 AND id=$2`, [orgId, id]);
-    } else {
+    if (!approved?.next) {
       await client.query(`UPDATE vendor_payments SET status='approved', approved_at=NOW(), approved_by=$3, updated_at=NOW() WHERE organization_id=$1 AND id=$2`, [orgId, id, actorUserId]);
     }
     await client.query("COMMIT");
@@ -537,6 +536,7 @@ async function rejectVendorPaymentWorkflow({ orgId, actorUserId, id, comment }) 
     const { rows } = await client.query(`SELECT * FROM vendor_payments WHERE organization_id=$1 AND id=$2 FOR UPDATE`, [orgId, id]);
     if (!rows.length) throw new AppError(404, "Vendor payment not found");
     const vp = rows[0];
+    if (vp.status !== "submitted") throw new AppError(409, "Only submitted vendor payments can be rejected");
     if (!vp.workflow_document_id) throw new AppError(409, "Vendor payment has no workflow document");
 
     const rejected = await documentableSvc.rejectEntityDocument({

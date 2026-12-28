@@ -1,6 +1,6 @@
 const router = require("express").Router();
 const { authRequired } = require("../../../middleware/auth.middleware");
-const { requirePermission } = require("../../../middleware/permission.middleware");
+const { requirePermission, requireLookupPermission } = require("../../../middleware/permission.middleware");
 const { validate } = require("../../../shared/validators/validate");
 const { AppError } = require("../../../shared/errors/AppError");
 const { writeAudit } = require("../../../core/foundation/audit-logs/audit.service");
@@ -47,7 +47,7 @@ router.post("/", requirePermission("partners.manage"), async (req, res, next) =>
   }
 });
 
-router.get("/", requirePermission("partners.read"), async (req, res, next) => {
+router.get("/", requireLookupPermission("partners.read"), async (req, res, next) => {
   try {
     const orgId = req.user.organization_id;
     const query = validate(listPartnersQuerySchema, req.query);

@@ -2004,7 +2004,7 @@ async function submitModelChangeRequest({ orgId, actorUserId, changeId, comment,
     });
     const { rows } = await client.query(
       `UPDATE ifrs9_model_change_requests
-       SET status='submitted', submitted_at=NOW(), submitted_by=$3, updated_by=$3, updated_at=NOW(), workflow_document_id=COALESCE(workflow_document_id,$4)
+       SET status='submitted', submitted_at=NOW(), submitted_by=$3, updated_by=$3, updated_at=NOW(), workflow_document_id=$4
        WHERE organization_id=$1 AND id=$2
        RETURNING *`,
       [orgId, change.id, actorUserId, submittedDoc.id]
@@ -2025,13 +2025,13 @@ async function approveModelChangeRequest({ orgId, actorUserId, changeId, comment
     const change = await getModelChangeOrThrow(client, orgId, changeId);
     if (change.status !== 'submitted') throw new AppError(409, 'Only submitted requests can be approved');
     if (!change.workflow_document_id) throw new AppError(409, 'Model change request has no workflow document');
-    await documentableSvc.approveEntityDocument({ orgId, actorUserId, entityType: 'ifrs9_model_change', workflowDocumentId: change.workflow_document_id, creatorUserId: change.created_by, comment, client });
+    const approval = await documentableSvc.approveEntityDocument({ orgId, actorUserId, entityType: 'ifrs9_model_change', workflowDocumentId: change.workflow_document_id, creatorUserId: change.created_by, comment, client });
     const { rows } = await client.query(
       `UPDATE ifrs9_model_change_requests
-       SET status='approved', approved_at=NOW(), approved_by=$3, updated_by=$3, updated_at=NOW()
+       SET status=CASE WHEN $4 THEN status ELSE 'approved' END, approved_at=CASE WHEN $4 THEN NULL ELSE NOW() END, approved_by=CASE WHEN $4 THEN NULL ELSE $3::uuid END, updated_by=$3, updated_at=NOW()
        WHERE organization_id=$1 AND id=$2
        RETURNING *`,
-      [orgId, change.id, actorUserId]
+      [orgId, change.id, actorUserId, Boolean(approval?.next)]
     );
     await safeWriteAudit({ organizationId: orgId, actorUserId, action: 'ifrs9.model_change.approve', entityType: 'ifrs9_model_change', entityId: change.id, ip: audit.ip, userAgent: audit.userAgent, after: rows[0], client });
     await client.query('COMMIT');

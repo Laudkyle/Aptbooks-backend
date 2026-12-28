@@ -13,8 +13,8 @@ async function getCurrentBalances(orgId, bankAccountIds = null, client = pool) {
             COALESCE(SUM(CASE WHEN je.status='posted' AND COALESCE(jel.currency_code, ba.currency_code)=ba.currency_code
                               THEN COALESCE(jel.debit,0)-COALESCE(jel.credit,0) ELSE 0 END),0) AS current_balance
        FROM bank_accounts ba
-       LEFT JOIN journal_entry_lines jel ON jel.organization_id=ba.organization_id AND jel.account_id=ba.gl_account_id
-       LEFT JOIN journal_entries je ON je.organization_id=jel.organization_id AND je.id=jel.journal_entry_id
+       LEFT JOIN journal_entry_lines jel ON jel.account_id=ba.gl_account_id
+       LEFT JOIN journal_entries je ON je.organization_id=ba.organization_id AND je.id=jel.journal_entry_id
       WHERE ba.organization_id=$1 AND ba.is_active=true ${accountFilter}
       GROUP BY ba.id, ba.code, ba.name, ba.currency_code, ba.minimum_balance, ba.overdraft_limit
       ORDER BY ba.code`,

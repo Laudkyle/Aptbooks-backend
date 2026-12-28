@@ -45,9 +45,15 @@ async function upsertSettings({ orgId, payload, client }) {
 
 async function listWriteoffs({ orgId, status, client }) {
   const { rows } = await client.query(
-    `SELECT w.*, rc.code AS reason_code
+    `SELECT w.*, rc.code AS reason_code,
+            COALESCE(inv.invoice_no, bl.bill_no) AS document_no,
+            COALESCE(inv.currency_code, bl.currency_code) AS currency_code,
+            p.name AS partner_name
        FROM writeoffs w
        LEFT JOIN writeoff_reason_codes rc ON rc.id=w.reason_code_id
+       LEFT JOIN invoices inv ON w.entity_type='invoice' AND inv.id=w.entity_id AND inv.organization_id=w.organization_id
+       LEFT JOIN bills bl ON w.entity_type='bill' AND bl.id=w.entity_id AND bl.organization_id=w.organization_id
+       LEFT JOIN business_partners p ON p.id=w.partner_id AND p.organization_id=w.organization_id
       WHERE w.organization_id=$1 AND ($2::text IS NULL OR w.status=$2)
       ORDER BY w.created_at DESC, w.id DESC`,
     [orgId, status||null]
@@ -57,15 +63,21 @@ async function listWriteoffs({ orgId, status, client }) {
 
 async function getWriteoff({ orgId, id, client }) {
   const { rows } = await client.query(
-    `SELECT w.*, rc.code AS reason_code
+    `SELECT w.*, rc.code AS reason_code,
+            COALESCE(inv.invoice_no, bl.bill_no) AS document_no,
+            COALESCE(inv.currency_code, bl.currency_code) AS currency_code,
+            p.name AS partner_name
        FROM writeoffs w
        LEFT JOIN writeoff_reason_codes rc ON rc.id=w.reason_code_id
+       LEFT JOIN invoices inv ON w.entity_type='invoice' AND inv.id=w.entity_id AND inv.organization_id=w.organization_id
+       LEFT JOIN bills bl ON w.entity_type='bill' AND bl.id=w.entity_id AND bl.organization_id=w.organization_id
+       LEFT JOIN business_partners p ON p.id=w.partner_id AND p.organization_id=w.organization_id
       WHERE w.organization_id=$1 AND w.id=$2`,
     [orgId, id]
   );
   if (!rows.length) throw new AppError(404,'Write-off not found');
   const actions = await client.query(
-    `SELECT * FROM writeoff_actions WHERE organization_id=$1 AND writeoff_id=$2 ORDER BY id ASC`,
+    `SELECT * FROM writeoff_actions WHERE organization_id=$1 AND writeoff_id=$2 ORDER BY created_at ASC, id ASC`,
     [orgId, id]
   );
   return { ...rows[0], actions: actions.rows };
@@ -108,14 +120,51 @@ async function transitionStatus({ orgId, id, fromStatuses, toStatus, actorUserId
   return rows[0];
 }
 
-async function recordPosting({ orgId, id, journalId, client }) {
+async function setWorkflowDocument({ orgId, id, workflowDocumentId, client }) {
+  await client.query(
+    `UPDATE writeoffs SET workflow_document_id=$3, updated_at=NOW() WHERE organization_id=$1 AND id=$2`,
+    [orgId, id, workflowDocumentId]
+  );
+}
+
+async function recordPosting({ orgId, id, journalId, actorUserId, client }) {
   const { rows } = await client.query(
-    `UPDATE writeoffs SET journal_id=$3, status='posted', posted_at=NOW(), updated_at=NOW()
+    `UPDATE writeoffs SET posted_journal_id=$3, status='posted', updated_at=NOW()
       WHERE organization_id=$1 AND id=$2 AND status='approved'
-      RETURNING *`,
+      RETURNING id`,
     [orgId, id, journalId]
   );
-  if (!rows.length) throw new AppError(400,'Write-off not approved');
+  if (!rows.length) throw new AppError(400, 'Write-off not approved');
+  await client.query(
+    `INSERT INTO writeoff_actions (organization_id, writeoff_id, action_type, payload, actor_user_id)
+     VALUES ($1,$2,'posted',$3,$4)`,
+    [orgId, id, { journal_id: journalId }, actorUserId]
+  );
+}
+
+const TARGETS = {
+  invoice: {
+    sql: `SELECT i.id, i.invoice_no AS entity_no, i.customer_id AS partner_id, COALESCE(oi.outstanding, 0) AS outstanding
+            FROM invoices i
+            LEFT JOIN reporting_ar_open_items oi ON oi.organization_id=i.organization_id AND oi.invoice_id=i.id
+           WHERE i.organization_id=$1 AND i.id=$2`,
+    lock: 'SELECT id FROM invoices WHERE organization_id=$1 AND id=$2 FOR UPDATE'
+  },
+  bill: {
+    sql: `SELECT b.id, b.bill_no AS entity_no, b.vendor_id AS partner_id, COALESCE(oi.outstanding, 0) AS outstanding
+            FROM bills b
+            LEFT JOIN reporting_ap_open_items oi ON oi.organization_id=b.organization_id AND oi.bill_id=b.id
+           WHERE b.organization_id=$1 AND b.id=$2`,
+    lock: 'SELECT id FROM bills WHERE organization_id=$1 AND id=$2 FOR UPDATE'
+  }
+};
+
+async function getTarget({ orgId, entityType, entityId, forUpdate = false, client }) {
+  const target = TARGETS[entityType];
+  if (!target) throw new AppError(400, 'Write-offs apply to an invoice or a bill');
+  if (forUpdate) await client.query(target.lock, [orgId, entityId]);
+  const { rows } = await client.query(target.sql, [orgId, entityId]);
+  if (!rows.length) throw new AppError(404, `${entityType === 'bill' ? 'Bill' : 'Invoice'} not found`);
   return rows[0];
 }
 
@@ -129,5 +178,7 @@ module.exports = {
   getWriteoff,
   createDraft,
   transitionStatus,
-  recordPosting
+  setWorkflowDocument,
+  recordPosting,
+  getTarget
 };

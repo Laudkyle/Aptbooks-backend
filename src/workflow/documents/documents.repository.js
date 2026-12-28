@@ -140,6 +140,21 @@ async function setDocumentState({ orgId, documentId, stateCode, client = null })
   return r.rows[0] || null;
 }
 
+async function reopenRejectedDocument({ orgId, documentId, client = null }) {
+  const r = await q(client).query(
+    `
+    WITH reopened AS (
+      UPDATE documents SET workflow_state_code='DRAFT', updated_at=NOW()
+      WHERE organization_id=$1 AND id=$2 AND workflow_state_code='REJECTED'
+      RETURNING id
+    )
+    DELETE FROM document_approvals WHERE document_id IN (SELECT id FROM reopened)
+    `,
+    [orgId, documentId]
+  );
+  return r.rowCount;
+}
+
 async function listApprovalLevelUsers({ orgId, levelId, client = null }) {
   const r = await q(client).query(
     `
@@ -518,6 +533,7 @@ module.exports = {
   listGlobalApprovalLadder,
   getVersion,
   setDocumentState,
+  reopenRejectedDocument,
   listApprovalLadderForDocumentType,
   createApprovals,
   getCurrentPendingApproval,

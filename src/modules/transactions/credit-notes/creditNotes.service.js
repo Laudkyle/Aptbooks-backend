@@ -66,17 +66,20 @@ async function getCreditNoteBalances({ orgId, creditNoteId, client }) {
   const { rows } = await db.query(
     `SELECT
         cn.total,
+        COALESCE((SELECT SUM(td.tax_amount) FROM credit_note_line_tax_details td JOIN credit_note_lines tl ON tl.id = td.line_id WHERE tl.credit_note_id = cn.id AND UPPER(td.tax_type) = 'WITHHOLDING'), 0) AS withholding,
         COALESCE(SUM(cna.amount_applied),0) AS applied
      FROM credit_notes cn
      LEFT JOIN credit_note_applications cna ON cna.credit_note_id = cn.id AND cna.organization_id=cn.organization_id
      WHERE cn.organization_id=$1 AND cn.id=$2
-     GROUP BY cn.total`,
+     GROUP BY cn.id, cn.total`,
     [orgId, creditNoteId]
   );
   if (!rows.length) throw new AppError(404, "Credit note not found");
   const total = Number(rows[0].total || 0);
   const applied = Number(rows[0].applied || 0);
-  const remaining = Number((total - applied).toFixed(2));
+  // Withholding on the note reverses through its own ledger account, so only the
+  // net amount can be applied to the partner balance.
+  const remaining = Number((total - Number(rows[0].withholding || 0) - applied).toFixed(2));
   return { total, total_amount: total, applied, applied_amount: applied, remaining, remaining_amount: remaining };
 }
 
@@ -96,7 +99,7 @@ async function getInvoiceOpenBalance({ orgId, invoiceId, client }) {
       WHERE cna.organization_id=$1 AND cn.status='issued'
       GROUP BY cna.invoice_id
     )
-    SELECT inv.total,
+    SELECT COALESCE(inv.net_settlement_total, inv.total) AS total,
            COALESCE(ralloc.allocated,0) AS receipts_allocated,
            COALESCE(cnalloc.applied,0) AS credit_applied
       FROM invoices inv
@@ -148,7 +151,7 @@ async function updateDraftCreditNote({ orgId, actorUserId, id, payload }) {
     const { rows } = await client.query(`SELECT * FROM credit_notes WHERE organization_id=$1 AND id=$2 FOR UPDATE`, [orgId, id]);
     if (!rows.length) throw new AppError(404, "Credit Note not found");
     const before = rows[0];
-    if (before.status !== 'draft') throw new AppError(409, "Only draft credit notes can be edited");
+    if (!['draft', 'rejected'].includes(before.status)) throw new AppError(409, "Only draft or rejected credit notes can be edited");
 
     const totals = await calcTotals({ client, orgId, lines: payload.lines, payload });
     const { rows: updatedRows } = await client.query(
@@ -243,6 +246,7 @@ async function submitCreditNoteForApproval({ orgId, actorUserId, id }) {
   return withTransaction(async (client) => {
     const docEntity = await repo.getById({ orgId, id, client });
     if (!docEntity) throw new AppError(404, "Credit note not found");
+    if (!["draft", "rejected"].includes(docEntity.status)) throw new AppError(409, "Only draft or rejected credit notes can be submitted");
     const lines = await repo.getLines({ id, client });
     const taxMap = await loadLineTaxDetails({ client, tableName: 'credit_note_line_tax_details', lineIds: lines.map((l) => l.id) });
     const applications = await repo.getApplications ? await repo.getApplications({ orgId, id, client }) : [];
@@ -276,7 +280,7 @@ async function submitCreditNoteForApproval({ orgId, actorUserId, id }) {
       }
     });
 
-    const { rows } = await client.query(`UPDATE credit_notes SET status='draft', submitted_at=NOW(), submitted_by=$3, approved_at=NULL, approved_by=NULL, rejected_at=NULL, rejected_by=NULL, rejection_reason=NULL, updated_at=NOW() WHERE organization_id=$1 AND id=$2 RETURNING *`, [orgId, id, actorUserId]);
+    const { rows } = await client.query(`UPDATE credit_notes SET status='submitted', submitted_at=NOW(), submitted_by=$3, approved_at=NULL, approved_by=NULL, rejected_at=NULL, rejected_by=NULL, rejection_reason=NULL, updated_at=NOW() WHERE organization_id=$1 AND id=$2 RETURNING *`, [orgId, id, actorUserId]);
     return rows[0];
   });
 }
@@ -285,6 +289,8 @@ async function approveCreditNoteWorkflow({ orgId, actorUserId, id, comment }) {
   return withTransaction(async (client) => {
     const docEntity = await repo.getById({ orgId, id, client });
     if (!docEntity) throw new AppError(404, "Credit note not found");
+    // Notes submitted before the status fix still carry "draft".
+    if (!["submitted", "draft"].includes(docEntity.status)) throw new AppError(409, "Only submitted credit notes can be approved");
     if (!docEntity.workflow_document_id) throw new AppError(409, "Credit note has no workflow document");
 
     const approved = await documentableSvc.approveEntityDocument({
@@ -311,6 +317,8 @@ async function rejectCreditNoteWorkflow({ orgId, actorUserId, id, comment }) {
   return withTransaction(async (client) => {
     const docEntity = await repo.getById({ orgId, id, client });
     if (!docEntity) throw new AppError(404, "Credit note not found");
+    // Notes submitted before the status fix still carry "draft".
+    if (!["submitted", "draft"].includes(docEntity.status)) throw new AppError(409, "Only submitted credit notes can be rejected");
     if (!docEntity.workflow_document_id) throw new AppError(409, "Credit note has no workflow document");
 
     const rejected = await documentableSvc.rejectEntityDocument({
@@ -356,7 +364,7 @@ async function issueCreditNote({ orgId, actorUserId, id }) {
 
     const postingLines = lines.map((l) => ({ ...l, taxDetails: taxMap.get(l.id) || [] }));
     const { summarizeLineTaxDetails } = require("../../../shared/tax/posting");
-    const taxSummary = summarizeLineTaxDetails(postingLines);
+    const taxSummary = summarizeLineTaxDetails(postingLines, { side: 'sale' });
 
     const revenueMap = new Map();
     for (const l of postingLines) {

@@ -342,11 +342,11 @@ const MODULE_REGISTRY = [
   },
   {
     module: "reporting.analytics",
-    required: ["reporting_packages", "reporting_package_items", "analytics_snapshots"]
+    required: ["reporting_packages", "reporting_package_items", "kpi_definitions", "kpi_values"]
   },
   {
     module: "reporting.allocations",
-    required: ["allocation_sets", "allocation_rules", "allocation_runs"]
+    required: ["allocation_bases", "allocation_rules", "cost_allocations", "cost_allocation_lines"]
   },
   {
     module: "reporting.dimensions",

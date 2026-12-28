@@ -1,7 +1,7 @@
 const router = require("express").Router();
 const { authRequired } = require("../../../middleware/auth.middleware");
 const { idempotency } = require("../../../middleware/idempotency.middleware");
-const { requirePermission } = require("../../../middleware/permission.middleware");
+const { requirePermission, requireLookupPermission } = require("../../../middleware/permission.middleware");
 const { validate } = require("../../../shared/validators/validate");
 const { createPeriodSchema } = require("../../../shared/validators/accounting.validators");
 const { AppError } = require("../../../shared/errors/AppError");
@@ -43,7 +43,7 @@ router.post("/", requirePermission("accounting.period.manage"), async (req, res,
 });
 
 // Read-only listing should not require manage permission
-router.get("/", requirePermission("accounting.period.read"), async (req, res, next) => {
+router.get("/", requireLookupPermission("accounting.period.read"), async (req, res, next) => {
   try {
     const orgId = req.user.organization_id;
     const { fiscalYear, status } = req.query;
@@ -61,7 +61,7 @@ router.get("/", requirePermission("accounting.period.read"), async (req, res, ne
 });
 
 // Explicit current period API
-router.get("/current", requirePermission("accounting.period.read"), async (req, res, next) => {
+router.get("/current", requireLookupPermission("accounting.period.read"), async (req, res, next) => {
   try {
     const orgId = req.user.organization_id;
     const out = await periodAPI.getCurrentPeriod({ orgId });

@@ -1,6 +1,6 @@
 const { createModuleBodyContract } = require("../../../shared/http/requestValidation");
 const router = require("express").Router();
-router.use(createModuleBodyContract(['comment', 'countDate', 'lines', 'memo', 'periodId', 'reference', 'txnDate', 'warehouseId']));
+router.use(createModuleBodyContract(['comment', 'countDate', 'lines', 'memo', 'periodId', 'reason', 'reference', 'txnDate', 'warehouseId']));
 const { authRequired } = require("../../../middleware/auth.middleware");
 const { requirePermission } = require("../../../middleware/permission.middleware");
 const { idempotency } = require("../../../middleware/idempotency.middleware");
@@ -47,7 +47,7 @@ router.post("/:id/submit", idempotency({ required: true }), requirePermission("i
         type: "approval",
         severity: "info",
         title: "Stock count submitted for approval",
-        body: `A stock count has been submitted and is awaiting approval. (Stock Count ID: ${req.params.id})`,
+        body: 'A stock count has been submitted and is awaiting approval.',
         entityType: "inventory_stock_counts",
         entityId: req.params.id
       }
@@ -65,7 +65,7 @@ router.post("/:id/approve", idempotency({ required: true }), requirePermission("
 
 router.post("/:id/reject", idempotency({ required: true }), requirePermission("inventory.transactions.approve"), async (req, res, next) => {
   try {
-    res.json(await svc.rejectStockCountWorkflow({ orgId: req.user.organization_id, actorUserId: req.user.id, id: req.params.id, comment: req.body?.comment }));
+    res.json(await svc.rejectStockCountWorkflow({ orgId: req.user.organization_id, actorUserId: req.user.id, id: req.params.id, comment: req.body?.comment || req.body?.reason }));
   } catch (e) { next(e); }
 });
 

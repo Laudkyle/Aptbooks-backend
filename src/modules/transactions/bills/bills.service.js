@@ -210,7 +210,7 @@ async function updateDraftBill({ orgId, actorUserId, billId, payload }) {
     );
     if (!rows.length) throw new AppError(404, "Bill not found");
     const before = rows[0];
-    if (before.status !== 'draft') throw new AppError(409, "Only draft bills can be edited");
+    if (!['draft', 'rejected'].includes(before.status)) throw new AppError(409, "Only draft or rejected bills can be edited");
 
     const { computed, subtotal, taxTotal, withholdingTotal, netSettlementTotal, total } = await prepareBillLines({
       client, orgId, payload, lines: payload.lines
@@ -332,7 +332,7 @@ async function issueBill({ orgId, actorUserId, billId }) {
 
     const taxMap = await loadLineTaxDetails({ client, tableName: "bill_line_tax_details", lineIds: lines.map((l) => l.id) });
     const postingLines = lines.map((l) => ({ ...l, taxDetails: taxMap.get(l.id) || [] }));
-    const taxSummary = summarizeLineTaxDetails(postingLines);
+    const taxSummary = summarizeLineTaxDetails(postingLines, { side: 'purchase' });
     const exactTaxSummary = taxSummary.exact;
     const expenseMap = new Map();
     for (const l of postingLines) {
@@ -496,9 +496,10 @@ async function submitBillForApproval({ orgId, actorUserId, billId }) {
 
 async function approveBillWorkflow({ orgId, actorUserId, billId, comment }) {
   return withTransaction(async (client) => {
-    const { rows } = await client.query(`SELECT id, workflow_document_id, created_by FROM bills WHERE organization_id=$1 AND id=$2 FOR UPDATE`, [orgId, billId]);
+    const { rows } = await client.query(`SELECT id, status, workflow_document_id, created_by FROM bills WHERE organization_id=$1 AND id=$2 FOR UPDATE`, [orgId, billId]);
     if (!rows.length) throw new AppError(404, 'Bill not found');
     const bill = rows[0];
+    if (bill.status !== "submitted") throw new AppError(409, "Only submitted bills can be approved");
     if (!bill.workflow_document_id) throw new AppError(409, 'Bill has no workflow document');
 
     const result = await documentableSvc.approveEntityDocument({
@@ -523,9 +524,10 @@ async function approveBillWorkflow({ orgId, actorUserId, billId, comment }) {
 
 async function rejectBillWorkflow({ orgId, actorUserId, billId, comment }) {
   return withTransaction(async (client) => {
-    const { rows } = await client.query(`SELECT id, workflow_document_id, created_by FROM bills WHERE organization_id=$1 AND id=$2 FOR UPDATE`, [orgId, billId]);
+    const { rows } = await client.query(`SELECT id, status, workflow_document_id, created_by FROM bills WHERE organization_id=$1 AND id=$2 FOR UPDATE`, [orgId, billId]);
     if (!rows.length) throw new AppError(404, 'Bill not found');
     const bill = rows[0];
+    if (bill.status !== "submitted") throw new AppError(409, "Only submitted bills can be rejected");
     if (!bill.workflow_document_id) throw new AppError(409, 'Bill has no workflow document');
 
     await documentableSvc.rejectEntityDocument({

@@ -180,7 +180,7 @@ async function updateDraftCustomerReceipt({ orgId, actorUserId, id, payload }) {
     const { rows } = await client.query(`SELECT * FROM customer_receipts WHERE organization_id=$1 AND id=$2 FOR UPDATE`, [orgId, id]);
     if (!rows.length) throw new AppError(404, "Customer receipt not found");
     const before = rows[0];
-    if (before.status !== 'draft') throw new AppError(409, "Only draft customer receipts can be edited");
+    if (!['draft', 'rejected'].includes(before.status)) throw new AppError(409, "Only draft or rejected customer receipts can be edited");
     const { accountId: paymentAccountId } = await resolvePaymentAccount({
       orgId, paymentMethodId: payload.paymentMethodId, cashAccountId: payload.cashAccountId, client
     });
@@ -459,6 +459,7 @@ async function submitCustomerReceiptForApproval({ orgId, actorUserId, id }) {
     const { rows } = await client.query(`SELECT * FROM customer_receipts WHERE organization_id=$1 AND id=$2 FOR UPDATE`, [orgId, id]);
     if (!rows.length) throw new AppError(404, "Customer receipt not found");
     const cr = rows[0];
+    if (!["draft", "rejected"].includes(cr.status)) throw new AppError(409, "Only draft or rejected customer receipts can be submitted");
     const allocations = await repo.getAllocations(id);
 
     const doc = await documentableSvc.submitEntityForApproval({
@@ -488,7 +489,7 @@ async function submitCustomerReceiptForApproval({ orgId, actorUserId, id }) {
       }
     });
 
-    await client.query(`UPDATE customer_receipts SET status='submitted', submitted_at=NOW(), submitted_by=$3, updated_at=NOW() WHERE organization_id=$1 AND id=$2`, [orgId, id, actorUserId]);
+    await client.query(`UPDATE customer_receipts SET status='submitted', submitted_at=NOW(), submitted_by=$3, approved_at=NULL, approved_by=NULL, rejected_at=NULL, rejected_by=NULL, rejection_reason=NULL, updated_at=NOW() WHERE organization_id=$1 AND id=$2`, [orgId, id, actorUserId]);
     await client.query("COMMIT");
     return doc;
   } catch (e) {
@@ -506,6 +507,7 @@ async function approveCustomerReceiptWorkflow({ orgId, actorUserId, id, comment 
     const { rows } = await client.query(`SELECT * FROM customer_receipts WHERE organization_id=$1 AND id=$2 FOR UPDATE`, [orgId, id]);
     if (!rows.length) throw new AppError(404, "Customer receipt not found");
     const cr = rows[0];
+    if (cr.status !== "submitted") throw new AppError(409, "Only submitted customer receipts can be approved");
     if (!cr.workflow_document_id) throw new AppError(409, "Customer receipt has no workflow document");
 
     const approved = await documentableSvc.approveEntityDocument({
@@ -540,6 +542,7 @@ async function rejectCustomerReceiptWorkflow({ orgId, actorUserId, id, comment }
     const { rows } = await client.query(`SELECT * FROM customer_receipts WHERE organization_id=$1 AND id=$2 FOR UPDATE`, [orgId, id]);
     if (!rows.length) throw new AppError(404, "Customer receipt not found");
     const cr = rows[0];
+    if (cr.status !== "submitted") throw new AppError(409, "Only submitted customer receipts can be rejected");
     if (!cr.workflow_document_id) throw new AppError(409, "Customer receipt has no workflow document");
 
     const rejected = await documentableSvc.rejectEntityDocument({

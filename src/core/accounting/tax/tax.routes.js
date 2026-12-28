@@ -1,7 +1,7 @@
 const express = require("express");
 
 const { authRequired } = require("../../../middleware/auth.middleware");
-const { requirePermission } = require("../../../middleware/permission.middleware");
+const { requirePermission, requireLookupPermission } = require("../../../middleware/permission.middleware");
 const workspaceRoutes = require("./tax-workspace.routes");
 const setupRoutes = require("./tax-setup.routes");
 const complianceRoutes = require("./tax-compliance.routes");
@@ -14,7 +14,18 @@ router.use(authRequired);
 // The workspace summary is readable by either the general tax reader or the
 // dedicated Ghana-readiness role. Remaining tax APIs retain tax.read.
 router.use(workspaceRoutes);
-router.use(requirePermission("tax.read"));
+
+// Document forms choose from these lists, so they are open to the people who
+// fill in those forms; everything else needs tax.read.
+const LOOKUP_PATHS = new Set(["/codes", "/jurisdictions", "/catalog-profiles"]);
+const taxRead = requirePermission("tax.read");
+const taxLookup = requireLookupPermission("tax.read");
+function taxGuard(req, res, next) {
+  const isLookup = req.method === "GET" && LOOKUP_PATHS.has(req.path);
+  return (isLookup ? taxLookup : taxRead)(req, res, next);
+}
+taxGuard.permissionCodes = taxRead.permissionCodes; // read when the API description is generated
+router.use(taxGuard);
 router.use(setupRoutes);
 router.use(complianceRoutes);
 router.use(returnsRoutes);

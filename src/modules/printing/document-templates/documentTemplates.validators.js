@@ -5,12 +5,13 @@ const { SUPPORTED_TRANSACTION_ENTITY_TYPES } = require("./constants");
 const jsonObj = z.record(z.string(), z.unknown()).default({});
 
 const createTemplateSchema = z.object({
-  code: z.string().min(2).max(50),
+  code: z.string().min(2).max(50).optional().nullable(),
   name: z.string().min(2).max(120),
   description: z.string().max(500).optional().nullable(),
   baseTemplateKey: z.enum(["classic", "modern", "compact", "corporate"]),
   paperSize: z.enum(["A4", "Letter"]).optional(),
   orientation: z.enum(["portrait", "landscape"]).optional(),
+  isActive: z.boolean().optional(),
   isDefault: z.boolean().optional(),
   layoutConfig: jsonObj.optional(),
   brandingConfig: jsonObj.optional(),

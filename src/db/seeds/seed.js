@@ -89,10 +89,11 @@ async function run() {
     );
     if (covering.length) return covering[0].id;
 
-    // 2) Otherwise, create a long open period for testing (idempotent by code)
-    const code = "2026 Accounting Period";
-    const start = "2026-01-01";
-    const end = "2027-12-31";
+    // 2) Otherwise, create an open period for the current calendar year (idempotent by code)
+    const year = new Date().getFullYear();
+    const code = `${year} Accounting Period`;
+    const start = `${year}-01-01`;
+    const end = `${year}-12-31`;
 
     // Insert (or no-op if already exists)
     await client.query(

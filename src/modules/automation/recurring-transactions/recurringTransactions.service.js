@@ -33,7 +33,7 @@ async function buildPayloadFromTemplate(orgId, def, runDate) {
       memo: tmpl.journal.memo || `Recurring ${def.name}`,
       typeCode: null,
       entryDate,
-      periodId: tmpl.journal.period_id,
+      periodId: await resolvePeriodIdForDate(orgId, entryDate),
       lines: (tmpl.lines || []).map((l) => ({
         accountId: l.account_id,
         debit: l.debit,
@@ -75,6 +75,11 @@ async function update(orgId, id, actorUserId, payload) {
   const updated = await repo.update(orgId, id, actorUserId, payload || {});
   if (!updated) throw new AppError(404, 'Recurring transaction not found');
   return { data: updated };
+}
+
+async function setEnabled(orgId, id, actorUserId, isEnabled) {
+  if (typeof isEnabled !== 'boolean') throw new AppError(400, 'isEnabled must be true or false');
+  return update(orgId, id, actorUserId, { isEnabled });
 }
 
 async function runNow(orgId, actorUserId, id, payload = {}) {
@@ -123,4 +128,4 @@ async function runDueRecurringTransactions({ orgId = null, actorUserId = null, a
   return { message: `Processed ${processed} recurring transaction(s)`, processed };
 }
 
-module.exports = { list, getOne, create, update, runNow, listRuns, runDueRecurringTransactions };
+module.exports = { list, getOne, create, update, setEnabled, runNow, listRuns, runDueRecurringTransactions };

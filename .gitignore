@@ -1,2 +1,5 @@
 .env
 node_modules
+
+# Private keys and certificates
+*.pem

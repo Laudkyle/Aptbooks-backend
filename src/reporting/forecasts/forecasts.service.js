@@ -5,8 +5,7 @@ const { assertMoneyAmount, assertUuid, normalizeStatus } = require("../_util");
 const { validateDimensionJson } = require("../dimensions/dimensions.validator");
 const { parseCsvText } = require("../../shared/utils/csv");
 const { pool } = require("../../db/pool");
-const { withTransaction } = require("../../db/tx");
-const documentableSvc = require("../../workflow/documents/documentable.service");
+const { submitVersion, approveVersion, rejectVersion } = require("./forecastWorkflow.service");
 
 const FORECAST_STATUS = ["draft", "active", "archived"];
 // Forecast versions are "scenarios". We keep lifecycle simple and enforce edit locks.
@@ -24,15 +23,6 @@ function assertEditableWorkflow(version) {
 function assertName(name, field = "name") {
   if (!name || typeof name !== "string" || !name.trim()) throw new AppError(400, `${field} is required`);
 }
-
-async function getForecastVersionSnapshot({ orgId, forecastId, versionId, client = pool }) {
-  const version = await repo.getVersionById({ orgId, id: versionId, forecastId });
-  if (!version) throw new AppError(404, "Forecast version not found");
-  const forecast = await repo.getForecast({ orgId, id: forecastId });
-  const lines = await repo.listLines({ orgId, forecastId, forecastVersionId: versionId });
-  return { version: { ...version, forecast_name: forecast?.name || null }, forecast, lines };
-}
-
 
 // ============================
 // Scenario Management
@@ -216,6 +206,23 @@ async function deleteScenario({ orgId, scenarioId, actorUserId, req }) {
 
 async function getScenariosWithStats({ orgId }) {
   return repo.getScenariosWithStats({ orgId });
+}
+
+async function restoreScenario({ orgId, scenarioId, actorUserId, req }) {
+  assertUuid(scenarioId, "scenarioId");
+  const restored = await repo.restoreScenario({ orgId, scenarioId, updatedByUserId: actorUserId });
+  if (!restored) throw new AppError(404, "Deleted scenario not found");
+  await writeAudit({
+    organizationId: orgId,
+    actorUserId,
+    action: "reporting.scenario.restore",
+    entityType: "scenario",
+    entityId: scenarioId,
+    ip: req?.ip,
+    userAgent: req?.headers?.["user-agent"],
+    after: restored,
+  });
+  return restored;
 }
 
 async function setDefaultScenario({ orgId, scenarioId, actorUserId, req }) {
@@ -444,15 +451,24 @@ async function listForecasts({ orgId, status, limit = 100, offset = 0 }) {
   return repo.listForecasts({ orgId, status: st, limit, offset });
 }
 
-async function createForecast({ orgId, name, currencyCode, status = "draft", actorUserId, req }) {
+function normalizeFiscalYear(value) {
+  if (value === undefined || value === null || value === "") return null;
+  const year = Number(value);
+  if (!Number.isInteger(year) || year < 2000 || year > 2100) throw new AppError(400, "fiscalYear must be between 2000 and 2100");
+  return year;
+}
+
+async function createForecast({ orgId, name, currencyCode, fiscalYear, fiscal_year: fiscalYearSnake, status = "draft", actorUserId, req }) {
   assertName(name);
   if (!currencyCode || typeof currencyCode !== "string") throw new AppError(400, "currencyCode is required");
   const st = normalizeStatus(status, FORECAST_STATUS);
+  const year = normalizeFiscalYear(fiscalYear ?? fiscalYearSnake);
 
   const created = await repo.createForecastWithDefaultVersion({
     orgId,
     name: name.trim(),
     currencyCode: currencyCode.trim().toUpperCase(),
+    fiscalYear: year,
     status: st,
     createdByUserId: actorUserId,
   });
@@ -878,92 +894,6 @@ async function finalizeVersion({ orgId, forecastId, versionId, actorUserId, req 
   return updated;
 }
 
-async function submitVersion({ orgId, forecastId, versionId, actorUserId, req }) {
-  assertUuid(forecastId, "forecastId");
-  assertUuid(versionId, "versionId");
-  const v = await repo.getVersionById({ orgId, id: versionId, forecastId });
-  if (!v) throw new AppError(404, "Forecast version not found");
-  if (v.workflow_status !== "draft" && v.workflow_status !== "rejected") {
-    throw new AppError(409, "Only draft/rejected versions can be submitted");
-  }
-  const updated = await repo.updateVersionWorkflow({
-    orgId,
-    forecastId,
-    versionId,
-    patch: {
-      workflowStatus: "in_review",
-      submittedAt: new Date().toISOString(),
-      submittedByUserId: actorUserId,
-      rejectionReason: null,
-    },
-  });
-  await writeAudit({
-    organizationId: orgId,
-    actorUserId,
-    action: "reporting.forecast.version.submit",
-    entityType: "forecast_version",
-    entityId: versionId,
-    ip: req.ip,
-    userAgent: req.headers["user-agent"],
-    before: v,
-    after: updated,
-  });
-  return updated;
-}
-
-async function approveVersion({ orgId, forecastId, versionId, actorUserId, req }) {
-  const v = await repo.getVersionById({ orgId, id: versionId, forecastId });
-  if (!v) throw new AppError(404, "Forecast version not found");
-  if (v.workflow_status !== "in_review") throw new AppError(409, "Only in_review versions can be approved");
-  const updated = await repo.updateVersionWorkflow({
-    orgId,
-    forecastId,
-    versionId,
-    patch: { workflowStatus: "approved", approvedAt: new Date().toISOString(), approvedByUserId: actorUserId },
-  });
-  await writeAudit({
-    organizationId: orgId,
-    actorUserId,
-    action: "reporting.forecast.version.approve",
-    entityType: "forecast_version",
-    entityId: versionId,
-    ip: req.ip,
-    userAgent: req.headers["user-agent"],
-    before: v,
-    after: updated,
-  });
-  return updated;
-}
-
-async function rejectVersion({ orgId, forecastId, versionId, reason, actorUserId, req }) {
-  const v = await repo.getVersionById({ orgId, id: versionId, forecastId });
-  if (!v) throw new AppError(404, "Forecast version not found");
-  if (v.workflow_status !== "in_review") throw new AppError(409, "Only in_review versions can be rejected");
-  const updated = await repo.updateVersionWorkflow({
-    orgId,
-    forecastId,
-    versionId,
-    patch: {
-      workflowStatus: "rejected",
-      rejectedAt: new Date().toISOString(),
-      rejectedByUserId: actorUserId,
-      rejectionReason: reason || "Rejected",
-    },
-  });
-  await writeAudit({
-    organizationId: orgId,
-    actorUserId,
-    action: "reporting.forecast.version.reject",
-    entityType: "forecast_version",
-    entityId: versionId,
-    ip: req.ip,
-    userAgent: req.headers["user-agent"],
-    before: v,
-    after: updated,
-  });
-  return updated;
-}
-
 async function compareVersions({ orgId, forecastId, baseVersionId, compareVersionId, periodId }) {
   assertUuid(forecastId, "forecastId");
   assertUuid(baseVersionId, "baseVersionId");
@@ -1101,4 +1031,5 @@ module.exports = {
   deleteScenario,
   getScenariosWithStats,
   setDefaultScenario,
+  restoreScenario,
 };

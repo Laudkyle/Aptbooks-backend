@@ -1,6 +1,7 @@
 const { AppError } = require("../../shared/errors/AppError");
 const { pool } = require("../../db/pool");
 const { moneyUnits, moneyStringFromUnits, normalizeMoney, addMoney, moneyNumber } = require("../../shared/utils/financialMath");
+const { getBaseCurrencyCode } = require("../../shared/db/organization");
 
 function assertDate(value, fieldName) {
   if (!value) throw new AppError(400, `${fieldName} is required`);
@@ -64,14 +65,9 @@ function assignBucketLabel(buckets, daysPastDue) {
   // Fallback
   return buckets[buckets.length - 1]?.label || 'CURRENT';
 }
-async function getBaseCurrencyCode(orgId) {
-  const { rows } = await pool.query(`SELECT base_currency_code FROM organizations WHERE id=$1`, [orgId]);
-  return rows[0]?.base_currency_code || "GHS";
-}
-
 async function agedReceivables({ orgId, asOfDate, bucketSetId }) {
   assertDate(asOfDate, "asOfDate");
-  const baseCurrencyCode = await getBaseCurrencyCode(orgId);
+  const baseCurrencyCode = await getBaseCurrencyCode({ orgId });
 
   // Pass bucketSetId as is (can be undefined, null, or a valid ID)
   const { buckets } = await getAgingBuckets({ orgId, bucketSetId });

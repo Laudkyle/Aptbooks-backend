@@ -242,12 +242,13 @@ router.post("/:id/approve", idempotency({ required: true }), requirePermission("
 router.post("/:id/reject", idempotency({ required: true }), requirePermission("accounting.journal.reject"), async (req, res, next) => {
   try {
     const payload = validate(journalRejectSchema, req.body);
-    if (!payload.reason) throw new AppError(400, "reason required");
+    const reason = payload.reason || payload.comment;
+    if (!reason) throw new AppError(400, "reason required");
     const out = await journalAPI.rejectSubmittedJournal({
       orgId: req.user.organization_id,
       journalId: req.params.id,
       actorUserId: req.user.id,
-      reason: payload.reason
+      reason
     });
     res.json(out);
   } catch (e) { next(e); }

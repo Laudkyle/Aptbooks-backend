@@ -50,9 +50,12 @@ test('public payment callback intent access re-enters tenant context for RLS-saf
 
 test('financial statements use Decimal arithmetic and a restricted formula parser', () => {
   const service = read('reporting/financial-statements/financialStatements.service.js');
+  const math = read('reporting/financial-statements/statementMath.js');
   assert.match(service, /require\(["']decimal\.js["']\)/);
-  assert.match(service, /function safeEvalFormula/);
-  assert.doesNotMatch(service, /new Function\s*\(|\bFunction\s*\(/);
-  assert.doesNotMatch(service, /\bNumber\s*\(/);
+  assert.match(math, /function safeEvalFormula/);
+  for (const source of [service, math]) {
+    assert.doesNotMatch(source, /new Function\s*\(|\bFunction\s*\(/);
+    assert.doesNotMatch(source, /\bNumber\s*\(/);
+  }
   assert.match(service, /base_currency_code/);
 });

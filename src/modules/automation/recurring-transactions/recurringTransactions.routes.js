@@ -17,6 +17,9 @@ router.get('/:id', requirePermission('automation.recurring.read'), async (req, r
 router.put('/:id', idempotency({ required: true }), requirePermission('automation.recurring.manage'), async (req, res, next) => {
   try { res.json(await svc.update(req.user.organization_id, req.params.id, req.user.id, req.body)); } catch (e) { next(e); }
 });
+router.post('/:id/toggle', idempotency({ required: true }), requirePermission('automation.recurring.manage'), async (req, res, next) => {
+  try { res.json(await svc.setEnabled(req.user.organization_id, req.params.id, req.user.id, req.body?.isEnabled)); } catch (e) { next(e); }
+});
 router.post('/:id/run', idempotency({ required: true }), requirePermission('automation.recurring.run'), async (req, res, next) => {
   try { res.json(await svc.runNow(req.user.organization_id, req.user.id, req.params.id, req.body)); } catch (e) { next(e); }
 });

@@ -16,7 +16,7 @@ async function getWorkspaceRows(orgId, client = null) {
                      COUNT(*) FILTER (WHERE is_locked) AS closed_reconciliations,
                      COUNT(*) FILTER (WHERE NOT is_locked AND ABS(COALESCE(difference,0))>COALESCE(tolerance_amount,0.01)) AS reconciliation_exceptions
                 FROM bank_reconciliations WHERE organization_id=$1`, [orgId]),
-    db.query(`SELECT bs.id,bs.statement_no,bs.statement_date,bs.status,bs.line_count,bs.control_difference,
+    db.query(`SELECT bs.id,bs.external_statement_id AS statement_no,bs.statement_date,bs.status,bs.line_count,bs.control_difference,
                      ba.code AS bank_code,ba.name AS bank_name,ba.currency_code
                 FROM bank_statements bs JOIN bank_accounts ba ON ba.organization_id=bs.organization_id AND ba.id=bs.bank_account_id
                WHERE bs.organization_id=$1 ORDER BY bs.statement_date DESC,bs.created_at DESC LIMIT 8`, [orgId])

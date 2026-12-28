@@ -22,7 +22,15 @@ async function getActiveCustomerForOrg({ orgId, customerId, client = null }) {
   return p;
 }
 
+async function getActiveVendorForOrg({ orgId, vendorId, client = null }) {
+  const p = await getPartnerForOrg({ orgId, partnerId: vendorId, client });
+  if (p.type !== "vendor") throw new AppError(400, "Partner is not a vendor");
+  if (p.status !== "active") throw new AppError(400, "Vendor is inactive");
+  return p;
+}
+
 module.exports = {
   getPartnerForOrg,
-  getActiveCustomerForOrg
+  getActiveCustomerForOrg,
+  getActiveVendorForOrg
 };

@@ -52,7 +52,7 @@ test('multi-level operational workflows stay submitted until the final approval'
   assert.match(ops, /isFinalApproval \? "approved" : "submitted"/);
   assert.match(ops, /runPostingHookOnApproval && isFinalApproval/);
   assert.match(receipts, /if \(approved\?\.next\)[\s\S]*status='submitted'/);
-  assert.match(payments, /if \(approved\?\.next\)[\s\S]*status='submitted'/);
+  assert.match(payments, /if \(!approved\?\.next\)[\s\S]*status='approved'/);
 });
 
 test('detail enrichment computes gross from taxable base plus non-withholding tax', () => {

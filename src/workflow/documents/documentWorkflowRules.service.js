@@ -31,6 +31,17 @@ async function isOrganizationAdmin({ orgId, userId, client = null }) {
   return rows.length > 0;
 }
 
+/**
+ * Administrators may normally act on their own documents. Setting
+ * WORKFLOW_DISALLOW_SELF_APPROVAL=true takes that away: they then follow the same
+ * rules as everyone else, so another person must approve what they create unless the
+ * organization's workflow settings allow self-approval.
+ */
+async function mayBypassCreatorRules({ orgId, userId, client = null }) {
+  if (String(process.env.WORKFLOW_DISALLOW_SELF_APPROVAL).trim().toLowerCase() === "true") return false;
+  return isOrganizationAdmin({ orgId, userId, client });
+}
+
 function isSameUser(a, b) {
   if (!a || !b) return false;
   return String(a) === String(b);
@@ -116,6 +127,7 @@ module.exports = {
   DEFAULT_RULES,
   getRules,
   isOrganizationAdmin,
+  mayBypassCreatorRules,
   isSameUser,
   assertCanApprove,
   assertCanReject,

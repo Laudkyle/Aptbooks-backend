@@ -2,6 +2,7 @@ const express = require("express");
 const { authRequired } = require("../middleware/auth.middleware");
 const { enforceDimensionAccess } = require("../middleware/dimensionAccess.middleware");
 
+const { deprecatedAlias } = require("../middleware/deprecatedAlias.middleware");
 const router = express.Router();
 
 // All reporting endpoints require authentication.
@@ -32,12 +33,13 @@ router.use("/exports", require("./exports/exports.routes"));
 router.use("/analytics", require("./analytics/analytics.routes"));
 
 // Stage 3: saved report builder, dashboards, management reports
-router.use("/reports", require("./report-builder/reportBuilder.routes"));
 router.use("/saved-reports", require("./report-builder/reportBuilder.routes"));
+router.use("/reports", deprecatedAlias("/reporting/saved-reports"), require("./report-builder/reportBuilder.routes"));
 router.use("/dashboards", require("./dashboards/dashboards.routes"));
 router.use("/management", require("./management/managementReports.routes"));
 
 // Reporting configuration (aging buckets, etc.)
+router.use("/config/cash-flow", require("./config/cashFlowMapping.routes"));
 router.use("/config", require("./config/agingBuckets.routes"));
 
 // Operational visibility (scheduler health KPIs, etc.)

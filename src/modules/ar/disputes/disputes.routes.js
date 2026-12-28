@@ -38,7 +38,7 @@ router.get('/', requirePermission('disputes.read'), async (req,res,next)=>{
 router.get('/:id', requirePermission('disputes.read'), async (req,res,next)=>{
   try {
     const { organization_id: orgId } = req.user;
-    res.json({ data: await svc.getDispute({ orgId, id: Number(req.params.id) }) });
+    res.json({ data: await svc.getDispute({ orgId, id: req.params.id }) });
   } catch(e){ next(e); }
 });
 
@@ -53,7 +53,7 @@ router.post('/:id/actions', requirePermission('disputes.manage'), async (req,res
   try {
     const { organization_id: orgId, id: actorUserId } = req.user;
     const { action_type, payload } = req.body;
-    res.status(201).json({ data: await svc.addAction({ orgId, id: Number(req.params.id), actorUserId, action_type, payload }) });
+    res.status(201).json({ data: await svc.addAction({ orgId, id: req.params.id, actorUserId, action_type, payload }) });
   } catch(e){ next(e); }
 });
 
@@ -61,14 +61,14 @@ router.post('/:id/resolve', requirePermission('disputes.manage'), async (req,res
   try {
     const { organization_id: orgId, id: actorUserId } = req.user;
     const { resolution } = req.body;
-    res.json({ data: await svc.resolveDispute({ orgId, id: Number(req.params.id), actorUserId, resolution }) });
+    res.json({ data: await svc.resolveDispute({ orgId, id: req.params.id, actorUserId, resolution }) });
   } catch(e){ next(e); }
 });
 
 router.post('/:id/void', requirePermission('disputes.manage'), async (req,res,next)=>{
   try {
     const { organization_id: orgId, id: actorUserId } = req.user;
-    res.json({ data: await svc.voidDispute({ orgId, id: Number(req.params.id), actorUserId }) });
+    res.json({ data: await svc.voidDispute({ orgId, id: req.params.id, actorUserId }) });
   } catch(e){ next(e); }
 });
 

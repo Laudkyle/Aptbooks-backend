@@ -112,13 +112,14 @@ async function approveRunWorkflow({ orgId, actorUserId, runId, comment }) {
   return withTransaction(async (client) => {
     const run = await getRun({ orgId, runId });
     if (!run) throw new AppError(404, "Payroll run not found");
-    if (run.status !== "submitted") throw new AppError(409, "Only submitted payroll runs can be approved");
-    await documentableSvc.approveEntityDocument({
+    // "approved" is accepted so runs marked approved too early can still finish their remaining levels.
+    if (!["submitted", "approved"].includes(run.status)) throw new AppError(409, "Only submitted payroll runs can be approved");
+    const result = await documentableSvc.approveEntityDocument({
       orgId, actorUserId, entityType: "payroll_run", workflowDocumentId: run.workflow_document_id, creatorUserId: run.created_by, comment, client
     });
     await client.query(
-      `UPDATE hr_payroll_runs SET status='approved', updated_at=NOW(), updated_by=$3 WHERE organization_id=$1 AND id=$2`,
-      [orgId, runId, actorUserId]
+      `UPDATE hr_payroll_runs SET status=$4, updated_at=NOW(), updated_by=$3 WHERE organization_id=$1 AND id=$2`,
+      [orgId, runId, actorUserId, result?.next ? "submitted" : "approved"]
     );
     return getRun({ orgId, runId });
   });

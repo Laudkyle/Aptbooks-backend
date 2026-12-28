@@ -3470,10 +3470,7 @@ async function submitWithholdingRemittanceForApproval({
       client,
     });
     if (!["draft", "rejected"].includes(remittance.status))
-      throw new AppError(
-        409,
-        "Only draft or rejected remittances can be submitted",
-      );
+      throw new AppError(409, "Only draft or rejected remittances can be submitted");
     const workflowDocument = await documentableSvc.submitEntityForApproval({
       orgId,
       actorUserId,
@@ -3509,9 +3506,10 @@ async function approveWithholdingRemittance({
       remittanceId,
       client,
     });
+    if (remittance.status !== "submitted") throw new AppError(409, "Only submitted remittances can be approved");
     if (!remittance.workflow_document_id)
       throw new AppError(409, "Remittance has no workflow document");
-    await documentableSvc.approveEntityDocument({
+    const approval = await documentableSvc.approveEntityDocument({
       orgId,
       actorUserId,
       entityType: "withholding_remittance",
@@ -3520,7 +3518,7 @@ async function approveWithholdingRemittance({
       comment: comment || null,
       client,
     });
-    await client.query(
+    if (!approval?.next) await client.query(
       `UPDATE withholding_remittances SET status='approved', approved_at=NOW(), approved_by=$3, updated_by=$3, updated_at=NOW() WHERE organization_id=$1 AND id=$2`,
       [orgId, remittanceId, actorUserId || null],
     );
@@ -3540,6 +3538,7 @@ async function rejectWithholdingRemittance({
       remittanceId,
       client,
     });
+    if (remittance.status !== "submitted") throw new AppError(409, "Only submitted remittances can be rejected");
     if (!remittance.workflow_document_id)
       throw new AppError(409, "Remittance has no workflow document");
     await documentableSvc.rejectEntityDocument({
@@ -3571,10 +3570,7 @@ async function submitWithholdingCertificateForApproval({
       client,
     });
     if (!["draft", "rejected"].includes(certificate.status))
-      throw new AppError(
-        409,
-        "Only draft or rejected certificates can be submitted",
-      );
+      throw new AppError(409, "Only draft or rejected certificates can be submitted");
     await documentableSvc.submitEntityForApproval({
       orgId,
       actorUserId,
@@ -3610,9 +3606,10 @@ async function approveWithholdingCertificate({
       certificateId,
       client,
     });
+    if (certificate.status !== "submitted") throw new AppError(409, "Only submitted certificates can be approved");
     if (!certificate.workflow_document_id)
       throw new AppError(409, "Certificate has no workflow document");
-    await documentableSvc.approveEntityDocument({
+    const approval = await documentableSvc.approveEntityDocument({
       orgId,
       actorUserId,
       entityType: "withholding_certificate",
@@ -3621,7 +3618,7 @@ async function approveWithholdingCertificate({
       comment: comment || null,
       client,
     });
-    await client.query(
+    if (!approval?.next) await client.query(
       `UPDATE withholding_certificates SET status='approved', approved_at=NOW(), approved_by=$3, updated_by=$3, updated_at=NOW() WHERE organization_id=$1 AND id=$2`,
       [orgId, certificateId, actorUserId || null],
     );
@@ -3641,6 +3638,7 @@ async function rejectWithholdingCertificate({
       certificateId,
       client,
     });
+    if (certificate.status !== "submitted") throw new AppError(409, "Only submitted certificates can be rejected");
     if (!certificate.workflow_document_id)
       throw new AppError(409, "Certificate has no workflow document");
     await documentableSvc.rejectEntityDocument({

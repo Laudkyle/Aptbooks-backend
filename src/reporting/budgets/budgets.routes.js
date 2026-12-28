@@ -6,7 +6,7 @@ const svc = require("./budgets.service");
 const notificationsSvc = require("../../notifications/notifications.service");
 
 const router = express.Router();
-router.use(createModuleBodyContract(['accountId', 'approvedAt', 'approvedByUserId', 'currencyCode', 'dimensionJson', 'fiscalYear', 'isEnabled', 'items', 'lines', 'name', 'newVersionNo', 'pct', 'periodId', 'reason', 'rejectedAt', 'rejectedByUserId', 'rejectionReason', 'scenarioKey', 'status', 'submittedAt', 'submittedByUserId', 'templateSourceVersionId', 'thresholdPct', 'versionNo', 'workflowStatus']));
+router.use(createModuleBodyContract(['accountId', 'approvedAt', 'approvedByUserId', 'comment', 'currencyCode', 'dimensionJson', 'fiscalYear', 'isEnabled', 'items', 'lines', 'name', 'newVersionNo', 'pct', 'periodId', 'reason', 'rejectedAt', 'rejectedByUserId', 'rejectionReason', 'scenarioKey', 'status', 'submittedAt', 'submittedByUserId', 'templateSourceVersionId', 'thresholdPct', 'versionNo', 'workflowStatus']));
 const { resolveOrgId } = require("../_util");
 
 router.get("/", requirePermission("reporting.budgets.read"), async (req, res, next) => {
@@ -263,7 +263,7 @@ router.post(
           type: "approval",
           severity: "info",
           title: "Budget submitted for approval",
-          body: `A budget version has been submitted and is awaiting approval. (Budget ID: ${req.params.id}, Version ID: ${req.params.versionId})`,
+          body: 'A budget version has been submitted and is awaiting approval.',
           entityType: "budget_versions",
           entityId: req.params.versionId
         }
@@ -278,13 +278,13 @@ router.post(
 
 router.post(
   "/:id/versions/:versionId/approve",
-  requirePermission("reporting.budgets.manage"),
+  requirePermission("reporting.budgets.approve"),
   idempotency({ required: true }),
   async (req, res, next) => {
     try {
       const orgId = resolveOrgId(req);
     const actorUserId = req.user?.id;
-      const data = await svc.approveVersion({ orgId, budgetId: req.params.id, versionId: req.params.versionId, actorUserId, req });
+      const data = await svc.approveVersion({ comment: req.body?.comment || null, orgId, budgetId: req.params.id, versionId: req.params.versionId, actorUserId, req });
       res.json({ data });
     } catch (err) {
       next(err);
@@ -294,7 +294,7 @@ router.post(
 
 router.post(
   "/:id/versions/:versionId/reject",
-  requirePermission("reporting.budgets.manage"),
+  requirePermission("reporting.budgets.approve"),
   idempotency({ required: true }),
   async (req, res, next) => {
     try {
@@ -304,7 +304,7 @@ router.post(
         orgId,
         budgetId: req.params.id,
         versionId: req.params.versionId,
-        reason: req.body?.reason,
+        reason: req.body?.reason || req.body?.comment,
         actorUserId,
         req,
       });
@@ -441,6 +441,12 @@ router.get("/:id/alert-rules", requirePermission("reporting.budgets.read"), asyn
   } catch (err) { next(err); }
 });
 
+router.get("/:id/alert-rules/:ruleId", requirePermission("reporting.budgets.read"), async (req, res, next) => {
+  try {
+    const data = await svc.getAlertRule({ orgId: resolveOrgId(req), budgetId: req.params.id, ruleId: req.params.ruleId });
+    res.json({ data });
+  } catch (err) { next(err); }
+});
 router.post("/:id/alert-rules", requirePermission("reporting.budgets.manage"), idempotency({ required: true }), async (req, res, next) => {
   try {
     const orgId = resolveOrgId(req);

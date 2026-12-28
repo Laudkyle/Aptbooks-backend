@@ -1,6 +1,6 @@
 const router = require("express").Router();
 const { authRequired } = require("../../../middleware/auth.middleware");
-const { requirePermission } = require("../../../middleware/permission.middleware");
+const { requirePermission, requireLookupPermission } = require("../../../middleware/permission.middleware");
 const { idempotency } = require("../../../middleware/idempotency.middleware");
 const { validate } = require("../../../shared/validators/validate");
 const {
@@ -48,7 +48,7 @@ router.get("/dimension-options", requirePermission("assets.fixed_assets.read"), 
   } catch (e) { next(e); }
 });
 
-router.get("/", requirePermission("assets.fixed_assets.read"), async (req, res, next) => {
+router.get("/", requireLookupPermission("assets.fixed_assets.read"), async (req, res, next) => {
   try {
     const orgId = req.user.organization_id;
     res.json(await svc.listAssets({ orgId, query: req.query }));

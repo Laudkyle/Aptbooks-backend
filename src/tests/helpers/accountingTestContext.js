@@ -29,6 +29,12 @@ async function bootstrapTenant({ baseCurrencyCode = 'GHS' } = {}) {
        ) VALUES($1,TRUE,TRUE,TRUE,TRUE,FALSE,FALSE)`,
       [orgId]
     );
+    await client.query(
+      `INSERT INTO user_organizations(user_id, organization_id)
+       SELECT id, organization_id FROM users WHERE organization_id=$1 AND COALESCE(is_system,FALSE)=FALSE
+       ON CONFLICT DO NOTHING`,
+      [orgId]
+    );
     await client.query('COMMIT');
   } catch (e) {
     try { await client.query('ROLLBACK'); } catch (_) {}
@@ -49,7 +55,7 @@ async function bootstrapTenant({ baseCurrencyCode = 'GHS' } = {}) {
 
   const user = await pool.query(`SELECT id FROM users WHERE organization_id=$1 AND email=$2`, [orgId, email]);
   const period = await pool.query(
-    `SELECT id, start_date, end_date FROM accounting_periods WHERE organization_id=$1 AND status='open' ORDER BY start_date LIMIT 1`,
+    `SELECT id, start_date, end_date, start_date::text AS entry_date FROM accounting_periods WHERE organization_id=$1 AND status='open' ORDER BY start_date LIMIT 1`,
     [orgId]
   );
   const accounts = await pool.query(
@@ -68,7 +74,7 @@ async function bootstrapTenant({ baseCurrencyCode = 'GHS' } = {}) {
     refreshToken,
     refreshSetCookie: setCookie,
     periodId: period.rows[0].id,
-    entryDate: String(period.rows[0].start_date).slice(0, 10),
+    entryDate: period.rows[0].entry_date,
     cashAccountId: byCode['1000'],
     revenueAccountId: byCode['4000'],
     expenseAccountId: byCode['5000'],
@@ -77,7 +83,9 @@ async function bootstrapTenant({ baseCurrencyCode = 'GHS' } = {}) {
 
 async function destroyTenant(ctx) {
   if (!ctx?.orgId) return;
-  await pool.query(`DELETE FROM organizations WHERE id=$1`, [ctx.orgId]);
+  // Posted journals and audit rows are protected from deletion by design, so
+  // the fixture tenant is only suspended; run these tests on a disposable database.
+  await pool.query(`UPDATE users SET status='disabled' WHERE organization_id=$1`, [ctx.orgId]);
 }
 
 function auth(req, ctx) {

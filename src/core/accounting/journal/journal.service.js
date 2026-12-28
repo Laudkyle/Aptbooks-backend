@@ -447,7 +447,7 @@ async function postDraftJournal({ orgId, journalId, actorUserId, client: existin
       await assertJournalApprovalStateAllowsPost({ orgId, journal, client });
     }
 
-    const actorIsAdmin = await workflowRulesSvc.isOrganizationAdmin({ orgId, userId: actorUserId, client });
+    const actorIsAdmin = await workflowRulesSvc.mayBypassCreatorRules({ orgId, userId: actorUserId, client });
     if (!actorIsAdmin) {
       assertCanPost({
         settings,
@@ -1039,7 +1039,7 @@ async function getJournalWithLines({ orgId, journalId, currentUserId = null }) {
   });
   const rules = approvalContext.rules || {};
   const currentUserIsAdmin = currentUserId
-    ? await workflowRulesSvc.isOrganizationAdmin({ orgId, userId: currentUserId })
+    ? await workflowRulesSvc.mayBypassCreatorRules({ orgId, userId: currentUserId })
     : false;
 
   return {
@@ -1260,7 +1260,7 @@ async function submitDraftJournal({ orgId, journalId, actorUserId }) {
     const { journal, snapshot } = await buildJournalWorkflowSnapshot(client, { orgId, journalId });
     const j = journal;
 
-    if (j.status !== "draft") throw new AppError(409, "Only draft journals can be submitted");
+    if (!["draft", "rejected"].includes(j.status)) throw new AppError(409, "Only draft or rejected journals can be submitted");
     if (j.created_by && String(j.created_by) !== String(actorUserId)) {
       throw new AppError(403, "Only the creator can submit this journal");
     }

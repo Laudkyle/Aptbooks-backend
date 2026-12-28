@@ -22,10 +22,10 @@ async function createBin(client, orgId, payload) {
     await client.query(`UPDATE warehouse_bins SET is_default=FALSE, updated_at=NOW() WHERE organization_id=$1 AND warehouse_id=$2`, [orgId, payload.warehouseId]);
   }
   const { rows } = await client.query(
-    `INSERT INTO warehouse_bins(organization_id, warehouse_id, code, name, status, is_default)
-     VALUES($1,$2,$3,$4,$5,$6)
+    `INSERT INTO warehouse_bins(organization_id, warehouse_id, code, name, status, is_default, notes)
+     VALUES($1,$2,$3,$4,$5,$6,$7)
      RETURNING *`,
-    [orgId, payload.warehouseId, payload.code, payload.name, payload.status || 'active', payload.isDefault === true]
+    [orgId, payload.warehouseId, payload.code, payload.name, payload.status || 'active', payload.isDefault === true, payload.notes || null]
   );
   return rows[0];
 }
@@ -53,10 +53,11 @@ async function updateBin(client, orgId, binId, payload) {
             name=$5,
             status=$6,
             is_default=$7,
+            notes=$8,
             updated_at=NOW()
       WHERE organization_id=$1 AND id=$2
       RETURNING *`,
-    [orgId, binId, warehouseId, payload.code || current.code, payload.name || current.name, payload.status || current.status, payload.isDefault == null ? current.is_default : payload.isDefault]
+    [orgId, binId, warehouseId, payload.code || current.code, payload.name || current.name, payload.status || current.status, payload.isDefault == null ? current.is_default : payload.isDefault, payload.notes === undefined ? current.notes : payload.notes || null]
   );
   return rows[0] || null;
 }

@@ -1,7 +1,7 @@
 const express = require("express");
 
 const { authRequired } = require("../../../middleware/auth.middleware");
-const { requirePermission } = require("../../../middleware/permission.middleware");
+const { requirePermission, requireLookupPermission } = require("../../../middleware/permission.middleware");
 const { idempotency } = require("../../../middleware/idempotency.middleware");
 const { validate } = require("../../../shared/validators/validate");
 const { AppError } = require("../../../shared/errors/AppError");
@@ -317,7 +317,7 @@ router.delete("/rules/:id", requirePermission("tax.rule.manage"), async (req, re
 });
 
 // ==================== TAX CATALOG PROFILES ====================
-router.get('/catalog-profiles', requirePermission('tax.read'), async (req, res, next) => {
+router.get('/catalog-profiles', requireLookupPermission('tax.read'), async (req, res, next) => {
   try {
     const orgId = getOrganizationId(req);
     res.json({ data: await svc.listTaxCatalogProfiles({ orgId, query: req.query }) });

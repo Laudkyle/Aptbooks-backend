@@ -1,9 +1,18 @@
 const repo = require('./inventoryOverview.repository');
 function n(value) { return Number(value || 0); }
 
+function totalExceptions(a, w) {
+  return n(a.negative_balances)+n(a.negative_costs)+n(a.broken_master_links)+n(a.stock_in_inactive_warehouses)+n(w.posted_without_journal);
+}
+
+async function countExceptions(orgId) {
+  const { workflow, anomalies } = await repo.loadIntegrity(orgId);
+  return totalExceptions(anomalies, workflow);
+}
+
 async function getOverview(orgId) {
   const { summary: s, warehouses, lowStock, workflow: w, anomalies: a, recent } = await repo.loadOverview(orgId);
-  const anomalyCount = n(a.negative_balances)+n(a.negative_costs)+n(a.broken_master_links)+n(a.stock_in_inactive_warehouses)+n(w.posted_without_journal);
+  const anomalyCount = totalExceptions(a, w);
   return {
     summary: {
       activeItems: n(s.active_items), inactiveItems: n(s.inactive_items),
@@ -24,4 +33,4 @@ async function getOverview(orgId) {
     recentTransactions: recent
   };
 }
-module.exports = { getOverview };
+module.exports = { getOverview, countExceptions };

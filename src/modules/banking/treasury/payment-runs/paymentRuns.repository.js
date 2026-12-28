@@ -22,7 +22,8 @@ async function list(orgId, filters = {}) {
 async function get(orgId, paymentRunId, client = pool) {
   const { rows } = await client.query(
     `SELECT pr.*, ba.code AS bank_account_code, ba.name AS bank_account_name,
-            COALESCE((SELECT SUM(prl.amount) FROM payment_run_lines prl WHERE prl.payment_run_id = pr.id), 0) AS total_amount
+            COALESCE((SELECT SUM(prl.amount) FROM payment_run_lines prl WHERE prl.payment_run_id = pr.id), 0) AS total_amount,
+            (SELECT je.entry_no FROM journal_entries je WHERE je.id = pr.journal_entry_id) AS journal_entry_no
        FROM payment_runs pr
        JOIN bank_accounts ba ON ba.id = pr.bank_account_id
       WHERE pr.organization_id=$1 AND pr.id=$2`,
@@ -91,12 +92,13 @@ async function replaceStatus(orgId, paymentRunId, status, patch = {}, client = p
     ['approval_batch_id', patch.approvalBatchId], ['approved_by_user_id', patch.approvedByUserId],
     ['executed_by_user_id', patch.executedByUserId], ['submitted_by_user_id', patch.submittedByUserId],
     ['cancelled_reason', patch.cancelledReason], ['control_total', patch.controlTotal], ['control_json', patch.controlJson],
-    ['reversal_journal_entry_id', patch.reversalJournalEntryId], ['reversed_by_user_id', patch.reversedByUserId], ['reversal_reason', patch.reversalReason]
+    ['reversal_journal_entry_id', patch.reversalJournalEntryId], ['reversed_by_user_id', patch.reversedByUserId], ['reversal_reason', patch.reversalReason], ['rejected_by_user_id', patch.rejectedByUserId], ['rejection_reason', patch.rejectionReason]
   ];
   const sets=[]; const params=[orgId,paymentRunId];
   for(const [col,val] of fields){ if(val!==undefined){params.push(col==='control_json'?JSON.stringify(val||{}):val);sets.push(`${col}=$${params.length}`);} }
   if(patch.submittedAt) sets.push('submitted_at=NOW()');
   if(patch.approvedAt) sets.push('approved_at=NOW()');
+  if(patch.rejectedAt) sets.push('rejected_at=NOW()');
   if(patch.executedAt) sets.push('executed_at=NOW()');
   if(patch.reversedAt) sets.push('reversed_at=NOW()');
   sets.push('updated_at=NOW()');

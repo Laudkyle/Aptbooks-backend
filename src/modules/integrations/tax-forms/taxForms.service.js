@@ -1,4 +1,5 @@
 const { pool } = require("../../../db/pool");
+const { listRuns } = require("./taxForms.repository");
 const { AppError } = require("../../../shared/errors/AppError");
 
 async function upsertVendorTaxProfile({ orgId, vendorId, payload }) {
@@ -120,7 +121,11 @@ async function generateRun({ orgId, runId }) {
 
 async function listRunForms({ orgId, runId }) {
   const { rows } = await pool.query(
-    `SELECT * FROM tax_forms WHERE organization_id=$1 AND run_id=$2 ORDER BY vendor_id ASC`,
+    `SELECT f.*, p.code AS vendor_code, p.name AS vendor_name
+       FROM tax_forms f
+       LEFT JOIN business_partners p ON p.id=f.vendor_id AND p.organization_id=f.organization_id
+      WHERE f.organization_id=$1 AND f.run_id=$2
+      ORDER BY p.name, f.vendor_id`,
     [orgId, runId]
   );
   return rows;
@@ -148,6 +153,7 @@ module.exports = {
   getVendorTaxProfile,
   createRun,
   generateRun,
+  listRuns,
   listRunForms,
   exportRunCsv
 };

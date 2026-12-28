@@ -487,7 +487,6 @@ async function initializeOrganizationDefaults({
       ["accounting.reconcile.policy", "Manage accounting reconciliation policies"],
     ["accounting.fx.read", "Read FX rates"],
     ["accounting.fx.manage", "Manage FX rates"],
-
     // RBAC + administration
     ["rbac.permissions.read", "Read permissions"],
     ["rbac.roles.read", "Read roles"],
@@ -501,7 +500,6 @@ async function initializeOrganizationDefaults({
     ["accounting.accruals.run", "Run accrual jobs manually"],
     ["webhooks.manage", "Manage webhooks"],
     ["webhooks.dispatch", "Dispatch webhook outbox"],
-
     // Business partners
     ["partners.read", "Read business partners"],
     ["partners.manage", "Manage business partners"],
@@ -592,8 +590,10 @@ async function initializeOrganizationDefaults({
     ["reporting.kpis.manage", "Manage KPI definitions"],
     ["reporting.budgets.read", "Read budgets"],
     ["reporting.budgets.manage", "Manage budgets and budget lines"],
+    ["reporting.budgets.approve", "Approve or reject budget versions"],
     ["reporting.forecasts.read", "Read forecasts"],
     ["reporting.forecasts.manage", "Manage forecasts and forecast lines"],
+    ["reporting.forecasts.approve", "Approve or reject forecast versions"],
     ["reporting.centers.read", "Read cost/profit/investment centers"],
     ["reporting.centers.manage", "Manage cost/profit/investment centers"],
     ["reporting.projects.read", "Read projects"],

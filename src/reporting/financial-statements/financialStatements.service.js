@@ -1,20 +1,16 @@
 const Decimal = require("decimal.js");
 const { AppError } = require("../../shared/errors/AppError");
 const { pool } = require("../../db/pool");
+const { withTransaction } = require("../../db/tx");
 const { trialBalance: trialBalanceSvc } = require("../../core/accounting/ledger/balances.service");
 const repo = require("./financialStatements.repository");
+const { getBaseCurrencyCode } = require("../../shared/db/organization");
+const { decimal, moneyDecimal, moneyString, netForStatement, buildTree, computeStatementTree } = require("./statementMath");
 const { writeAudit } = require("../../core/foundation/audit-logs/audit.service");
+const { suggestCategory } = require("../config/cashFlowRules");
 
 function assertPeriodId(periodId) {
   if (!periodId) throw new AppError(400, "periodId is required");
-}
-
-async function getBaseCurrencyCode({ orgId }) {
-  const { rows } = await pool.query(
-    `SELECT base_currency_code FROM organizations WHERE id=$1`,
-    [orgId]
-  );
-  return rows[0]?.base_currency_code || "GHS";
 }
 
 async function getPeriod({ orgId, periodId }) {
@@ -49,30 +45,26 @@ async function trialBalance({ orgId, periodId }) {
   return trialBalanceSvc({ orgId, periodId });
 }
 
-function decimal(value) {
-  if (value instanceof Decimal) return value;
-  if (value === null || value === undefined || value === "") return new Decimal(0);
-  return new Decimal(String(value));
-}
-
-function moneyDecimal(value) {
-  return decimal(value).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
-}
-
-function moneyString(value) {
-  return moneyDecimal(value).toFixed(2);
-}
-
-function netForStatement(row, signNormal) {
-  const debit = decimal(row.debit_total || 0);
-  const credit = decimal(row.credit_total || 0);
-  const normal = signNormal || row.normal_balance || "debit";
-  return normal === "credit" ? credit.minus(debit) : debit.minus(credit);
+// A balance sheet carries balances forward, so it needs every period that ended
+// on or before the selected one, not just the selected period's movements.
+async function listPeriodsAsOf({ orgId, periodId }) {
+  const p = await getPeriod({ orgId, periodId });
+  const { rows } = await pool.query(
+    `
+    SELECT id
+    FROM accounting_periods
+    WHERE organization_id=$1
+      AND (id = $2 OR end_date <= $3::date)
+    `,
+    [orgId, periodId, p.end_date]
+  );
+  return rows.map((r) => r.id);
 }
 
 async function fetchTbMap({ orgId, periodId, mode }) {
-  if (mode === "ytd") {
-    const periodIds = await listPeriodsForYtd({ orgId, periodId });
+  if (mode === "ytd" || mode === "as_of") {
+    const listPeriods = mode === "ytd" ? listPeriodsForYtd : listPeriodsAsOf;
+    const periodIds = await listPeriods({ orgId, periodId });
     if (!periodIds.length) return new Map();
     const { rows } = await pool.query(
       `
@@ -107,135 +99,6 @@ async function fetchTbMap({ orgId, periodId, mode }) {
   const rows = await trialBalanceSvc({ orgId, periodId });
   return new Map(rows.map((r) => [r.account_id, r]));
 }
-
-function buildTree(lines) {
-  const byId = new Map(lines.map((l) => [l.id, { ...l, children: [] }]));
-  const roots = [];
-  for (const l of byId.values()) {
-    if (l.parent_line_id && byId.has(l.parent_line_id)) {
-      byId.get(l.parent_line_id).children.push(l);
-    } else {
-      roots.push(l);
-    }
-  }
-  const sort = (arr) => {
-    arr.sort((a, b) => (a.sort_order - b.sort_order) || (a.line_no - b.line_no));
-    for (const x of arr) sort(x.children);
-  };
-  sort(roots);
-  return roots;
-}
-
-function safeEvalFormula(expression, context) {
-  // Minimal decimal DSL: line identifiers (L10), decimal literals, + - * / and
-  // parentheses. It deliberately avoids JavaScript eval/Function so formulas
-  // retain Decimal precision and cannot execute code.
-  if (!expression) return new Decimal(0);
-  const cleaned = String(expression).replace(/\s+/g, "");
-  if (!cleaned) return new Decimal(0);
-
-  const tokens = cleaned.match(/L\d+|\d+(?:\.\d+)?|[()+\-*/]/g) || [];
-  if (tokens.join("") !== cleaned) throw new AppError(400, "Invalid formula expression");
-
-  let index = 0;
-  const peek = () => tokens[index];
-  const take = () => tokens[index++];
-
-  const parseFactor = () => {
-    const token = take();
-    if (token === undefined) throw new AppError(400, "Invalid formula expression");
-    if (token === "+") return parseFactor();
-    if (token === "-") return parseFactor().negated();
-    if (token === "(") {
-      const value = parseExpression();
-      if (take() !== ")") throw new AppError(400, "Invalid formula expression");
-      return value;
-    }
-    if (/^L\d+$/.test(token)) return decimal(context[token] || 0);
-    if (/^\d+(?:\.\d+)?$/.test(token)) return decimal(token);
-    throw new AppError(400, "Invalid formula expression");
-  };
-
-  const parseTerm = () => {
-    let value = parseFactor();
-    while (peek() === "*" || peek() === "/") {
-      const operator = take();
-      const right = parseFactor();
-      if (operator === "*") value = value.times(right);
-      else {
-        if (right.isZero()) throw new AppError(400, "Formula division by zero");
-        value = value.div(right);
-      }
-    }
-    return value;
-  };
-
-  function parseExpression() {
-    let value = parseTerm();
-    while (peek() === "+" || peek() === "-") {
-      const operator = take();
-      const right = parseTerm();
-      value = operator === "+" ? value.plus(right) : value.minus(right);
-    }
-    return value;
-  }
-
-  const result = parseExpression();
-  if (index !== tokens.length) throw new AppError(400, "Invalid formula expression");
-  return result;
-}
-
-function computeLineAmounts({ line, lineAccounts, tbMap, ctx }) {
-  if (!line.is_visible) return { amount: null };
-
-  if (line.line_type === "account") {
-    let amount = new Decimal(0);
-    const mapped = lineAccounts.get(line.id) || [];
-    for (const m of mapped) {
-      const tbRow = tbMap.get(m.account_id);
-      if (!tbRow) continue;
-      const normal = m.sign_override || m.normal_balance || tbRow.normal_balance;
-      amount = amount.plus(netForStatement(tbRow, normal).times(decimal(m.weight || 1)));
-    }
-    amount = moneyDecimal(amount);
-    ctx[`L${line.line_no}`] = amount;
-    return { amount: amount.toFixed(2) };
-  }
-
-  if (line.line_type === "formula") {
-    const amount = moneyDecimal(safeEvalFormula(line.expression, ctx));
-    ctx[`L${line.line_no}`] = amount;
-    return { amount: amount.toFixed(2) };
-  }
-
-  // section/subtotal/total/text: computed from children (handled by caller) or null
-  return { amount: null };
-}
-
-function rollupTree(node, childResults, ctx) {
-  if (!node.is_visible) return null;
-  const kids = (node.children || []).map((c) => childResults.get(c.id)).filter((x) => x !== null);
-  const computed = childResults.get(node.id);
-
-  let amount = computed?.amount;
-  if (amount === null || amount === undefined) {
-    const sum = kids.reduce((total, child) => total.plus(decimal(child.amount || 0)), new Decimal(0));
-    if (["section", "subtotal", "total"].includes(node.line_type)) amount = moneyString(sum);
-  }
-  if (amount !== null && amount !== undefined) ctx[`L${node.line_no}`] = moneyDecimal(amount);
-
-  return {
-    id: node.id,
-    line_no: node.line_no,
-    label: node.label,
-    line_type: node.line_type,
-    section_code: node.section_code || null,
-    amount,
-    children: kids
-  };
-}
-
-
 
 function accountTypeForStatementSection(sectionCode, label, statementType) {
   const section = String(sectionCode || "").toUpperCase();
@@ -307,14 +170,14 @@ function buildLineAccountMap({ lines, mappings, tbMap, statementType }) {
 function normalizeCategoryName(name, fallback) {
   const raw = String(name || "").trim();
   if (!raw) return fallback;
-  const lc = raw.toLowerCase();
+  const lc = raw.toLowerCase().replace(/[‐-―]/g, "-");
   if (fallback === "Current Assets" || fallback === "Non-Current Assets") {
     if (lc.includes("current") && !lc.includes("non")) return "Current Assets";
-    if (lc.includes("non") || lc.includes("fixed") || lc.includes("long")) return "Non-Current Assets";
+    if (/\bnon[- ]?current|fixed|long[- ]term|property|plant|equipment|intangible|goodwill|right[- ]of[- ]use|investment propert/.test(lc)) return "Non-Current Assets";
   }
   if (fallback === "Current Liabilities" || fallback === "Non-Current Liabilities") {
     if (lc.includes("current") && !lc.includes("non")) return "Current Liabilities";
-    if (lc.includes("non") || lc.includes("long")) return "Non-Current Liabilities";
+    if (/\bnon[- ]?current|long[- ]term/.test(lc)) return "Non-Current Liabilities";
   }
   if (fallback === "Equity") return "Equity";
   return raw;
@@ -330,51 +193,61 @@ function shouldRebuildDetailedBalanceSheet(lines) {
   return !(rootAssets && rootLiabs && hasNestedAssets && hasNestedLiabs && hasDetailSections);
 }
 
-async function ensureDefaultTemplate({ orgId, statementType }) {
-  let existing = await repo.getDefaultTemplate({ orgId, statementType });
+const SYSTEM_TEMPLATE_DESCRIPTION = "System-generated default template";
+// The balance sheet needs the revenue and expense accounts too: their running
+// difference is the profit that belongs to equity until it is closed.
+const TEMPLATE_ACCOUNT_TYPES = {
+  income_statement: ["REVENUE", "EXPENSE"],
+  balance_sheet: ["ASSET", "LIABILITY", "EQUITY", "REVENUE", "EXPENSE"]
+};
 
-  if (existing && ["income_statement", "balance_sheet"].includes(statementType)) {
+function isSystemTemplate(template) {
+  return String(template.name || "").toLowerCase().startsWith("default ") || String(template.description || "") === SYSTEM_TEMPLATE_DESCRIPTION;
+}
+
+// True when a posting account the statement should cover has no line, e.g. an
+// account created after the template was generated.
+function hasUnmappedAccounts({ statementType, accounts, mappings }) {
+  const types = TEMPLATE_ACCOUNT_TYPES[statementType] || [];
+  const mapped = new Set(mappings.map((m) => m.account_id));
+  const parents = new Set(accounts.map((a) => a.parent_account_id).filter(Boolean));
+  return accounts.some((a) => types.includes(a.account_type) && (a.is_postable || !parents.has(a.id)) && !mapped.has(a.id));
+}
+
+async function ensureDefaultTemplate({ orgId, statementType }) {
+  const existing = await repo.getDefaultTemplate({ orgId, statementType });
+  if (existing && !TEMPLATE_ACCOUNT_TYPES[statementType]) return existing;
+
+  const accounts = await repo.listStatementAccounts({ orgId });
+  if (existing) {
     const graph = await repo.getTemplateGraph({ orgId, templateId: existing.id });
-    const isSystemDefault = String(existing.name || "").toLowerCase().startsWith("default ") || String(existing.description || "") === "System-generated default template";
-    const shouldRebuildForMissingMappings = isSystemDefault && graph.lines.length > 0 && graph.mappings.length === 0;
-    const shouldRebuildForShape = statementType === "balance_sheet" && shouldRebuildDetailedBalanceSheet(graph.lines);
-    if (shouldRebuildForMissingMappings || shouldRebuildForShape) {
-      await pool.query(`DELETE FROM statement_line_accounts WHERE line_id IN (SELECT id FROM statement_lines WHERE template_id=$1)`, [existing.id]);
-      await pool.query(`DELETE FROM statement_lines WHERE template_id=$1`, [existing.id]);
-      await pool.query(`DELETE FROM statement_templates WHERE id=$1`, [existing.id]);
-      existing = null;
-    }
+    const outdated = isSystemTemplate(existing) && hasUnmappedAccounts({ statementType, accounts, mappings: graph.mappings });
+    const wrongShape = statementType === "balance_sheet" && shouldRebuildDetailedBalanceSheet(graph.lines) && accounts.length > 0;
+    if (!outdated && !wrongShape) return existing;
   }
 
-  if (existing) return existing;
-
-  const tpl = await repo.createTemplate({
-    orgId,
-    statementType,
-    name: `Default ${statementType.replace(/_/g, " ")}`,
-    description: "System-generated default template"
+  return withTransaction(async (client) => {
+    // Two people opening the statement at once must not both rebuild it.
+    await client.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [`statement-template:${orgId}:${statementType}`]);
+    const current = await repo.getDefaultTemplate({ orgId, statementType, db: client });
+    if (current && current.id !== existing?.id) return current;
+    if (current) {
+      // Mappings first: their audit trigger looks up the organization through the line.
+      await client.query(`DELETE FROM statement_line_accounts WHERE line_id IN (SELECT id FROM statement_lines WHERE template_id=$1)`, [current.id]);
+      await client.query(`DELETE FROM statement_lines WHERE template_id=$1`, [current.id]);
+    }
+    const tpl = current || await repo.createTemplate({
+      orgId,
+      statementType,
+      name: `Default ${statementType.replace(/_/g, " ")}`,
+      description: SYSTEM_TEMPLATE_DESCRIPTION,
+      db: client
+    });
+    return buildDefaultTemplateLines({ orgId, statementType, tpl, accounts, client });
   });
+}
 
-  const { rows: accounts } = await pool.query(
-    `
-    SELECT
-      coa.id,
-      coa.code,
-      coa.name,
-      coa.parent_account_id,
-      coa.is_postable,
-      at.code AS account_type,
-      at.normal_balance,
-      ac.name AS category_name
-    FROM chart_of_accounts coa
-    JOIN account_types at ON at.id = coa.account_type_id
-    LEFT JOIN account_categories ac ON ac.id = coa.category_id
-    WHERE coa.organization_id=$1 AND coa.status='active' AND coa.archived_at IS NULL
-    ORDER BY coa.code
-    `,
-    [orgId]
-  );
-
+async function buildDefaultTemplateLines({ orgId, statementType, tpl, accounts, client }) {
   if (!accounts.length) return tpl;
 
   let lineNo = 10;
@@ -404,10 +277,19 @@ async function ensureDefaultTemplate({ orgId, statementType }) {
     mappings.push({ key, account_id: accountId, weight: 1, sign_override: normalOverride || null });
   };
 
+  // A parent account can take postings itself; show them beside its children.
+  const addOwnPostingsLine = ({ acc, parentKey, sectionCode, normalOverride }) => {
+    if (acc.is_postable) addLeafMappingLine({ key: `OWN_${acc.id}`, label: `${acc.name} (direct)`, parentKey, sectionCode, accountId: acc.id, normalOverride });
+  };
+
   const accountById = new Map(accounts.map((a) => [a.id, a]));
+  const isRoot = (acc) => {
+    const parent = accountById.get(acc.parent_account_id);
+    return !parent || parent.account_type !== acc.account_type;
+  };
   const childrenByParent = new Map();
   for (const acc of accounts) {
-    const k = acc.parent_account_id || "ROOT";
+    const k = isRoot(acc) ? "ROOT" : acc.parent_account_id;
     if (!childrenByParent.has(k)) childrenByParent.set(k, []);
     childrenByParent.get(k).push(acc);
   }
@@ -420,6 +302,7 @@ async function ensureDefaultTemplate({ orgId, statementType }) {
       const descendants = childrenByParent.get(acc.id) || [];
       if (descendants.length) {
         createLine({ key: childKey, label: acc.name, type: "section", parentKey, sectionCode, drCrNormal: normalOverride || acc.normal_balance || "auto" });
+        addOwnPostingsLine({ acc, parentKey: childKey, sectionCode, normalOverride: normalOverride || acc.normal_balance || null });
         renderAccountTree({ parentAccountId: acc.id, parentKey: childKey, sectionCode, normalOverride: normalOverride || acc.normal_balance || null });
       } else {
         addLeafMappingLine({ key: childKey, label: acc.name, parentKey, sectionCode, accountId: acc.id, normalOverride: normalOverride || acc.normal_balance || null });
@@ -448,9 +331,9 @@ async function ensureDefaultTemplate({ orgId, statementType }) {
 
     createLine({ key: "EQ_SEC", label: "Equity", type: "section", sectionCode: "EQUITY" });
 
-    const rootAssetAccounts = accounts.filter((a) => a.account_type === "ASSET" && !a.parent_account_id);
-    const rootLiabilityAccounts = accounts.filter((a) => a.account_type === "LIABILITY" && !a.parent_account_id);
-    const rootEquityAccounts = accounts.filter((a) => a.account_type === "EQUITY" && !a.parent_account_id);
+    const rootAssetAccounts = accounts.filter((a) => a.account_type === "ASSET" && isRoot(a));
+    const rootLiabilityAccounts = accounts.filter((a) => a.account_type === "LIABILITY" && isRoot(a));
+    const rootEquityAccounts = accounts.filter((a) => a.account_type === "EQUITY" && isRoot(a));
 
     for (const acc of rootAssetAccounts) {
       const groupKey = normalizeCategoryName(acc.category_name, "Current Assets") === "Non-Current Assets" ? "AST_NCUR" : "AST_CUR";
@@ -458,6 +341,7 @@ async function ensureDefaultTemplate({ orgId, statementType }) {
       if (descendants.length) {
         const key = `ACC_${acc.id}`;
         createLine({ key, label: acc.name, type: "section", parentKey: groupKey, sectionCode: "ASSETS", drCrNormal: "debit" });
+        addOwnPostingsLine({ acc, parentKey: key, sectionCode: "ASSETS", normalOverride: "debit" });
         renderAccountTree({ parentAccountId: acc.id, parentKey: key, sectionCode: "ASSETS", normalOverride: "debit" });
       } else {
         addLeafMappingLine({ key: `ACC_${acc.id}`, label: acc.name, parentKey: groupKey, sectionCode: "ASSETS", accountId: acc.id, normalOverride: "debit" });
@@ -470,6 +354,7 @@ async function ensureDefaultTemplate({ orgId, statementType }) {
       if (descendants.length) {
         const key = `ACC_${acc.id}`;
         createLine({ key, label: acc.name, type: "section", parentKey: groupKey, sectionCode: "LIABILITIES", drCrNormal: "credit" });
+        addOwnPostingsLine({ acc, parentKey: key, sectionCode: "LIABILITIES", normalOverride: "credit" });
         renderAccountTree({ parentAccountId: acc.id, parentKey: key, sectionCode: "LIABILITIES", normalOverride: "credit" });
       } else {
         addLeafMappingLine({ key: `ACC_${acc.id}`, label: acc.name, parentKey: groupKey, sectionCode: "LIABILITIES", accountId: acc.id, normalOverride: "credit" });
@@ -481,10 +366,16 @@ async function ensureDefaultTemplate({ orgId, statementType }) {
       if (descendants.length) {
         const key = `ACC_${acc.id}`;
         createLine({ key, label: acc.name, type: "section", parentKey: "EQ_SEC", sectionCode: "EQUITY", drCrNormal: "credit" });
+        addOwnPostingsLine({ acc, parentKey: key, sectionCode: "EQUITY", normalOverride: "credit" });
         renderAccountTree({ parentAccountId: acc.id, parentKey: key, sectionCode: "EQUITY", normalOverride: "credit" });
       } else {
         addLeafMappingLine({ key: `ACC_${acc.id}`, label: acc.name, parentKey: "EQ_SEC", sectionCode: "EQUITY", accountId: acc.id, normalOverride: "credit" });
       }
+    }
+
+    createLine({ key: "EQ_PROFIT", label: "Accumulated Profit (not yet closed)", type: "account", parentKey: "EQ_SEC", sectionCode: "EQUITY", drCrNormal: "credit" });
+    for (const acc of accounts.filter((a) => ["REVENUE", "EXPENSE"].includes(a.account_type))) {
+      mappings.push({ key: "EQ_PROFIT", account_id: acc.id, weight: 1, sign_override: "credit" });
     }
 
     createLine({ key: "AST_TOTAL", label: "Total Assets", type: "total", parentKey: "AST_SEC", sectionCode: "ASSETS", drCrNormal: "debit" });
@@ -502,6 +393,7 @@ async function ensureDefaultTemplate({ orgId, statementType }) {
   if (!lines.length) return tpl;
 
   const inserted = await repo.bulkInsertLines({
+    db: client,
     orgId,
     templateId: tpl.id,
     lines: lines.map((l) => ({
@@ -522,7 +414,7 @@ async function ensureDefaultTemplate({ orgId, statementType }) {
 
   for (const l of lines) {
     if (l.parentKey) {
-      await pool.query(`UPDATE statement_lines SET parent_line_id=$1 WHERE id=$2`, [keyToId.get(l.parentKey), keyToId.get(l.key)]);
+      await client.query(`UPDATE statement_lines SET parent_line_id=$1 WHERE id=$2`, [keyToId.get(l.parentKey), keyToId.get(l.key)]);
     }
   }
 
@@ -530,7 +422,7 @@ async function ensureDefaultTemplate({ orgId, statementType }) {
     .map((m) => ({ line_id: keyToId.get(m.key), account_id: m.account_id, weight: m.weight, sign_override: m.sign_override }))
     .filter((m) => m.line_id && m.account_id);
 
-  if (finalMappings.length) await repo.bulkInsertLineAccounts({ mappings: finalMappings });
+  if (finalMappings.length) await repo.bulkInsertLineAccounts({ mappings: finalMappings, db: client });
 
   return tpl;
 }
@@ -546,38 +438,8 @@ async function buildTemplateStatement({ orgId, statementType, periodId, compareP
   const cmpTbMap = comparePeriodId ? await fetchTbMap({ orgId, periodId: comparePeriodId, mode }) : null;
   const lineAccounts = buildLineAccountMap({ lines, mappings, tbMap, statementType });
 
-  const ctx = {};
-  const childResults = new Map();
-  // First pass: compute leaf amounts and formula lines; section totals computed on rollup
-  for (const line of lines) {
-    const r = computeLineAmounts({ line, lineAccounts, tbMap, ctx });
-    childResults.set(line.id, { ...r, id: line.id, amount: r.amount });
-  }
-
-  const roll = (node) => {
-    for (const c of node.children || []) roll(c);
-    const res = rollupTree(node, childResults, ctx);
-    childResults.set(node.id, res);
-  };
-  for (const r of tree) roll(r);
-  const built = tree.map((r) => childResults.get(r.id)).filter(Boolean);
-
-  let cmpBuilt = null;
-  if (cmpTbMap) {
-    const ctx2 = {};
-    const child2 = new Map();
-    for (const line of lines) {
-      const r = computeLineAmounts({ line, lineAccounts, tbMap: cmpTbMap, ctx: ctx2 });
-      child2.set(line.id, { ...r, id: line.id, amount: r.amount });
-    }
-    const roll2 = (node) => {
-      for (const c of node.children || []) roll2(c);
-      const res = rollupTree(node, child2, ctx2);
-      child2.set(node.id, res);
-    };
-    for (const r of tree) roll2(r);
-    cmpBuilt = tree.map((r) => child2.get(r.id)).filter(Boolean);
-  }
+  const built = computeStatementTree({ lines, tree, lineAccounts, tbMap });
+  const cmpBuilt = cmpTbMap ? computeStatementTree({ lines, tree, lineAccounts, tbMap: cmpTbMap }) : null;
 
   const baseCurrencyCode = await getBaseCurrencyCode({ orgId });
   return {
@@ -631,7 +493,6 @@ async function cashFlowStatement({ orgId, periodId, comparePeriodId }) {
       [orgId]
     );
     const byId = new Map(categories.map((c) => [c.id, c]));
-    const unclassified = categories.find((c) => c.code === "UNCLASSIFIED") || null;
 
     const { rows: mappings } = await pool.query(
       `
@@ -641,6 +502,13 @@ async function cashFlowStatement({ orgId, periodId, comparePeriodId }) {
       `,
       [orgId]
     );
+    const { rows: accounts } = await pool.query(
+      `SELECT a.id, a.name, t.code AS type
+         FROM chart_of_accounts a JOIN account_types t ON t.id=a.account_type_id
+        WHERE a.organization_id=$1`,
+      [orgId]
+    );
+    const accountById = new Map(accounts.map((account) => [account.id, account]));
     const mapAccountToCat = new Map(mappings.map((m) => [m.account_id, m.category_id]));
 
     // Get posted journal lines for cash accounts in period
@@ -697,28 +565,32 @@ async function cashFlowStatement({ orgId, periodId, comparePeriodId }) {
     };
     const buckets = new Map();
 
-    const addAmount = (categoryId, rawAmount) => {
+    // The company's own choice first, then the default for the account's type and name.
+    const categoryFor = (accountId) => {
+      const chosen = byId.get(mapAccountToCat.get(accountId));
+      if (chosen) return chosen;
+      const standard = suggestCategory(accountById.get(accountId) || {});
+      return categories.find((c) => c.section === standard.section && c.code === standard.code) || { id: null, ...standard };
+    };
+
+    const addAmount = (cat, rawAmount) => {
       const amount = moneyDecimal(rawAmount);
-      const cat = byId.get(categoryId) || unclassified;
-      const catKey = cat ? cat.id : "UNMAPPED";
+      const catKey = `${cat.section}:${cat.code}`;
       if (!buckets.has(catKey)) {
         buckets.set(catKey, {
-          category: cat ? { id: cat.id, section: cat.section, code: cat.code, name: cat.name } : { id: null, section: "operating", code: "UNMAPPED", name: "Unmapped" },
+          category: { id: cat.id, section: cat.section, code: cat.code, name: cat.name },
           amount: new Decimal(0)
         });
       }
       buckets.get(catKey).amount = buckets.get(catKey).amount.plus(amount);
-      if (cat) totals[cat.section] = totals[cat.section].plus(amount);
-      else totals.operating = totals.operating.plus(amount);
+      totals[cat.section] = totals[cat.section].plus(amount);
     };
 
     for (const cl of cashLines) {
       const cashChange = moneyDecimal(decimal(cl.debit || 0).minus(decimal(cl.credit || 0))); // cash accounts are debit-normal
       const others = nonCashByJournal.get(cl.journal_id) || [];
-      if (!others.length) {
-        addAmount(unclassified?.id, cashChange);
-        continue;
-      }
+      // A move between two cash accounts is not a cash flow; its lines cancel out.
+      if (!others.length) continue;
 
       const weights = others.map((other) => {
         const explicitBase = decimal(other.amount_base || 0).abs();
@@ -742,8 +614,7 @@ async function cashFlowStatement({ orgId, periodId, comparePeriodId }) {
           allocated = moneyDecimal(cashChange.div(others.length));
           allocatedSoFar = allocatedSoFar.plus(allocated);
         }
-        const catId = mapAccountToCat.get(other.account_id) || unclassified?.id;
-        addAmount(catId, allocated);
+        addAmount(categoryFor(other.account_id), allocated);
       }
     }
 
@@ -809,37 +680,55 @@ async function getPreviousPeriodId({ orgId, periodId }) {
 }
 
 async function equityBalanceAsOf({ orgId, periodId }) {
-  // Uses the same canonical posted/voided journal-line source as the other statements.
-  const tb = await trialBalanceSvc({ orgId, periodId });
+  // Same cumulative ledger totals as the balance sheet, including profit that has
+  // not been closed to retained earnings.
+  const tb = (await fetchTbMap({ orgId, periodId, mode: "as_of" })).values();
   let equity = new Decimal(0);
   for (const r of tb) {
-    if (r.account_type !== "EQUITY") continue;
+    if (!["EQUITY", "REVENUE", "EXPENSE"].includes(r.account_type)) continue;
     equity = equity.plus(netForStatement(r, "credit"));
   }
   return moneyDecimal(equity);
 }
 
-async function equityMovements({ orgId, fromDate, toDate }) {
+async function equityMovements({ orgId, periodIds }) {
+  // Movements on equity accounts, grouped by the mapped movement where there is
+  // one and by account otherwise, so nothing posted to equity goes missing.
   const { rows } = await pool.query(
     `
     SELECT
-      rem.movement_code,
+      COALESCE(
+        (
+          SELECT rem.movement_code
+          FROM reporting_equity_mappings rem
+          WHERE rem.organization_id = je.organization_id
+            AND rem.account_id = jel.account_id
+            AND rem.is_active
+            AND (rem.journal_entry_type_code IS NULL OR rem.journal_entry_type_code = jet.code)
+          ORDER BY rem.journal_entry_type_code NULLS LAST
+          LIMIT 1
+        ),
+        coa.name
+      ) AS movement_code,
       COALESCE(SUM(jel.credit - jel.debit),0) AS amount
-    FROM reporting_equity_mappings rem
-    JOIN journal_entry_lines jel ON jel.account_id = rem.account_id
-    JOIN journal_entries je ON je.id = jel.journal_entry_id
+    FROM journal_entries je
+    JOIN journal_entry_lines jel ON jel.journal_entry_id = je.id
+    JOIN chart_of_accounts coa ON coa.id = jel.account_id
+    JOIN account_types at ON at.id = coa.account_type_id
     JOIN journal_entry_types jet ON jet.id = je.journal_entry_type_id
     WHERE je.organization_id=$1
       AND je.status IN ('posted','voided')
-      AND je.entry_date BETWEEN $2::date AND $3::date
-      AND (rem.journal_entry_type_code IS NULL OR rem.journal_entry_type_code = jet.code)
-    GROUP BY rem.movement_code
-    ORDER BY rem.movement_code
+      AND je.period_id = ANY($2::uuid[])
+      AND at.code = 'EQUITY'
+    GROUP BY 1
+    ORDER BY 1
     `,
-    [orgId, fromDate, toDate]
+    [orgId, periodIds]
   );
   const map = {};
-  for (const r of rows) map[r.movement_code] = moneyString(r.amount || 0);
+  for (const r of rows) {
+    if (!decimal(r.amount || 0).isZero()) map[r.movement_code] = moneyString(r.amount);
+  }
   return map;
 }
 
@@ -857,7 +746,7 @@ async function changesInEquityStatement({ orgId, periodId, comparePeriodId }) {
     const netLine = findLineBySectionCode(isPayload.lines || [], "NET_INCOME");
     const netIncome = moneyDecimal(netLine?.amount || 0);
 
-    const movements = await equityMovements({ orgId, fromDate: p.start_date, toDate: p.end_date });
+    const movements = await equityMovements({ orgId, periodIds: [pid] });
     // Avoid double counting if retained earnings posting already included in movement mappings.
     // We treat net income as its own required component.
     const movementTotal = Object.values(movements).reduce(

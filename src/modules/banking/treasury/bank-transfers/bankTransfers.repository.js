@@ -23,7 +23,8 @@ async function get(orgId, bankTransferId, client = pool) {
   const { rows } = await client.query(
     `SELECT bt.*, fba.code AS from_bank_code, fba.name AS from_bank_name, tba.code AS to_bank_code, tba.name AS to_bank_name,
             fba.code AS from_bank_account_code, fba.name AS from_bank_account_name,
-            tba.code AS to_bank_account_code, tba.name AS to_bank_account_name
+            tba.code AS to_bank_account_code, tba.name AS to_bank_account_name,
+            (SELECT je.entry_no FROM journal_entries je WHERE je.id = bt.journal_entry_id) AS journal_entry_no
        FROM bank_transfers bt
        JOIN bank_accounts fba ON fba.id = bt.from_bank_account_id
        JOIN bank_accounts tba ON tba.id = bt.to_bank_account_id
@@ -51,12 +52,13 @@ async function updateStatus(orgId, bankTransferId, status, patch = {}, client = 
     ['approval_batch_id', patch.approvalBatchId], ['approved_by_user_id', patch.approvedByUserId],
     ['posted_by_user_id', patch.postedByUserId], ['submitted_by_user_id', patch.submittedByUserId],
     ['cancelled_reason', patch.cancelledReason], ['source_currency_code', patch.sourceCurrencyCode],
-    ['destination_currency_code', patch.destinationCurrencyCode], ['control_json', patch.controlJson]
+    ['destination_currency_code', patch.destinationCurrencyCode], ['control_json', patch.controlJson], ['rejected_by_user_id', patch.rejectedByUserId], ['rejection_reason', patch.rejectionReason]
   ];
   const params=[orgId,bankTransferId]; const sets=[];
   for(const [col,val] of fields){if(val!==undefined){params.push(col==='control_json'?JSON.stringify(val||{}):val);sets.push(`${col}=$${params.length}`);}}
   if(patch.submittedAt) sets.push('submitted_at=NOW()');
   if(patch.approvedAt) sets.push('approved_at=NOW()');
+  if(patch.rejectedAt) sets.push('rejected_at=NOW()');
   if(patch.postedAt) sets.push('posted_at=NOW()');
   sets.push('updated_at=NOW()');
   const {rows}=await client.query(`UPDATE bank_transfers SET ${sets.join(', ')} WHERE organization_id=$1 AND id=$2 RETURNING *`,params);

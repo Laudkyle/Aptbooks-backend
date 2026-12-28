@@ -29,7 +29,7 @@ async function listQueue({ orgId, asOfDate, minDaysPastDue = 1, includeDisputed 
     params
   );
   return rows.map(r => ({
-    partnerId: Number(r.partner_id),
+    partnerId: r.partner_id,
     partnerName: r.partner_name,
     openInvoices: Number(r.open_invoices),
     amountDue: Number(r.amount_due || 0),
@@ -51,7 +51,7 @@ async function listPartnerOpenInvoices({ orgId, partnerId, asOfDate, client }) {
         oi.notes_applied,
         COALESCE(oi.written_off,0) AS written_off,
         oi.outstanding,
-        GREATEST(0, DATE_PART('day', $3::date - oi.due_date::date)) AS days_past_due,
+        GREATEST(0, $3::date - oi.due_date::date) AS days_past_due,
         EXISTS(
           SELECT 1 FROM disputes d
           WHERE d.organization_id=$1 AND d.entity_type='invoice' AND d.entity_id=oi.invoice_id AND d.status='open'
@@ -62,7 +62,7 @@ async function listPartnerOpenInvoices({ orgId, partnerId, asOfDate, client }) {
     [orgId, partnerId, asOfDate]
   );
   return rows.map(r => ({
-    invoiceId: Number(r.invoice_id),
+    invoiceId: r.invoice_id,
     invoiceNo: r.invoice_no,
     invoiceDate: r.invoice_date,
     dueDate: r.due_date,
@@ -80,7 +80,7 @@ async function listPartnerOpenInvoices({ orgId, partnerId, asOfDate, client }) {
 // Templates
 async function listTemplates({ orgId, client }) {
   const { rows } = await client.query(
-    `SELECT * FROM dunning_templates WHERE organization_id=$1 ORDER BY id DESC`,
+    `SELECT * FROM dunning_templates WHERE organization_id=$1 ORDER BY created_at DESC, id DESC`,
     [orgId]
   );
   return rows;
@@ -125,7 +125,7 @@ async function listRules({ orgId, client }) {
        FROM dunning_rules r
        LEFT JOIN dunning_templates t ON t.id = r.template_id
       WHERE r.organization_id=$1
-      ORDER BY r.id DESC`,
+      ORDER BY r.created_at DESC, r.id DESC`,
     [orgId]
   );
   return rows;
@@ -168,9 +168,10 @@ async function deleteRule({ orgId, id, client }) {
 // Cases
 async function listCases({ orgId, status, client }) {
   const { rows } = await client.query(
-    `SELECT c.*, p.name AS partner_name
+    `SELECT c.*, p.name AS partner_name, u.full_name AS assigned_to_user_name
        FROM collections_cases c
        JOIN business_partners p ON p.id=c.partner_id AND p.organization_id=c.organization_id
+       LEFT JOIN users u ON u.id=c.assigned_to_user_id
       WHERE c.organization_id=$1 AND ($2::text IS NULL OR c.status=$2)
       ORDER BY c.opened_at DESC, c.id DESC`,
     [orgId, status || null]
@@ -250,55 +251,89 @@ async function generateDunningRun({ orgId, actorUserId, ruleId, asOfDate, client
   );
   const run = runRows[0];
 
-  // Select eligible invoices
   const { rows: invoices } = await client.query(
     `SELECT
         oi.invoice_id,
         oi.customer_id AS partner_id,
+        p.name AS partner_name,
         oi.invoice_no,
         oi.due_date,
         oi.currency_code,
-        GREATEST(0, DATE_PART('day', $2::date - oi.due_date::date)) AS days_past_due,
-        GREATEST(oi.outstanding,0) AS amount_due
+        ($2::date - oi.due_date::date) AS days_past_due,
+        oi.outstanding AS amount_due
      FROM reporting_ar_open_items oi
+     JOIN business_partners p ON p.id = oi.customer_id AND p.organization_id = oi.organization_id
+     LEFT JOIN LATERAL (
+       SELECT COUNT(*) AS reminders, MAX(prior.run_at::date) AS last_reminder
+       FROM dunning_run_items item
+       JOIN dunning_runs prior ON prior.id = item.run_id
+       WHERE item.organization_id=$1 AND item.invoice_id=oi.invoice_id
+         AND prior.rule_id=$4 AND item.status <> 'failed'
+     ) history ON TRUE
      WHERE oi.organization_id=$1
        AND oi.outstanding > 0
        AND oi.due_date IS NOT NULL
-       AND DATE_PART('day', $2::date - oi.due_date::date) >= $3
+       AND ($2::date - oi.due_date::date) >= $3
+       AND history.reminders < $5
+       AND (history.last_reminder IS NULL OR $2::date - history.last_reminder >= $6)
        AND NOT EXISTS (
          SELECT 1 FROM disputes d
          WHERE d.organization_id=$1 AND d.entity_type='invoice' AND d.entity_id=oi.invoice_id AND d.status='open'
        )`,
-    [orgId, asOfDate, rule.start_days_past_due]
+    [orgId, asOfDate, rule.start_days_past_due, ruleId, rule.max_reminders, rule.cadence_days]
   );
 
   for (const inv of invoices) {
-    const preview = tpl
-      ? {
-          channel: tpl.channel,
-          subject: tpl.subject || 'Payment reminder',
-          body: tpl.body
-            .replace(/{{customer_name}}/g, '')
-            .replace(/{{invoice_no}}/g, String(inv.invoice_no || ''))
-            .replace(/{{amount_due}}/g, String(inv.amount_due || '0'))
-            .replace(/{{days_past_due}}/g, String(inv.days_past_due || '0'))
-        }
-      : null;
     await client.query(
       `INSERT INTO dunning_run_items (organization_id, run_id, partner_id, invoice_id, days_past_due, amount_due, message_preview, status)
        VALUES ($1,$2,$3,$4,$5,$6,$7,'pending')`,
-      [orgId, run.id, inv.partner_id, inv.invoice_id, Math.floor(inv.days_past_due || 0), inv.amount_due, preview]
+      [orgId, run.id, inv.partner_id, inv.invoice_id, inv.days_past_due, inv.amount_due, tpl ? buildMessage(tpl, inv) : null]
     );
   }
+  if (!invoices.length) await refreshRunStatus({ orgId, runId: run.id, client });
 
   return run;
+}
+
+function buildMessage(tpl, inv) {
+  const values = {
+    customer_name: inv.partner_name,
+    invoice_no: inv.invoice_no,
+    amount_due: `${inv.currency_code || ''} ${Number(inv.amount_due).toFixed(2)}`.trim(),
+    days_past_due: inv.days_past_due
+  };
+  const fill = (text) => String(text || '').replace(/{{\s*(\w+)\s*}}/g, (match, key) => (key in values ? String(values[key] ?? '') : match));
+  return { channel: tpl.channel, subject: fill(tpl.subject || 'Payment reminder'), body: fill(tpl.body) };
+}
+
+// A run is finished once nothing in it is waiting to go out.
+async function refreshRunStatus({ orgId, runId, client }) {
+  await client.query(
+    `UPDATE dunning_runs SET status = CASE
+        WHEN EXISTS (SELECT 1 FROM dunning_run_items WHERE organization_id=$1 AND run_id=$2 AND status IN ('pending','sending')) THEN 'generated'
+        WHEN EXISTS (SELECT 1 FROM dunning_run_items WHERE organization_id=$1 AND run_id=$2 AND status='failed') THEN 'failed'
+        ELSE 'completed' END
+      WHERE organization_id=$1 AND id=$2`,
+    [orgId, runId]
+  );
+}
+
+async function setRunItemStatus({ orgId, runId, itemId, from, to, client }) {
+  const { rows } = await client.query(
+    `UPDATE dunning_run_items
+        SET status=$4, sent_at=CASE WHEN $4='sent' THEN NOW() ELSE sent_at END
+      WHERE organization_id=$1 AND run_id=$2 AND id=$3 AND status = ANY($5)
+      RETURNING id`,
+    [orgId, runId, itemId, to, from]
+  );
+  return rows.length > 0;
 }
 
 async function getDunningRun({ orgId, runId, client }) {
   const run = await client.query(`SELECT * FROM dunning_runs WHERE organization_id=$1 AND id=$2`, [orgId, runId]);
   if (!run.rows.length) throw new AppError(404, 'Run not found');
   const items = await client.query(
-    `SELECT i.*, p.name AS partner_name
+    `SELECT i.*, p.name AS partner_name, p.email AS partner_email
        FROM dunning_run_items i
        JOIN business_partners p ON p.id=i.partner_id AND p.organization_id=i.organization_id
       WHERE i.organization_id=$1 AND i.run_id=$2
@@ -325,5 +360,7 @@ module.exports = {
   addCaseAction,
   getCaseDetails,
   generateDunningRun,
+  refreshRunStatus,
+  setRunItemStatus,
   getDunningRun
 };
