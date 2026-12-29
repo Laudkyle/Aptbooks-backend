@@ -1,4 +1,4 @@
-const { bootstrapTenant, destroyTenant, auth, request, app, pool, suffix } = require('./helpers/accountingTestContext');
+const { bootstrapTenant, destroyTenant, auth, request, app, pool, approveJournal, suffix } = require('./helpers/journalRequests');
 const postingEngine = require('../core/accounting/posting/postingEngine.service');
 const { runWithTenant } = require('../shared/security/tenantContext');
 let ctx;
@@ -47,11 +47,12 @@ test('domain idempotency replays a committed post instead of double-posting', as
       typeCode: 'GENERAL',
       idempotencyKey: createKey,
       lines: [
-        { accountId: ctx.cashAccountId, debit: '12.00' },
-        { accountId: ctx.revenueAccountId, credit: '12.00' },
+        { accountId: ctx.cashAccountId, description: 'Cash', debit: '12.00' },
+        { accountId: ctx.revenueAccountId, description: 'Revenue', credit: '12.00' },
       ],
     },
   }));
+  await approveJournal(ctx, draft.journalId);
   const postKey = `phase2-post-command-${suffix()}`;
   const first = await runWithTenant(ctx.orgId, () => postingEngine.postDraftJournal({
     orgId: ctx.orgId, journalId: draft.journalId, actorUserId: ctx.userId, idempotencyKey: postKey,
@@ -81,11 +82,12 @@ test('new posted journals carry immutable accounting policy provenance', async (
       typeCode: 'GENERAL',
       idempotencyKey: key,
       lines: [
-        { accountId: ctx.cashAccountId, debit: '25.00' },
-        { accountId: ctx.revenueAccountId, credit: '25.00' },
+        { accountId: ctx.cashAccountId, description: 'Cash', debit: '25.00' },
+        { accountId: ctx.revenueAccountId, description: 'Revenue', credit: '25.00' },
       ],
     });
   expect(created.status).toBe(201);
+  await approveJournal(ctx, created.body.journalId);
   const postKey = `phase2-post-${suffix()}`;
   const posted = await auth(request(app).post(`/core/accounting/journals/${created.body.journalId}/post`), ctx)
     .set('Idempotency-Key', postKey).send({});

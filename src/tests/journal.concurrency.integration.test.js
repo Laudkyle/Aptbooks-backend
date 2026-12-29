@@ -1,4 +1,4 @@
-const { bootstrapTenant, destroyTenant, auth, request, app, createBalancedJournal, pool, suffix } = require('./helpers/accountingTestContext');
+const { bootstrapTenant, destroyTenant, send, createBalancedJournal, approveJournal, pool, suffix } = require('./helpers/journalRequests');
 let ctx;
 
 beforeAll(async () => { ctx = await bootstrapTenant(); }, 120000);
@@ -7,10 +7,11 @@ afterAll(async () => { await destroyTenant(ctx); await pool.end(); });
 test('concurrent post requests produce exactly one posted journal effect', async () => {
   const created = await createBalancedJournal(ctx, { amount: '88.00', memo: 'Concurrent posting test' });
   const journalId = created.body.journalId;
+  await approveJournal(ctx, journalId);
 
   const [p1, p2] = await Promise.all([
-    auth(request(app).post(`/core/accounting/journals/${journalId}/post`), ctx).send({}),
-    auth(request(app).post(`/core/accounting/journals/${journalId}/post`), ctx).send({}),
+    send(ctx, 'post', `/core/accounting/journals/${journalId}/post`),
+    send(ctx, 'post', `/core/accounting/journals/${journalId}/post`),
   ]);
   expect([p1.status, p2.status].filter((s) => s === 200)).toHaveLength(1);
   expect([p1.status, p2.status].some((s) => s === 409)).toBe(true);
@@ -42,12 +43,30 @@ test('concurrent identical idempotent creates resolve to one journal ID', async 
     ],
   };
   const [a, b] = await Promise.all([
-    auth(request(app).post('/core/accounting/journals'), ctx).send(body),
-    auth(request(app).post('/core/accounting/journals'), ctx).send(body),
+    send(ctx, 'post', '/core/accounting/journals', body, key),
+    send(ctx, 'post', '/core/accounting/journals', body, key),
   ]);
-  expect([200, 201]).toContain(a.status);
-  expect([200, 201]).toContain(b.status);
-  expect(a.body.journalId).toBe(b.body.journalId);
+  // The second copy gets the same answer, or is told to wait if the first is still running.
+  const replies = [a, b].sort((x, y) => x.status - y.status);
+  expect(replies[0].status).toBe(201);
+  expect([201, 409]).toContain(replies[1].status);
+  if (replies[1].status === 409) expect(replies[1].body.message).toMatch(/already in progress/i);
+
+  const retry = await send(ctx, 'post', '/core/accounting/journals', body, key);
+  expect(retry.status).toBe(201);
+  expect(retry.body.journalId).toBe(replies[0].body.journalId);
   const count = await pool.query(`SELECT COUNT(*)::int AS n FROM journal_entries WHERE organization_id=$1 AND idempotency_key=$2`, [ctx.orgId, key]);
   expect(count.rows[0].n).toBe(1);
 });
+
+test('repeating a request many times does not use up the database connections', async () => {
+  const key = `idem-${suffix()}`;
+  const body = { periodId: ctx.periodId, entryDate: ctx.entryDate, memo: 'Repeated request', typeCode: 'GENERAL', lines: [] };
+  const first = await send(ctx, 'post', '/core/accounting/journals', body, key);
+  expect(first.status).toBe(201);
+  for (let i = 0; i < pool.options.max + 5; i += 1) {
+    const again = await send(ctx, 'post', '/core/accounting/journals', body, key);
+    expect(again.body.journalId).toBe(first.body.journalId);
+  }
+  expect(pool.totalCount - pool.idleCount).toBe(0);
+}, 30000);

@@ -11,6 +11,29 @@ try {
 }
 
 
+/** Journals still on their way to the ledger. Once the period is closed they could never be posted. */
+async function countUnpostedJournals(db, { orgId, periodId }) {
+  const { rows } = await db.query(
+    `
+    SELECT COUNT(*) FILTER (WHERE status='draft')::int AS drafts,
+           COUNT(*) FILTER (WHERE status IN ('submitted','approved'))::int AS pending
+    FROM journal_entries
+    WHERE organization_id=$1 AND period_id=$2 AND status IN ('draft','submitted','approved')
+    `,
+    [orgId, periodId]
+  );
+  return rows[0];
+}
+
+const draftMessage = (n) => `${n} draft journal(s) exist in this period`;
+const pendingMessage = (n) => `${n} journal(s) in this period are waiting to be approved or posted`;
+
+async function assertNoUnpostedJournals(client, { orgId, periodId }) {
+  const { drafts, pending } = await countUnpostedJournals(client, { orgId, periodId });
+  if (drafts > 0) throw new AppError(409, `Cannot close: ${draftMessage(drafts)}`);
+  if (pending > 0) throw new AppError(409, `Cannot close: ${pendingMessage(pending)}`);
+}
+
 async function closePreview({ orgId, periodId }) {
   const { rows: periodRows } = await pool.query(
     `SELECT * FROM accounting_periods WHERE organization_id=$1 AND id=$2`,
@@ -19,15 +42,8 @@ async function closePreview({ orgId, periodId }) {
   if (!periodRows.length) throw new AppError(404, "Period not found");
   const period = periodRows[0];
 
-  // Draft journals blocking close
-  const { rows: draftCount } = await pool.query(
-    `
-    SELECT COUNT(*)::int AS n
-    FROM journal_entries
-    WHERE organization_id=$1 AND period_id=$2 AND status='draft'
-    `,
-    [orgId, periodId]
-  );
+  // Journals blocking close
+  const unposted = await countUnpostedJournals(pool, { orgId, periodId });
 
   // Accrual checks (if installed)
   let missingRequired = [];
@@ -70,7 +86,8 @@ async function closePreview({ orgId, periodId }) {
   const blockers = [];
 
   if (period.status !== "open") blockers.push({ code: "period_not_open", message: `Period status is '${period.status}', must be 'open'` });
-  if (draftCount[0].n > 0) blockers.push({ code: "draft_journals_exist", message: `${draftCount[0].n} draft journal(s) exist in this period` });
+  if (unposted.drafts > 0) blockers.push({ code: "draft_journals_exist", message: draftMessage(unposted.drafts) });
+  if (unposted.pending > 0) blockers.push({ code: "pending_journals_exist", message: pendingMessage(unposted.pending) });
   if (missingRequired.length > 0) blockers.push({ code: "missing_required_accruals", message: `Missing required period-end accruals: ${missingRequired.map(x => x.code).join(", ")}` });
   if (failedAccrualRunsCount > 0) blockers.push({ code: "failed_accrual_runs", message: `${failedAccrualRunsCount} accrual run(s) failed for this period` });
 
@@ -84,7 +101,8 @@ async function closePreview({ orgId, periodId }) {
     },
     accrualsInstalled: Boolean(accrualSvc),
     checks: {
-      draftJournalsCount: draftCount[0].n,
+      draftJournalsCount: unposted.drafts,
+      pendingJournalsCount: unposted.pending,
       missingRequiredAccruals: missingRequired,
       failedAccrualRunsCount
     },
@@ -164,7 +182,7 @@ async function getCurrentPeriod({ orgId }) {
 /**
  * Close period with kernel-grade guards:
  * - period must be open
- * - no draft journals in the period
+ * - no draft, submitted or approved journals in the period
  * - (if accruals module installed) required period-end accruals posted + no failed runs
  *
  * options:
@@ -193,18 +211,8 @@ async function closePeriod({ orgId, periodId, actorUserId, options = {} }) {
 
     if (period.status !== "open") throw new AppError(409, "Period must be open to close");
 
-    // 1) Block close if draft journals exist for the period
-    const { rows: draftCount } = await client.query(
-      `
-      SELECT COUNT(*)::int AS n
-      FROM journal_entries
-      WHERE organization_id=$1 AND period_id=$2 AND status='draft'
-      `,
-      [orgId, periodId]
-    );
-    if (draftCount[0].n > 0 && !forceClose) {
-      throw new AppError(409, `Cannot close: ${draftCount[0].n} draft journal(s) exist in this period`);
-    }
+    // 1) Block close while journals in the period are not posted
+    if (!forceClose) await assertNoUnpostedJournals(client, { orgId, periodId });
 
     // 2) Accrual enforcement (only if accrual subsystem installed)
     // If accrualSvc is not wired, skip checks entirely.
@@ -227,6 +235,9 @@ async function closePeriod({ orgId, periodId, actorUserId, options = {} }) {
           [orgId, periodId]
         );
         if (!relock.length) throw new AppError(404, "Period not found");
+        // The lock was free while accruals ran, and they can leave journals waiting for approval.
+        if (relock[0].status !== "open") throw new AppError(409, "Period must be open to close");
+        await assertNoUnpostedJournals(client, { orgId, periodId });
       }
 
       // -----------------------------

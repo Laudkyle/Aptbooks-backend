@@ -12,6 +12,17 @@ const moneyAmount = z.preprocess((value) => {
   return value;
 }, z.string().regex(/^\d+(?:\.\d{1,2})?$/, "Amount must be a non-negative decimal with at most 2 decimal places"));
 
+// A line is in the organization's own currency unless it names another one.
+// Without a rate, the saved rate for the entry date is used.
+const lineCurrency = {
+  currencyCode: z.string().trim().regex(/^[A-Za-z]{3}$/, "Currency must be a three-letter code").optional(),
+  fxRate: z.preprocess(
+    (value) => (value === null || value === "" ? undefined : typeof value === "number" ? String(value) : value),
+    z.string().trim().regex(/^\d+(?:\.\d{1,6})?$/, "Exchange rate must be a decimal with at most 6 decimal places")
+      .refine((value) => Number(value) > 0, "Exchange rate must be more than zero").optional()
+  )
+};
+
 function amountToMinorUnits(value) {
   return parseDecimalToBigInt(value || "0", 2);
 }
@@ -85,7 +96,8 @@ const journalDraftLineSchema = z.object({
   accountId: uuid.nullable().optional(),
   description: z.string().trim().max(300).optional().default(""),
   debit: moneyAmount.optional(),
-  credit: moneyAmount.optional()
+  credit: moneyAmount.optional(),
+  ...lineCurrency
 }).superRefine((line, ctx) => {
   let debit = 0n;
   let credit = 0n;
@@ -139,7 +151,8 @@ const journalLineUpdateSchema = z
     accountId: uuid.nullable().optional(),
     description: z.string().trim().max(300).optional(),
     debit: moneyAmount.optional(),
-    credit: moneyAmount.optional()
+    credit: moneyAmount.optional(),
+    ...lineCurrency
   })
   .refine((v) => Object.keys(v).length > 0, "No fields provided")
   .superRefine((v, ctx) => {

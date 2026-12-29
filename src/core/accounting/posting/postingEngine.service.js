@@ -102,7 +102,7 @@ async function recordPostingProvenance({ client, orgId, journalId, actorUserId, 
       `SELECT posting_fingerprint, accounting_policy_version_id FROM journal_posting_provenance
        WHERE organization_id=$1 AND journal_entry_id=$2`, [orgId, journalId]);
     if (existing.length && existing[0].posting_fingerprint !== fingerprint) {
-      throw new AppError(409, 'Posted journal provenance does not match the current draft snapshot', null, 'posting_provenance_conflict');
+      throw new AppError(409, 'This journal has already been posted', null, 'posting_provenance_conflict');
     }
   }
 }

@@ -20,6 +20,16 @@ const { writeAudit } = require("../../foundation/audit-logs/audit.service");
 
 router.use(authRequired);
 
+/** A saved line as the edit service takes it. The currency and rate stay with it. */
+const editableLine = (line) => ({
+  accountId: line.account_id,
+  description: line.description,
+  debit: line.debit,
+  credit: line.credit,
+  currencyCode: line.currency_code,
+  fxRate: line.fx_rate
+});
+
 // Create draft journal. Bind the HTTP idempotency key to the journal's DB key.
 router.post("/", idempotency({ required: true }), requirePermission("accounting.journal.create"), async (req, res, next) => {
   try {
@@ -102,12 +112,7 @@ router.post("/:id/lines", idempotency({ required: true }), requirePermission("ac
     const line = validate(journalLineAddSchema, req.body);
     // Implemented as replace by appending; avoids exposing line ids as API contract in Phase 4.
     const current = await journalAPI.getJournalWithLines({ orgId, journalId: req.params.id });
-    const lines = (current.lines || []).map((l) => ({
-      accountId: l.account_id,
-      description: l.description,
-      debit: l.debit,
-      credit: l.credit
-    }));
+    const lines = (current.lines || []).map(editableLine);
     lines.push(line);
 
     const out = await journalAPI.replaceDraftLines({ orgId, journalId: req.params.id, actorUserId, lines, requireBalanced: false });
@@ -141,16 +146,13 @@ router.patch("/:id/lines/:lineNo", idempotency({ required: true }), requirePermi
     if (!Number.isInteger(lineNo) || lineNo < 1) throw new AppError(400, "Invalid lineNo");
 
     const current = await journalAPI.getJournalWithLines({ orgId, journalId: req.params.id });
-    const lines = (current.lines || []).map((l) => ({
-      accountId: l.account_id,
-      description: l.description,
-      debit: l.debit,
-      credit: l.credit
-    }));
+    const lines = (current.lines || []).map(editableLine);
 
     if (lineNo > lines.length) throw new AppError(404, "Line not found");
     lines[lineNo - 1] = {
       ...lines[lineNo - 1],
+      // A rate belongs to its currency, so a new currency does not keep the old rate.
+      ...(patch.currencyCode ? { fxRate: undefined } : {}),
       ...patch
     };
 
@@ -186,12 +188,7 @@ router.delete("/:id/lines/:lineNo", idempotency({ required: true }), requirePerm
 
     const current = await journalAPI.getJournalWithLines({ orgId, journalId: req.params.id });
     const lines = (current.lines || [])
-      .map((l) => ({
-        accountId: l.account_id,
-        description: l.description,
-        debit: l.debit,
-        credit: l.credit
-      }))
+      .map(editableLine)
       .filter((_, idx) => idx !== lineNo - 1);
 
     const out = await journalAPI.replaceDraftLines({ orgId, journalId: req.params.id, actorUserId, lines, requireBalanced: false });

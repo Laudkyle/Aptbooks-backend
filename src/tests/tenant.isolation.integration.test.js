@@ -1,4 +1,4 @@
-const { bootstrapTenant, destroyTenant, auth, request, app, createBalancedJournal, pool } = require('./helpers/accountingTestContext');
+const { bootstrapTenant, destroyTenant, auth, request, app, createBalancedJournal, pool } = require('./helpers/journalRequests');
 let a; let b;
 
 beforeAll(async () => { a = await bootstrapTenant(); b = await bootstrapTenant(); }, 180000);
@@ -13,6 +13,7 @@ test('organization A cannot read organization B journal by guessed ID', async ()
 
 test('database rejects a journal line that points to another tenant account', async () => {
   const created = await createBalancedJournal(a, { amount: '11.00', memo: 'Tenant trigger fixture' });
+  expect(created.status).toBe(201);
   const journalId = created.body.journalId;
   const nextLine = await pool.query(`SELECT COALESCE(MAX(line_no),0)+1 AS n FROM journal_entry_lines WHERE journal_entry_id=$1`, [journalId]);
   await expect(pool.query(

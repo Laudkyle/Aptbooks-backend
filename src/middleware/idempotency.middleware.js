@@ -123,22 +123,31 @@ function idempotency({ required = true, leaseSeconds = DEFAULT_LEASE_SECONDS } =
           [orgId, key, method, path, ownerToken, String(seconds)]
         );
       } else {
-        await client.query(
+        // Two copies of a request can both find no row above. The unique index lets
+        // one of them in; the other is told that the request is already running.
+        const claimed = await client.query(
           `INSERT INTO api_idempotency_keys
              (organization_id, idem_key, method, path, request_hash, status,
               owner_token, lease_expires_at, attempt_count)
            VALUES ($1,$2,$3,$4,$5,'IN_PROGRESS',$6,
-                   NOW() + ($7::text || ' seconds')::interval,1)`,
+                   NOW() + ($7::text || ' seconds')::interval,1)
+           ON CONFLICT (organization_id, idem_key, method, path) DO NOTHING`,
           [orgId, key, method, path, requestHash, ownerToken, String(seconds)]
         );
+        if (claimed.rowCount === 0) {
+          await client.query("ROLLBACK");
+          res.setHeader("Retry-After", "2");
+          return next(new AppError(409, "Request with this Idempotency-Key is already in progress"));
+        }
       }
       await client.query("COMMIT");
     } catch (e) {
       try { await client.query("ROLLBACK"); } catch (_) {}
-      client.release();
       return next(e);
+    } finally {
+      // Also on the early replies above, or each repeated request would keep a connection.
+      client.release();
     }
-    client.release();
 
     // Make the claimed operation available to domain services that want to bind
     // their own transaction-level idempotency to the HTTP key.
