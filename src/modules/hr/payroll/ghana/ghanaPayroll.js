@@ -1,4 +1,5 @@
 const { parseDecimalToBigInt, bigIntToDecimalString, divideAndRoundHalfUp } = require('../../../../shared/utils/money');
+const { dateText } = require('../../../../shared/utils/dateText');
 
 const SCALE = 2;
 const RATE_SCALE = 4; // 10000 = 100.00%, 550 = 5.50%
@@ -210,8 +211,8 @@ function computeBaseSalaryForPeriod({ amount = 0, frequency = 'monthly', startDa
   const base = toCents(amount);
   if (base <= 0n) return '0.00';
   if (frequency === 'monthly') return fromCents(base);
-  const start = new Date(`${String(startDate).slice(0,10)}T00:00:00Z`);
-  const end = new Date(`${String(endDate).slice(0,10)}T00:00:00Z`);
+  const start = new Date(`${dateText(startDate)}T00:00:00Z`);
+  const end = new Date(`${dateText(endDate)}T00:00:00Z`);
   const days = BigInt(Math.floor((end - start) / 86400000) + 1);
   if (frequency === 'daily') return fromCents(base * days);
   if (frequency === 'weekly') return fromCents(divideAndRoundHalfUp(base * days, 7n));

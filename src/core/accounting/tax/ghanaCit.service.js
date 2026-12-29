@@ -1,4 +1,5 @@
 const { pool } = require('../../../db/pool');
+const { dateText } = require('../../../shared/utils/dateText');
 const { withTransaction } = require('../../../db/tx');
 const { AppError } = require('../../../shared/errors/AppError');
 const {
@@ -440,12 +441,13 @@ async function prepareCapitalAllowanceRun({ orgId, actorUserId, payload }) {
     let openingTotal=0n,additionsTotal=0n,disposalsTotal=0n,allowanceTotal=0n,closingTotal=0n;
     for(const asset of assets){
       const prior=await previousAssetClosingWdv({orgId,taxAssetId:asset.id,beforeTaxYear:taxYear,client});
-      const firstUseInPeriod=String(asset.first_use_date)>=payload.basisPeriodStart && String(asset.first_use_date)<=payload.basisPeriodEnd;
+      const firstUse=dateText(asset.first_use_date); const disposed=dateText(asset.disposal_date);
+      const firstUseInPeriod=firstUse>=payload.basisPeriodStart && firstUse<=payload.basisPeriodEnd;
       const opening=prior||'0.00';
       const additions=firstUseInPeriod?money(asset.tax_cost):'0.00';
-      const disposedInPeriod=asset.disposal_date && String(asset.disposal_date)>=payload.basisPeriodStart && String(asset.disposal_date)<=payload.basisPeriodEnd;
+      const disposedInPeriod=disposed && disposed>=payload.basisPeriodStart && disposed<=payload.basisPeriodEnd;
       const disposals=disposedInPeriod?money(asset.disposal_proceeds||'0'):'0.00';
-      const days=daysInclusive(firstUseInPeriod?String(asset.first_use_date):payload.basisPeriodStart,disposedInPeriod?String(asset.disposal_date):payload.basisPeriodEnd);
+      const days=daysInclusive(firstUseInPeriod?firstUse:payload.basisPeriodStart,disposedInPeriod?disposed:payload.basisPeriodEnd);
       const businessPctUnits=parseDecimalToBigInt(String(asset.business_use_percent||'100'),6);
       const businessPctDenominator=100n*(10n**6n);
       const adjustedOpening=bigIntToDecimalString(divideAndRoundHalfUp(parseDecimalToBigInt(opening,2)*businessPctUnits,businessPctDenominator),2);

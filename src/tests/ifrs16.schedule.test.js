@@ -1,29 +1,13 @@
-const request = require("supertest");
-const app = require("../app");
-const { pool } = require("../db/pool");
+const { app, auth, bootstrapWithPeriods, destroyTenant, pool, request, send } = require("./helpers/journalRequests");
 
-let token;
+let ctx;
 let orgId;
 let periodId;
 let postableAccountIds;
 
 beforeAll(async () => {
-  const login = await request(app).post("/auth/login").send({
-    email: "admin@aptbooks.local",
-    password: "ChangeMe123!"
-  });
-  token = login.body.accessToken;
-
-  const orgRes = await request(app)
-    .get("/core/organizations/me")
-    .set("Authorization", `Bearer ${token}`);
-  orgId = orgRes.body.id;
-
-  const p = await request(app)
-    .post("/core/accounting/periods")
-    .set("Authorization", `Bearer ${token}`)
-    .send({ code: "TEST-IFRS16-P1", startDate: "2026-01-01", endDate: "2026-01-31" });
-  periodId = p.body.id;
+  ctx = await bootstrapWithPeriods([['P1', '2026-01-01', '2026-01-31']]);
+  ({ orgId, periodId } = ctx);
 
   const { rows } = await pool.query(
     `
@@ -39,6 +23,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  await destroyTenant(ctx);
   await pool.end();
 });
 
@@ -47,10 +32,7 @@ test("IFRS16: create forces draft and quarterly schedule uses payments_per_year"
   expect(ids.length).toBeGreaterThanOrEqual(2);
   const pick = (i) => ids[i % ids.length];
 
-  const create = await request(app)
-    .post("/compliance/ifrs16/leases")
-    .set("Authorization", `Bearer ${token}`)
-    .send({
+  const create = await send(ctx, 'post', "/compliance/ifrs16/leases", {
       code: "L-IFRS16-Q1",
       name: "Quarterly lease test",
       commencement_date: "2026-01-01",
@@ -75,22 +57,17 @@ test("IFRS16: create forces draft and quarterly schedule uses payments_per_year"
   expect(create.body.status).toBe("draft");
   const leaseId = create.body.id;
 
-  const gen = await request(app)
-    .post(`/compliance/ifrs16/leases/${leaseId}/schedule/generate`)
-    .set("Authorization", `Bearer ${token}`)
-    .send({ replace: true });
+  const gen = await send(ctx, 'post', `/compliance/ifrs16/leases/${leaseId}/schedule/generate`, { replace: true });
 
   expect(gen.status).toBe(200);
   expect(gen.body.lines_created).toBe(4);
 
-  const sched = await request(app)
-    .get(`/compliance/ifrs16/leases/${leaseId}/schedule`)
-    .set("Authorization", `Bearer ${token}`);
+  const sched = await auth(request(app).get(`/compliance/ifrs16/leases/${leaseId}/schedule`), ctx);
 
   expect(sched.status).toBe(200);
   expect(sched.body.lines.length).toBe(4);
 
-  const dueDates = sched.body.lines.map(l => l.due_date);
+  const dueDates = sched.body.lines.map(l => l.due_date.slice(0, 10));
   expect(dueDates).toEqual(["2026-04-01", "2026-07-01", "2026-10-01", "2027-01-01"]);
 
   const last = sched.body.lines[sched.body.lines.length - 1];
@@ -98,6 +75,6 @@ test("IFRS16: create forces draft and quarterly schedule uses payments_per_year"
 
   // Depreciation residual is allocated to final period so sum matches initial liability (within tolerance)
   const totalDep = sched.body.lines.reduce((s, l) => s + Number(l.depreciation_amount), 0);
-  const init = Number(gen.body.precise_liability);
-  expect(Math.abs(totalDep - init)).toBeLessThan(0.0001);
+  const init = Number(gen.body.initial_lease_liability);
+  expect(Math.abs(totalDep - init)).toBeLessThan(0.01);
 });

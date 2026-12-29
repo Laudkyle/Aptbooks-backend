@@ -1245,7 +1245,7 @@ function buildMovementJournalLines({ movementDTA, movementDTL, settings }) {
   const dta = new Decimal(movementDTA || 0);
   const dtl = new Decimal(movementDTL || 0);
 
-  const push = (accountId, debit, credit) => {
+  const push = (accountId, debit, credit, description) => {
     const d = new Decimal(debit || 0);
     const c = new Decimal(credit || 0);
 
@@ -1253,9 +1253,9 @@ function buildMovementJournalLines({ movementDTA, movementDTL, settings }) {
       throw new Error(`Invalid journal line: both debit and credit > 0 for account ${accountId}`);
     }
     if (d.isZero() && c.isZero()) return;
-
     lines.push({
       accountId,
+      description,
       debit: d.gt(0) ? d.toFixed(2) : "0.00",
       credit: c.gt(0) ? c.toFixed(2) : "0.00",
     });
@@ -1263,18 +1263,18 @@ function buildMovementJournalLines({ movementDTA, movementDTL, settings }) {
 
   // Balance sheet movements
   // DTA: + => Dr, - => Cr
-  if (dta.gt(0)) push(settings.deferred_tax_asset_account_id, dta, 0);
-  if (dta.lt(0)) push(settings.deferred_tax_asset_account_id, 0, dta.abs());
+  if (dta.gt(0)) push(settings.deferred_tax_asset_account_id, dta, 0, 'Deferred tax asset movement');
+  if (dta.lt(0)) push(settings.deferred_tax_asset_account_id, 0, dta.abs(), 'Deferred tax asset movement');
 
   // DTL: + => Cr, - => Dr
-  if (dtl.gt(0)) push(settings.deferred_tax_liability_account_id, 0, dtl);
-  if (dtl.lt(0)) push(settings.deferred_tax_liability_account_id, dtl.abs(), 0);
+  if (dtl.gt(0)) push(settings.deferred_tax_liability_account_id, 0, dtl, 'Deferred tax liability movement');
+  if (dtl.lt(0)) push(settings.deferred_tax_liability_account_id, dtl.abs(), 0, 'Deferred tax liability movement');
 
   // Net deferred tax expense movement (single-sided)
   // netExpense > 0 => Dr expense; netExpense < 0 => Cr expense
   const netExpense = dtl.minus(dta);
-  if (netExpense.gt(0)) push(settings.deferred_tax_expense_account_id, netExpense, 0);
-  if (netExpense.lt(0)) push(settings.deferred_tax_expense_account_id, 0, netExpense.abs());
+  if (netExpense.gt(0)) push(settings.deferred_tax_expense_account_id, netExpense, 0, 'Deferred tax expense');
+  if (netExpense.lt(0)) push(settings.deferred_tax_expense_account_id, 0, netExpense.abs(), 'Deferred tax expense');
 
   return lines;
 }
@@ -1422,7 +1422,7 @@ async function reverseDeferredTaxPosting({ orgId, actorUserId, payload }) {
     idempotencyKey,
   });
 
-  const reversalJournalId = reversal.journalId || reversal.id || reversal.journal_id;
+  const reversalJournalId = reversal.reversalJournalId;
 
   // FIXED: Keep original journal_id, don't set it to placeholder
   await pool.query(

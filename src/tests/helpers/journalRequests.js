@@ -29,6 +29,22 @@ async function approveJournal(ctx, journalId) {
   }
 }
 
+/**
+ * Posts an accounting entry that needs approval: the first try sends its journal for
+ * approval, and once that is approved a second try posts it.
+ */
+async function postWithApproval(ctx, path, body) {
+  const first = await send(ctx, 'post', path, body);
+  if (first.status !== 409 || first.body.code !== 'journal_approval_pending') return first;
+  const { rows } = await context.pool.query(
+    `SELECT id FROM journal_entries WHERE organization_id=$1 AND status='submitted'`, [ctx.orgId]);
+  for (const { id } of rows) {
+    const reply = await send(ctx, 'post', `/core/accounting/journals/${id}/approve`);
+    if (reply.status !== 200) throw new Error(`Journal approval failed (${reply.status}): ${JSON.stringify(reply.body)}`);
+  }
+  return send(ctx, 'post', path, body);
+}
+
 /** Calls /auth/refresh or /auth/logout with a refresh token, in the cookie or the body as configured. */
 function withRefreshToken(path, token) {
   const call = request(app).post(path);
@@ -37,4 +53,21 @@ function withRefreshToken(path, token) {
     : call.send({ refreshToken: token });
 }
 
-module.exports = { ...context, send, createBalancedJournal, approveJournal, withRefreshToken };
+/**
+ * A company of its own, with only the given periods open, so that a test does not
+ * depend on the seeded company or on what other tests left in it.
+ */
+async function bootstrapWithPeriods(periods) {
+  const ctx = await context.bootstrapTenant();
+  await context.pool.query('DELETE FROM accounting_periods WHERE organization_id=$1', [ctx.orgId]);
+  ctx.periodIds = [];
+  for (const [code, startDate, endDate] of periods) {
+    const reply = await send(ctx, 'post', '/core/accounting/periods', { code, startDate, endDate });
+    if (reply.status !== 201) throw new Error(`Period ${code} failed (${reply.status}): ${JSON.stringify(reply.body)}`);
+    ctx.periodIds.push(reply.body.id);
+  }
+  [ctx.periodId] = ctx.periodIds;
+  return ctx;
+}
+
+module.exports = { ...context, send, bootstrapWithPeriods, createBalancedJournal, approveJournal, postWithApproval, withRefreshToken };

@@ -1,4 +1,5 @@
 const repo = require('./cheques.repository');
+const { dateText } = require('../../../../shared/utils/dateText');
 const paymentRunsRepo = require('../payment-runs/paymentRuns.repository');
 const { AppError } = require('../../../../shared/errors/AppError');
 const { withTransaction } = require('../../../../db/tx');
@@ -150,7 +151,7 @@ async function clear(orgId, id, actorUserId, payload) {
     if (cheque.status !== 'issued') throw new AppError(409, 'Only issued cheques can be cleared');
     const clearedDate = payload?.clearedDate || payload?.cleared_date;
     if (!clearedDate) throw new AppError(400, 'clearedDate is required');
-    if (cheque.issue_date && String(clearedDate) < String(cheque.issue_date).slice(0, 10)) throw new AppError(422, 'clearedDate cannot precede issueDate');
+    if (cheque.issue_date && String(clearedDate) < dateText(cheque.issue_date)) throw new AppError(422, 'clearedDate cannot precede issueDate');
     if (cheque.payment_run_id) {
       const run = await loadPaymentRunForCheque(orgId, cheque.payment_run_id, client, { lock: true });
       if (run.status !== 'executed') throw new AppError(409, 'A payment-run cheque cannot clear until its payment run has been executed and posted');

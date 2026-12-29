@@ -1,5 +1,6 @@
 
 const { pool } = require("../../db/pool");
+const { dateText } = require('../../shared/utils/dateText');
 const { AppError } = require("../../shared/errors/AppError");
 const Decimal = require("decimal.js");
 const crypto = require("crypto");
@@ -821,7 +822,7 @@ async function computeBehavioralAnalyticsEngine(client, orgId, actorUserId, { as
       defaultStart += 1;
       if (endState === 'RESOLVED') cured += 1;
     }
-    const cohort = String(row.invoice_date).slice(0, 7);
+    const cohort = dateText(row.invoice_date).slice(0, 7);
     const current = cohorts.get(cohort) || { total_amount: new Decimal(0), default_amount: new Decimal(0), invoice_count: 0 };
     current.total_amount = current.total_amount.plus(new Decimal(row.total_amount || 0));
     current.invoice_count += 1;

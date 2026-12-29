@@ -1,8 +1,6 @@
-const request = require("supertest");
-const app = require("../app");
-const { pool } = require("../db/pool");
+const { app, auth, bootstrapWithPeriods, destroyTenant, pool, postWithApproval, request, send } = require("./helpers/journalRequests");
 
-let token;
+let ctx;
 let orgId;
 let p1;
 let p2;
@@ -10,29 +8,10 @@ let accounts;
 let customerBpId;
 
 beforeAll(async () => {
-  const login = await request(app).post("/auth/login").send({
-    email: "admin@aptbooks.local",
-    password: "ChangeMe123!"
-  });
-  token = login.body.accessToken;
+  ctx = await bootstrapWithPeriods([['H1', '2026-01-01', '2026-06-30'], ['H2', '2026-07-01', '2026-12-31']]);
+  ({ orgId } = ctx);
 
-  const orgRes = await request(app)
-    .get("/core/organizations/me")
-    .set("Authorization", `Bearer ${token}`);
-  orgId = orgRes.body.id;
-
-  // Create two half-year periods to validate schedule splitting.
-  const r1 = await request(app)
-    .post("/core/accounting/periods")
-    .set("Authorization", `Bearer ${token}`)
-    .send({ code: "TEST-IFRS15-H1", startDate: "2026-01-01", endDate: "2026-06-30" });
-  p1 = r1.body.id;
-
-  const r2 = await request(app)
-    .post("/core/accounting/periods")
-    .set("Authorization", `Bearer ${token}`)
-    .send({ code: "TEST-IFRS15-H2", startDate: "2026-07-01", endDate: "2026-12-31" });
-  p2 = r2.body.id;
+  [p1, p2] = ctx.periodIds;
 
   const { rows } = await pool.query(
     `
@@ -52,6 +31,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  await destroyTenant(ctx);
   await pool.end();
 });
 
@@ -63,10 +43,7 @@ test("IFRS15 Stage 1: contract -> obligations -> activate (upfront bill) -> sche
   const billingAcct = accounts[3];
 
   // Settings
-  const set = await request(app)
-    .put("/compliance/ifrs15/settings")
-    .set("Authorization", `Bearer ${token}`)
-    .send({
+  const set = await send(ctx, 'put', "/compliance/ifrs15/settings", {
       revenue_account_id: revenue,
       contract_asset_account_id: contractAsset,
       contract_liability_account_id: contractLiability,
@@ -76,10 +53,7 @@ test("IFRS15 Stage 1: contract -> obligations -> activate (upfront bill) -> sche
   expect(set.status).toBe(200);
 
   // Create contract
-  const c = await request(app)
-    .post("/compliance/ifrs15/contracts")
-    .set("Authorization", `Bearer ${token}`)
-    .send({
+  const c = await send(ctx, 'post', "/compliance/ifrs15/contracts", {
       code: "C-IFRS15-001",
       business_partner_id: customerBpId,
       contract_date: "2026-01-01",
@@ -93,10 +67,7 @@ test("IFRS15 Stage 1: contract -> obligations -> activate (upfront bill) -> sche
   const contractId = c.body.id;
 
   // Add 2 obligations with equal SSP so allocation should split 50/50.
-  const o1 = await request(app)
-    .post(`/compliance/ifrs15/contracts/${contractId}/obligations`)
-    .set("Authorization", `Bearer ${token}`)
-    .send({
+  const o1 = await send(ctx, 'post', `/compliance/ifrs15/contracts/${contractId}/obligations`, {
       description: "Subscription service",
       obligation_type: "OVER_TIME",
       satisfaction_method: "TIME",
@@ -106,10 +77,7 @@ test("IFRS15 Stage 1: contract -> obligations -> activate (upfront bill) -> sche
     });
   expect(o1.status).toBe(201);
 
-  const o2 = await request(app)
-    .post(`/compliance/ifrs15/contracts/${contractId}/obligations`)
-    .set("Authorization", `Bearer ${token}`)
-    .send({
+  const o2 = await send(ctx, 'post', `/compliance/ifrs15/contracts/${contractId}/obligations`, {
       description: "Setup service",
       obligation_type: "POINT_IN_TIME",
       standalone_selling_price: 10000,
@@ -118,50 +86,40 @@ test("IFRS15 Stage 1: contract -> obligations -> activate (upfront bill) -> sche
   expect(o2.status).toBe(201);
 
   // Activate (allocations + upfront billing posting)
-  const act = await request(app)
-    .post(`/compliance/ifrs15/contracts/${contractId}/activate`)
-    .set("Authorization", `Bearer ${token}`)
-    .send({ entry_date: "2026-01-01" });
+  for (const step of ['submit-for-approval', 'approve']) {
+    const reply = await send(ctx, 'post', `/compliance/ifrs15/contracts/${contractId}/${step}`);
+    expect(reply.status).toBe(200);
+  }
+  const act = await postWithApproval(ctx, `/compliance/ifrs15/contracts/${contractId}/activate`, { entry_date: "2026-01-01" });
   expect(act.status).toBe(200);
   expect(act.body.status).toBe("active");
 
   // Generate schedule
-  const gen = await request(app)
-    .post(`/compliance/ifrs15/contracts/${contractId}/schedule/generate`)
-    .set("Authorization", `Bearer ${token}`)
-    .send({ replace: true });
+  const gen = await send(ctx, 'post', `/compliance/ifrs15/contracts/${contractId}/schedule/generate`, { replace: true });
   expect(gen.status).toBe(200);
-  expect(gen.body.lines_created).toBeGreaterThanOrEqual(2);
+  expect(gen.body.lines_created).toBe(3);
 
-  const sched = await request(app)
-    .get(`/compliance/ifrs15/contracts/${contractId}/schedule`)
-    .set("Authorization", `Bearer ${token}`);
+  const sched = await auth(request(app).get(`/compliance/ifrs15/contracts/${contractId}/schedule`), ctx);
   expect(sched.status).toBe(200);
 
   // Expect at least one line in H1 and at least one line overall
   const h1 = sched.body.lines.filter(l => l.period_id === p1);
-  expect(h1.length).toBeGreaterThanOrEqual(1);
+  expect(h1.length).toBe(2);
+  // The subscription is spread by days: 181 of 365 fall in the first half.
+  const h2 = sched.body.lines.filter(l => l.period_id === p2);
+  expect(h2.map(l => Number(l.scheduled_amount))).toEqual([3024.657534]);
 
   // Post H1
-  const post1 = await request(app)
-    .post(`/compliance/ifrs15/contracts/${contractId}/post`)
-    .set("Authorization", `Bearer ${token}`)
-    .send({ period_id: p1, entry_date: "2026-06-30" });
+  const post1 = await postWithApproval(ctx, `/compliance/ifrs15/contracts/${contractId}/post`, { period_id: p1, entry_date: "2026-06-30" });
   expect(post1.status).toBe(200);
   expect(Number(post1.body.recognized_amount)).toBeGreaterThan(0);
 
   // Post H2
-  const post2 = await request(app)
-    .post(`/compliance/ifrs15/contracts/${contractId}/post`)
-    .set("Authorization", `Bearer ${token}`)
-    .send({ period_id: p2, entry_date: "2026-12-31" });
+  const post2 = await postWithApproval(ctx, `/compliance/ifrs15/contracts/${contractId}/post`, { period_id: p2, entry_date: "2026-12-31" });
   expect(post2.status).toBe(200);
   expect(Number(post2.body.recognized_amount)).toBeGreaterThan(0);
 
   // Posting twice should be idempotent/409 (nothing to post) depending on idempotency hit.
-  const postAgain = await request(app)
-    .post(`/compliance/ifrs15/contracts/${contractId}/post`)
-    .set("Authorization", `Bearer ${token}`)
-    .send({ period_id: p2, entry_date: "2026-12-31" });
+  const postAgain = await postWithApproval(ctx, `/compliance/ifrs15/contracts/${contractId}/post`, { period_id: p2, entry_date: "2026-12-31" });
   expect([200, 409]).toContain(postAgain.status);
 });

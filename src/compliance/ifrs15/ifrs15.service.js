@@ -222,10 +222,10 @@ function decideModificationOutcome({
 
 async function findPeriodForDateOrThrow(client, orgId, dateStr) {
   const { rows } = await client.query(
-    `SELECT id, start_date, end_date, status
+    `SELECT id, start_date::text, end_date::text, status
      FROM accounting_periods
      WHERE organization_id=$1 AND start_date <= $2 AND end_date >= $2
-     ORDER BY start_date DESC
+     ORDER BY accounting_periods.start_date DESC
      LIMIT 1`,
     [orgId, dateStr]
   );
@@ -235,11 +235,11 @@ async function findPeriodForDateOrThrow(client, orgId, dateStr) {
 
 async function listPeriodsOverlappingRange(client, orgId, startDate, endDate) {
   const { rows } = await client.query(
-    `SELECT id, start_date, end_date, status
+    `SELECT id, start_date::text, end_date::text, status
      FROM accounting_periods
      WHERE organization_id=$1
        AND daterange(start_date, end_date, '[]') && daterange($2, $3, '[]')
-     ORDER BY start_date ASC`,
+     ORDER BY accounting_periods.start_date ASC`,
     [orgId, startDate, endDate]
   );
   if (!rows.length) throw new AppError(409, "No accounting periods overlap the obligation date range");
@@ -869,7 +869,7 @@ async function generateSchedule({ orgId, actorUserId, contractId, payload, clien
 
     const fromDate = payload?.from_date ? asDateOnly(payload.from_date) : null;
     if (payload.replace) {
-      await client.query(`DELETE FROM ifrs15_recognition_schedule_lines WHERE organization_id=$1 AND contract_id=$2`, [orgId, contractId]);
+      await client.query(`DELETE FROM ifrs15_recognition_schedule_lines WHERE organization_id=$1 AND contract_id=$2 AND status <> 'posted'`, [orgId, contractId]);
     } else if (fromDate) {
       await client.query(
         `DELETE FROM ifrs15_recognition_schedule_lines
@@ -901,8 +901,7 @@ async function generateSchedule({ orgId, actorUserId, contractId, payload, clien
         linesCreated += 1;
       } else {
         // OVER_TIME
-        const start = o.start_date || contract.start_date;
-        const end = o.end_date || contract.end_date;
+        const [start, end] = [o.start_date || contract.start_date, o.end_date || contract.end_date].map((d) => d && asDateOnly(d));
         if (!start || !end) throw new AppError(409, "OVER_TIME obligation requires start_date and end_date (on obligation or contract)");
 
         const periodsAll = await listPeriodsOverlappingRange(client, orgId, start, end);
@@ -916,7 +915,7 @@ async function generateSchedule({ orgId, actorUserId, contractId, payload, clien
           const p = periods[i];
           const ov = overlapDays(start, end, p.start_date, p.end_date);
           let amt;
-          if (i === periods.length - 1) {
+          if (i === periods.length - 1 && p.end_date >= end) {
             amt = allocAmt.minus(allocated);
           } else {
             amt = allocAmt.mul(new Decimal(ov).div(totalDays));
@@ -1041,7 +1040,7 @@ async function postRevenueForPeriod({ orgId, actorUserId, contractId, payload })
 
     // Period
     const { rows: pRows } = await client.query(
-      `SELECT id, status, start_date, end_date FROM accounting_periods WHERE organization_id=$1 AND id=$2`,
+      `SELECT id, status, start_date::text, end_date::text FROM accounting_periods WHERE organization_id=$1 AND id=$2`,
       [orgId, payload.period_id]
     );
     if (!pRows.length) throw new AppError(400, "Invalid period_id");
@@ -1818,7 +1817,7 @@ async function postFinancingForPeriod({ orgId, actorUserId, contractId, payload 
     if (!contract.financing_enabled) throw new AppError(409, "Financing terms not enabled for this contract");
 
     const { rows: pRows } = await client.query(
-      `SELECT id, start_date, end_date FROM accounting_periods WHERE organization_id=$1 AND id=$2`,
+      `SELECT id, start_date::text, end_date::text FROM accounting_periods WHERE organization_id=$1 AND id=$2`,
       [orgId, payload.period_id]
     );
     if (!pRows.length) throw new AppError(400, "Invalid period_id");
@@ -2071,13 +2070,13 @@ async function generateCostSchedule({ orgId, actorUserId, contractId, costId, pa
 
     if (payload.replace) {
       await client.query(
-        `DELETE FROM ifrs15_cost_amort_schedule_lines WHERE organization_id=$1 AND cost_id=$2`,
+        `DELETE FROM ifrs15_cost_amort_schedule_lines WHERE organization_id=$1 AND cost_id=$2 AND status <> 'posted'`,
         [orgId, costId]
       );
     }
 
-    const start = cost.amort_start_date;
-    const end = cost.amort_end_date;
+    const start = asDateOnly(cost.amort_start_date);
+    const end = asDateOnly(cost.amort_end_date);
     const periodsAll = await listPeriodsOverlappingRange(client, orgId, start, end);
     const periods = periodsAll.filter((p) => overlapDays(start, end, p.start_date, p.end_date) > 0);
     const totalDays = daysBetweenInclusive(start, end);
@@ -2090,7 +2089,7 @@ async function generateCostSchedule({ orgId, actorUserId, contractId, costId, pa
       const p = periods[i];
       const ov = overlapDays(start, end, p.start_date, p.end_date);
       let amt;
-      if (i === periods.length - 1) {
+      if (i === periods.length - 1 && p.end_date >= end) {
         amt = total.minus(allocated);
       } else {
         amt = total.mul(new Decimal(ov).div(totalDays)).toDecimalPlaces(6);
@@ -2129,7 +2128,7 @@ async function postCostAmortForPeriod({ orgId, actorUserId, contractId, costId, 
     const cost = cRows[0];
 
     const { rows: pRows } = await client.query(
-      `SELECT id, start_date, end_date FROM accounting_periods WHERE organization_id=$1 AND id=$2`,
+      `SELECT id, start_date::text, end_date::text FROM accounting_periods WHERE organization_id=$1 AND id=$2`,
       [orgId, payload.period_id]
     );
     if (!pRows.length) throw new AppError(400, "Invalid period_id");
@@ -2189,7 +2188,7 @@ async function postCostAmortForPeriod({ orgId, actorUserId, contractId, costId, 
 
 async function contractRollforwardReport({ orgId, periodId }) {
   const { rows: pRows } = await pool.query(
-    `SELECT id, start_date, end_date FROM accounting_periods WHERE organization_id=$1 AND id=$2`,
+    `SELECT id, start_date::text, end_date::text FROM accounting_periods WHERE organization_id=$1 AND id=$2`,
     [orgId, periodId]
   );
   if (!pRows.length) throw new AppError(400, "Invalid period_id");
@@ -2271,7 +2270,7 @@ async function contractRollforwardReport({ orgId, periodId }) {
 
 async function remainingPerformanceObligationsReport({ orgId, asOfPeriodId }) {
   const { rows: pRows } = await pool.query(
-    `SELECT id, start_date, end_date FROM accounting_periods WHERE organization_id=$1 AND id=$2`,
+    `SELECT id, start_date::text, end_date::text FROM accounting_periods WHERE organization_id=$1 AND id=$2`,
     [orgId, asOfPeriodId]
   );
   if (!pRows.length) throw new AppError(404, "Period not found");

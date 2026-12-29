@@ -1,4 +1,5 @@
 const { pool } = require('../../../db/pool');
+const { dateText } = require('../../../shared/utils/dateText');
 const { AppError } = require('../../../shared/errors/AppError');
 const { writeAudit } = require('../../foundation/audit-logs/audit.service');
 const { DEFAULT_ACCOUNTING_POLICY, normalizePolicy, assertSupportedPolicy } = require('./accountingPolicy');
@@ -59,14 +60,14 @@ async function createPolicyVersion({ orgId, actorUserId, payload, client: existi
 
     const previous = await repository.lockLatestVersion({ client, orgId });
     const nextVersion = previous ? Number(previous.version_no) + 1 : 1;
-    if (previous && String(effectiveFrom) <= String(previous.effective_from).slice(0, 10)) {
+    if (previous && String(effectiveFrom) <= dateText(previous.effective_from)) {
       throw new AppError(409, 'A new accounting policy must become effective after the latest published policy version',
         { latestEffectiveFrom: previous.effective_from }, 'accounting_policy_effective_date_conflict');
     }
 
     const latestPosting = await repository.latestPostedEntryDate({ client, orgId });
     const latestEntryDate = latestPosting?.latest_entry_date;
-    if (latestEntryDate && String(effectiveFrom) <= String(latestEntryDate).slice(0, 10)) {
+    if (latestEntryDate && String(effectiveFrom) <= dateText(latestEntryDate)) {
       throw new AppError(409, 'Accounting policy versions cannot be introduced retroactively across posted financial history',
         { latestPostedEntryDate: latestEntryDate }, 'accounting_policy_retroactive_change');
     }
