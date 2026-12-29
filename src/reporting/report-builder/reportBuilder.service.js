@@ -2,6 +2,7 @@ const { pool } = require("../../db/pool");
 const crypto = require("crypto");
 const { AppError } = require("../../shared/errors/AppError");
 const repo = require("./reportBuilder.repository");
+const { runTemplate } = require("../management/managementReports.service");
 const { writeAudit } = require("../../core/foundation/audit-logs/audit.service");
 
 function assertSqlSafe(_sql, _options = {}) {
@@ -288,15 +289,19 @@ async function runReport(ctx, reportId, { versionId = null, scheduleId = null, p
       return finished;
     }
 
-    // Management templates can be handled in Stage 3 management module.
-    // For now, we persist the template request as the output.
-    output = { kind: "management", templateKey: version.template_key, parameters: version.parameters_json };
+    // What is chosen for this run wins over what was saved with the report.
+    const chosen = parameters && !Array.isArray(parameters) ? parameters : {};
+    output = await runTemplate({
+      organizationId: ctx.organizationId,
+      templateKey: version.template_key,
+      parameters: { ...(version.parameters_json || {}), ...chosen },
+    });
     const finished = await repo.finishRun({
       organizationId: ctx.organizationId,
       runId: run.id,
       status: "success",
       error: null,
-      rowCount: null,
+      rowCount: output.rows.length,
       outputJson: output,
     });
     return finished;

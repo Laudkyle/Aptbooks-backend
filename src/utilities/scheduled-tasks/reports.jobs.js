@@ -1,6 +1,7 @@
 const { pool } = require('../../db/pool');
 const { bindTenant } = require('../../shared/security/tenantContext');
 const reportRepo = require('../../reporting/report-builder/reportBuilder.repository');
+const { runTemplate } = require('../../reporting/management/managementReports.service');
 const { assertSqlSafe, computeNextRunAt } = require('../../reporting/report-builder/reportBuilder.service');
 
 async function runDueSavedReportSchedulesHourly() {
@@ -39,7 +40,8 @@ async function runDueSavedReportSchedulesHourly() {
           rowCount = rows.length;
           outputJson = { kind: 'sql', rows };
         } else {
-          outputJson = { kind: 'management', templateKey: version.template_key, parameters: version.parameters_json };
+          outputJson = await runTemplate({ organizationId, templateKey: version.template_key, parameters: version.parameters_json });
+          rowCount = outputJson.rows.length;
         }
         await reportRepo.finishRun({ organizationId, runId: run.id, status: 'success', error: null, rowCount, outputJson });
         const nextRunAt = computeNextRunAt({

@@ -25,7 +25,7 @@ function parseDate(value, field) {
 
 async function listCenters({ orgId, type, status }) {
   const table = tableForType(type);
-  const params = [orgId];
+  const params = [orgId, type];
   let where = "WHERE organization_id=$1";
   if (status) {
     params.push(status);
@@ -43,7 +43,7 @@ async function listCenters({ orgId, type, status }) {
        FROM ${table}
        ${where}
        ORDER BY code`,
-    [orgId, type, ...(status ? [status] : [])]
+    params
   );
   return rows;
 }

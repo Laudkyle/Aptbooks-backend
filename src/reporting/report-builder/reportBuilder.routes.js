@@ -124,6 +124,7 @@ router.post(
 router.post(
   "/:reportId/run",
   requirePermission("reporting.reports.read"),
+  requirePermission("reporting.management.read"), // a run returns management figures
   async (req, res, next) => {
     try {
       const out = await svc.runReport(ctx(req), req.params.reportId, req.body || {});
@@ -137,6 +138,7 @@ router.post(
 router.get(
   "/:reportId/runs",
   requirePermission("reporting.reports.read"),
+  requirePermission("reporting.management.read"),
   async (req, res, next) => {
     try {
       const out = await svc.listRuns(ctx(req), req.params.reportId, req.query.limit);
