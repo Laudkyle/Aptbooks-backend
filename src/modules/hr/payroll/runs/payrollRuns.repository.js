@@ -1,4 +1,5 @@
 const { pool } = require("../../../../db/pool");
+const { listQuery } = require('../../../../shared/db/listPage');
 
 async function createRun(orgId, actorUserId, payload) {
   const { rows } = await pool.query(
@@ -15,8 +16,7 @@ async function createRun(orgId, actorUserId, payload) {
 async function listRuns(orgId, query = {}) {
   const periodId = query.period_id || query.periodId || null;
   const status = query.status || null;
-  const { rows } = await pool.query(
-    `
+  const { rows } = await listQuery(pool, `
       SELECT r.*, p.code AS period_code, p.start_date, p.end_date,
              totals.gross_amount, totals.net_amount
       FROM hr_payroll_runs r
@@ -30,9 +30,7 @@ async function listRuns(orgId, query = {}) {
         AND ($2::uuid IS NULL OR r.period_id=$2)
         AND ($3::text IS NULL OR r.status=$3)
       ORDER BY r.created_at DESC
-    `,
-    [orgId, periodId, status]
-  );
+    `, [orgId, periodId, status], { key: 'r.id', search: ['p.code'], status: 'r.status' });
   return rows;
 }
 
@@ -161,16 +159,13 @@ async function replaceRunLines(orgId, runId, lines) {
 }
 
 async function listRunLines(orgId, runId) {
-  const { rows } = await pool.query(
-    `
+  const { rows } = await listQuery(pool, `
       SELECT l.*, e.employee_no, e.first_name, e.last_name
       FROM hr_payroll_run_lines l
       JOIN hr_employees e ON e.id=l.employee_id
       WHERE l.organization_id=$1 AND l.payroll_run_id=$2
       ORDER BY l.line_no ASC
-    `,
-    [orgId, runId]
-  );
+    `, [orgId, runId], { key: 'l.id', search: ['e.employee_no', "e.first_name || ' ' || e.last_name"] });
   return rows;
 }
 

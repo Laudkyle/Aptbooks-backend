@@ -1,4 +1,5 @@
 const { pool } = require("../../db/pool");
+const { listQuery } = require('../../shared/db/listPage');
 
 function q(client) {
   return client || pool;
@@ -53,19 +54,12 @@ async function listDocuments({ orgId, query, client = null }) {
     params.push(query.status);
     where += ` AND workflow_state_code=$${params.length}`;
   }
-  params.push(limit);
-  params.push(offset);
 
-  const r = await q(client).query(
-    `
+  const r = await listQuery(q(client), `
     SELECT *
     FROM documents
     ${where}
-    ORDER BY created_at DESC
-    LIMIT $${params.length - 1} OFFSET $${params.length}
-    `,
-    params
-  );
+    ORDER BY created_at DESC`, params, { key: 'id', search: ['title', 'entity_type', 'entity_ref'], status: 'workflow_state_code', limit, offset });
   return r.rows;
 }
 

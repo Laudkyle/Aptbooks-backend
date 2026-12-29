@@ -1,4 +1,5 @@
 const { pool } = require('../../../db/pool');
+const { listQuery } = require('../../../shared/db/listPage');
 const { AppError } = require('../../../shared/errors/AppError');
 const { encryptSecret } = require('../../../shared/security/secrets');
 const {
@@ -384,7 +385,7 @@ async function listDocuments({ orgId, query = {} }) {
   const params = [orgId]; const where = ['organization_id=$1']; let n = 2;
   if (query.status) { where.push(`status=$${n++}`); params.push(query.status); }
   if (query.sourceType) { where.push(`source_type=$${n++}`); params.push(query.sourceType); }
-  const { rows } = await pool.query(`SELECT * FROM fiscal_documents WHERE ${where.join(' AND ')} ORDER BY created_at DESC LIMIT 250`, params);
+  const { rows } = await listQuery(pool, `SELECT * FROM fiscal_documents WHERE ${where.join(' AND ')} ORDER BY created_at DESC`, params, { key: 'id', search: ['source_number', 'source_type'], status: 'status', limit: 250 });
   return rows;
 }
 
@@ -509,16 +510,14 @@ async function processQueue({ orgId, workerId = `worker-${process.pid}`, limit =
 async function listQueue({ orgId, query = {} }) {
   const params = [orgId]; const where = ['q.organization_id=$1']; let n=2;
   if (query.status) { where.push(`q.status=$${n++}`); params.push(query.status); }
-  const { rows } = await pool.query(
-    `SELECT q.*,d.source_type,d.source_id,d.source_number,d.status AS fiscal_document_status
+  const { rows } = await listQuery(pool, `SELECT q.*,d.source_type,d.source_id,d.source_number,d.status AS fiscal_document_status
        FROM fiscal_transmission_queue q JOIN fiscal_documents d ON d.id=q.fiscal_document_id
-      WHERE ${where.join(' AND ')} ORDER BY q.created_at DESC LIMIT 250`, params
-  ); return rows;
+      WHERE ${where.join(' AND ')} ORDER BY q.created_at DESC`, params, { key: 'q.id', search: ['d.source_number', 'd.source_type'], status: 'q.status', limit: 250 }); return rows;
 }
 async function listLogs({ orgId, query = {} }) {
   const params=[orgId]; const where=['organization_id=$1']; let n=2;
   if (query.documentId) { where.push(`fiscal_document_id=$${n++}`); params.push(query.documentId); }
-  const { rows } = await pool.query(`SELECT * FROM fiscal_system_logs WHERE ${where.join(' AND ')} ORDER BY event_at DESC LIMIT 500`, params); return rows;
+  const { rows } = await listQuery(pool, `SELECT * FROM fiscal_system_logs WHERE ${where.join(' AND ')} ORDER BY event_at DESC`, params, { key: 'id', limit: 500 }); return rows;
 }
 
 

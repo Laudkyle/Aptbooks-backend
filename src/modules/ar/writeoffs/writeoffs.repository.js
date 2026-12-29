@@ -1,4 +1,5 @@
 const { AppError } = require('../../../shared/errors/AppError');
+const { listQuery } = require('../../../shared/db/listPage');
 
 async function listReasonCodes({ orgId, client }) {
   const { rows } = await client.query(`SELECT * FROM writeoff_reason_codes WHERE organization_id=$1 ORDER BY code ASC`, [orgId]);
@@ -44,8 +45,7 @@ async function upsertSettings({ orgId, payload, client }) {
 }
 
 async function listWriteoffs({ orgId, status, client }) {
-  const { rows } = await client.query(
-    `SELECT w.*, rc.code AS reason_code,
+  const { rows } = await listQuery(client, `SELECT w.*, rc.code AS reason_code,
             COALESCE(inv.invoice_no, bl.bill_no) AS document_no,
             COALESCE(inv.currency_code, bl.currency_code) AS currency_code,
             p.name AS partner_name
@@ -55,9 +55,7 @@ async function listWriteoffs({ orgId, status, client }) {
        LEFT JOIN bills bl ON w.entity_type='bill' AND bl.id=w.entity_id AND bl.organization_id=w.organization_id
        LEFT JOIN business_partners p ON p.id=w.partner_id AND p.organization_id=w.organization_id
       WHERE w.organization_id=$1 AND ($2::text IS NULL OR w.status=$2)
-      ORDER BY w.created_at DESC, w.id DESC`,
-    [orgId, status||null]
-  );
+      ORDER BY w.created_at DESC, w.id DESC`, [orgId, status||null], { search: ['COALESCE(inv.invoice_no, bl.bill_no)', 'p.name'], status: 'w.status' });
   return rows;
 }
 

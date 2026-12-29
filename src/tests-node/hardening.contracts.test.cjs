@@ -42,7 +42,11 @@ test('financial statements and balances read canonical journal-derived totals', 
   const balances = read('core/accounting/ledger/balances.service.js');
   const statements = read('reporting/financial-statements/financialStatements.service.js');
   assert.match(balances, /accounting_posted_ledger_totals/);
-  assert.match(statements, /accounting_posted_ledger_totals/);
+  assert.match(statements, /ledgerTotalsSource\(\{ orgId \}\)/);
+  // Running totals may stand in for the journals only after a comparison with them.
+  const totals = read('core/accounting/ledger/ledgerTotals.js');
+  assert.match(totals, /FULL JOIN/);
+  assert.match(totals, /matches \? "general_ledger_balances" : "accounting_posted_ledger_totals"/);
 });
 
 test('canonical ledger view includes posted and voided originals', () => {

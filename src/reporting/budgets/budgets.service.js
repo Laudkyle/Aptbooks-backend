@@ -144,7 +144,7 @@ async function listVersions({ orgId, budgetId }) {
 async function getVersion({ orgId, budgetId, versionId }) {
   const version = await repo.getVersion({ orgId, budgetId, versionId });
   if (!version) throw new AppError(404, "Budget version not found");
-  return version;
+  return { ...version, lines: await repo.listVersionLines({ orgId, versionId }) };
 }
 
 async function updateVersion({ orgId, budgetId, versionId, patch, actorUserId, req }) {

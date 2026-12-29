@@ -1,4 +1,5 @@
 const { pool } = require("../../db/pool");
+const { listQuery } = require('../../shared/db/listPage');
 const { AppError } = require("../../shared/errors/AppError");
 const { writeAudit } = require("../../core/foundation/audit-logs/audit.service");
 const { normalizeCode, normalizeStatus } = require("../_util");
@@ -113,13 +114,8 @@ async function listProjects({ orgId, limit = 100, offset = 0, status }) {
     where += ` AND status=$${params.length}`;
   }
   
-  params.push(limit);
-  params.push(offset);
   
-  const { rows } = await pool.query(
-    `SELECT * FROM projects ${where} ORDER BY created_at DESC LIMIT $${params.length - 1} OFFSET $${params.length}`,
-    params
-  );
+  const { rows } = await listQuery(pool, `SELECT * FROM projects ${where} ORDER BY created_at DESC`, params, { key: 'id', search: ['code', 'name'], status: 'status', limit, offset });
   
   return rows;
 }

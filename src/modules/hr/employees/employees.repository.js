@@ -1,4 +1,5 @@
 const { pool } = require("../../../db/pool");
+const { listQuery } = require('../../../shared/db/listPage');
 
 function normalizeEmployeePayload(payload = {}) {
   const out = { ...payload };
@@ -95,8 +96,7 @@ async function listEmployees(orgId, query = {}) {
   const departmentId = query.department_id || query.departmentId || null;
   const costCenterId = query.cost_center_id || query.costCenterId || null;
   const search = query.search || null;
-  const { rows } = await pool.query(
-    `
+  const { rows } = await listQuery(pool, `
       SELECT e.*,
         d.code AS department_code, d.name AS department_name,
         p.code AS position_code, p.name AS position_name,
@@ -125,9 +125,7 @@ async function listEmployees(orgId, query = {}) {
           (COALESCE(e.email,'') ILIKE '%'||$5||'%')
         )
       ORDER BY e.employee_no
-    `,
-    [orgId, status, departmentId, costCenterId, search]
-  );
+    `, [orgId, status, departmentId, costCenterId, search], { key: 'e.id', search: ['e.employee_no', "e.first_name || ' ' || e.last_name", 'e.email', 'd.name', 'p.name'], status: 'e.status' });
   return rows;
 }
 

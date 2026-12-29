@@ -1,4 +1,5 @@
 const { pool } = require("../../../db/pool");
+const { listQuery } = require('../../../shared/db/listPage');
 
 function db(client) { return client || pool; }
 
@@ -18,8 +19,7 @@ async function createItem(orgId, payload, client = null) {
 }
 
 async function listItems(orgId, { activeOnly = false } = {}, client = null) {
-  const { rows } = await db(client).query(
-    `SELECT i.id, i.organization_id, i.category_id, i.unit_id, i.sku, i.name, i.is_active, i.status,
+  const { rows } = await listQuery(db(client), `SELECT i.id, i.organization_id, i.category_id, i.unit_id, i.sku, i.name, i.is_active, i.status,
             i.barcode, i.reorder_point, i.reorder_quantity, i.tax_profile_id, i.tracking_method,
             i.preferred_warehouse_id, i.created_at, i.updated_at,
             c.code AS category_code, c.name AS category_name,
@@ -42,9 +42,7 @@ async function listItems(orgId, { activeOnly = false } = {}, client = null) {
            WHERE ib.organization_id=i.organization_id AND ib.item_id=i.id
        ) b ON TRUE
       WHERE i.organization_id=$1 AND ($2::boolean=false OR i.status='active')
-      ORDER BY i.sku`,
-    [orgId, !!activeOnly]
-  );
+      ORDER BY i.sku`, [orgId, !!activeOnly], { key: 'i.id', search: ['i.sku', 'i.name', 'i.barcode', 'c.name'], status: 'i.status' });
   return rows;
 }
 

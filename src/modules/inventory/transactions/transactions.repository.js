@@ -1,4 +1,5 @@
 const { pool } = require("../../../db/pool");
+const { listQuery } = require('../../../shared/db/listPage');
 const { quantityUnits, quantityString, minUnits, unitCostString } = require("../../../shared/utils/financialMath");
 
 function resolveDb(a, b, c) {
@@ -153,10 +154,7 @@ async function listTransactions(orgId, query = {}, client = null) {
   if (query.status2) { where.push(`status2=$${i++}`); params.push(query.status2); }
   if (query.txnType) { where.push(`txn_type=$${i++}`); params.push(query.txnType); }
   if (query.periodId) { where.push(`period_id=$${i++}`); params.push(query.periodId); }
-  const { rows } = await db.query(
-    `SELECT * FROM inventory_transactions WHERE ${where.join(' AND ')} ORDER BY txn_date DESC, created_at DESC`,
-    params
-  );
+  const { rows } = await listQuery(db, `SELECT * FROM inventory_transactions WHERE ${where.join(' AND ')} ORDER BY txn_date DESC, created_at DESC`, params, { key: 'id', search: ['txn_type', 'reference', 'memo'], status: 'status2' });
   return rows;
 }
 

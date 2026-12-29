@@ -1,4 +1,5 @@
 const { pool } = require("../../db/pool");
+const { listQuery } = require('../../shared/db/listPage');
 
 async function listReports({ organizationId, includeArchived = false, search = null, limit = 50, offset = 0 }) {
   const params = [organizationId];
@@ -10,10 +11,8 @@ async function listReports({ organizationId, includeArchived = false, search = n
     params.push(`%${search}%`);
     where += ` AND (r.name ILIKE $${params.length} OR COALESCE(r.description,'') ILIKE $${params.length})`;
   }
-  params.push(Math.min(Math.max(Number(limit) || 50, 1), 200));
-  params.push(Math.max(Number(offset) || 0, 0));
 
-  const { rows } = await pool.query(
+  const { rows } = await listQuery(pool,
     `
     SELECT r.*, latest.kind, latest.id AS latest_version_id
     FROM saved_reports r
@@ -26,11 +25,10 @@ async function listReports({ organizationId, includeArchived = false, search = n
       LIMIT 1
     ) latest ON TRUE
     WHERE ${where}
-    ORDER BY r.updated_at DESC
-    LIMIT $${params.length - 1} OFFSET $${params.length}
-    `,
-    params
-  );
+    ORDER BY r.updated_at DESC`, params, {
+      key: 'r.id', search: ['r.name', 'r.description'],
+      limit: Math.min(Math.max(Number(limit) || 50, 1), 200), offset: Math.max(Number(offset) || 0, 0)
+    });
   return rows;
 }
 

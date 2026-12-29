@@ -1,21 +1,19 @@
 
 const { pool } = require('../../../../db/pool');
+const { listQuery } = require('../../../../shared/db/listPage');
 
 async function list(orgId, filters = {}) {
   const params = [orgId];
   const where = ['bt.organization_id=$1'];
   if (filters.status) { params.push(filters.status); where.push(`bt.status=$${params.length}`); }
-  const { rows } = await pool.query(
-    `SELECT bt.*, fba.code AS from_bank_code, fba.name AS from_bank_name, tba.code AS to_bank_code, tba.name AS to_bank_name,
+  const { rows } = await listQuery(pool, `SELECT bt.*, fba.code AS from_bank_code, fba.name AS from_bank_name, tba.code AS to_bank_code, tba.name AS to_bank_name,
             fba.code AS from_bank_account_code, fba.name AS from_bank_account_name,
             tba.code AS to_bank_account_code, tba.name AS to_bank_account_name
        FROM bank_transfers bt
        JOIN bank_accounts fba ON fba.id = bt.from_bank_account_id
        JOIN bank_accounts tba ON tba.id = bt.to_bank_account_id
       WHERE ${where.join(' AND ')}
-      ORDER BY bt.created_at DESC`,
-    params
-  );
+      ORDER BY bt.created_at DESC`, params, { key: 'bt.id', search: ['fba.name', 'tba.name', 'bt.reference'], status: 'bt.status' });
   return rows;
 }
 

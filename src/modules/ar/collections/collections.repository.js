@@ -1,4 +1,5 @@
 const { AppError } = require('../../../shared/errors/AppError');
+const { listQuery } = require('../../../shared/db/listPage');
 
 async function listQueue({ orgId, asOfDate, minDaysPastDue = 1, includeDisputed = false, client }) {
   const params = [orgId, asOfDate, minDaysPastDue];
@@ -7,8 +8,8 @@ async function listQueue({ orgId, asOfDate, minDaysPastDue = 1, includeDisputed 
       WHERE d.organization_id=$1 AND d.entity_type='invoice' AND d.entity_id=oi.invoice_id AND d.status='open'
     )`;
 
-  const { rows } = await client.query(
-    `SELECT
+  const { rows } = await listQuery(client,
+    `SELECT queue.* FROM (SELECT
         oi.customer_id AS partner_id,
         p.name AS partner_name,
         COUNT(*) AS open_invoices,
@@ -24,10 +25,9 @@ async function listQueue({ orgId, asOfDate, minDaysPastDue = 1, includeDisputed 
        -- FIXED: Using integer arithmetic
        AND ($2::date - oi.due_date::date) >= $3
        ${disputedClause}
-     GROUP BY oi.customer_id, p.name
-     ORDER BY max_days_past_due DESC, amount_due DESC`,
-    params
-  );
+     GROUP BY oi.customer_id, p.name) queue
+     WHERE TRUE
+     ORDER BY max_days_past_due DESC, amount_due DESC`, params, { key: 'partner_id', search: ['partner_name'] });
   return rows.map(r => ({
     partnerId: r.partner_id,
     partnerName: r.partner_name,
@@ -167,15 +167,12 @@ async function deleteRule({ orgId, id, client }) {
 
 // Cases
 async function listCases({ orgId, status, client }) {
-  const { rows } = await client.query(
-    `SELECT c.*, p.name AS partner_name, u.full_name AS assigned_to_user_name
+  const { rows } = await listQuery(client, `SELECT c.*, p.name AS partner_name, u.full_name AS assigned_to_user_name
        FROM collections_cases c
        JOIN business_partners p ON p.id=c.partner_id AND p.organization_id=c.organization_id
        LEFT JOIN users u ON u.id=c.assigned_to_user_id
       WHERE c.organization_id=$1 AND ($2::text IS NULL OR c.status=$2)
-      ORDER BY c.opened_at DESC, c.id DESC`,
-    [orgId, status || null]
-  );
+      ORDER BY c.opened_at DESC, c.id DESC`, [orgId, status || null], { search: ['p.name', 'u.full_name'], status: 'c.status' });
   return rows;
 }
 

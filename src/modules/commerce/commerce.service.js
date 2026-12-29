@@ -1,4 +1,5 @@
 const Decimal = require('decimal.js');
+const { listQuery } = require('../../shared/db/listPage');
 const { pool } = require('../../db/pool');
 const { AppError } = require('../../shared/errors/AppError');
 const journalIF = require('../../interfaces/journalPosting.interface');
@@ -435,7 +436,7 @@ async function listSales({ orgId, query = {} }) {
   if (query.from) { where.push(`s.sale_date >= $${n++}`); params.push(query.from); }
   if (query.to) { where.push(`s.sale_date <= $${n++}`); params.push(query.to); }
   if (query.storeId) { where.push(`s.store_id=$${n++}`); params.push(query.storeId); }
-  const { rows } = await pool.query(`SELECT s.id, s.sale_no, s.channel, s.sale_date, s.status, s.total_amount, s.paid_amount, s.balance_amount, bp.name AS customer_name, st.name AS store_name FROM pos_sales s LEFT JOIN business_partners bp ON bp.id=s.customer_id LEFT JOIN pos_stores st ON st.id=s.store_id WHERE ${where.join(' AND ')} ORDER BY s.sale_date DESC, s.created_at DESC LIMIT 200`, params);
+  const { rows } = await listQuery(pool, `SELECT s.id, s.sale_no, s.channel, s.sale_date, s.status, s.total_amount, s.paid_amount, s.balance_amount, bp.name AS customer_name, st.name AS store_name FROM pos_sales s LEFT JOIN business_partners bp ON bp.id=s.customer_id LEFT JOIN pos_stores st ON st.id=s.store_id WHERE ${where.join(' AND ')} ORDER BY s.sale_date DESC, s.created_at DESC`, params, { key: 's.id', search: ['s.sale_no', 'bp.name', 'st.name'], status: 's.status', limit: 200 });
   return { data: rows };
 }
 async function postSale({ orgId, actorUserId, saleId, payload = {} }) {
@@ -536,8 +537,13 @@ async function createOrder({ orgId, actorUserId, payload }) {
 async function listOrders({ orgId, query = {} }) {
   const params = [orgId]; const where = [`o.organization_id=$1`]; let n=2;
   if (query.status) { where.push(`o.status=$${n++}`); params.push(query.status); }
-  const { rows } = await pool.query(`SELECT o.*, bp.name AS customer_name FROM commerce_orders o LEFT JOIN business_partners bp ON bp.id=o.customer_id WHERE ${where.join(' AND ')} ORDER BY order_date DESC, created_at DESC LIMIT 200`, params);
+  if (query.channel) { where.push(`o.channel_code=$${n++}`); params.push(query.channel); }
+  const { rows } = await listQuery(pool, `SELECT o.*, bp.name AS customer_name FROM commerce_orders o LEFT JOIN business_partners bp ON bp.id=o.customer_id WHERE ${where.join(' AND ')} ORDER BY order_date DESC, created_at DESC`, params, { key: 'o.id', search: ['o.order_no', 'bp.name'], status: 'o.status', limit: 200 });
   return { data: rows };
+}
+async function listOrderChannels({ orgId }) {
+  const { rows } = await pool.query(`SELECT DISTINCT channel_code FROM commerce_orders WHERE organization_id=$1 ORDER BY 1`, [orgId]);
+  return { data: rows.map((row) => row.channel_code) };
 }
 async function markOrderPaid({ orgId, orderId, payload }) {
   const { rows } = await pool.query(`UPDATE commerce_orders SET status='paid', paid_at=now(), updated_at=now(), metadata=metadata || $3::jsonb WHERE organization_id=$1 AND id=$2 AND status IN ('pending_payment','payment_failed') RETURNING *`, [orgId, orderId, JSON.stringify({ payment: payload || {} })]);
@@ -1087,14 +1093,14 @@ async function listReturns({ orgId, query = {} }) {
   query = cleanQuery(query);
   const params=[orgId]; const where=[`r.organization_id=$1`]; let n=2;
   if (query.status) { where.push(`r.status=$${n++}`); params.push(query.status); }
-  const { rows } = await pool.query(`SELECT r.*, s.sale_no FROM pos_return_authorizations r JOIN pos_sales s ON s.id=r.sale_id WHERE ${where.join(' AND ')} ORDER BY r.created_at DESC LIMIT 200`, params);
+  const { rows } = await listQuery(pool, `SELECT r.*, s.sale_no FROM pos_return_authorizations r JOIN pos_sales s ON s.id=r.sale_id WHERE ${where.join(' AND ')} ORDER BY r.created_at DESC`, params, { key: 'r.id', search: ['r.return_no', 's.sale_no'], status: 'r.status', limit: 200 });
   return rowList(rows);
 }
 async function listRefunds({ orgId, query = {} }) {
   query = cleanQuery(query);
   const params=[orgId]; const where=[`r.organization_id=$1`]; let n=2;
   if (query.status) { where.push(`r.status=$${n++}`); params.push(query.status); }
-  const { rows } = await pool.query(`SELECT r.*, s.sale_no FROM pos_refunds r JOIN pos_sales s ON s.id=r.sale_id WHERE ${where.join(' AND ')} ORDER BY r.created_at DESC LIMIT 200`, params);
+  const { rows } = await listQuery(pool, `SELECT r.*, s.sale_no FROM pos_refunds r JOIN pos_sales s ON s.id=r.sale_id WHERE ${where.join(' AND ')} ORDER BY r.created_at DESC`, params, { key: 'r.id', search: ['s.sale_no', 'r.reason'], status: 'r.status', limit: 200 });
   return rowList(rows);
 }
 async function getOrder({ orgId, orderId }) {
@@ -1178,7 +1184,7 @@ module.exports = {
   openShift: wrap(openShift), closeShift: wrap(closeShift), listShifts: wrap(listShifts), shiftSummary: wrap(shiftSummary), recordCashMovement: wrap(recordCashMovement),
   listCashMovements: wrap(listCashMovements), listCashCounts: wrap(listCashCounts), listCashDeposits: wrap(listCashDeposits), cashShiftSummary: wrap(cashShiftSummary),
   taxPreview: wrap(taxPreview), createSale: wrap(createSale), completeSale: wrap(completeSale), listSales: wrap(listSales), getSale: wrap(getSale), postSale: wrap(postSale), voidSale: wrap(voidSale), refundSale: wrap(refundSale), receiptData: wrap(receiptData), emailReceipt: wrap(emailReceipt), whatsappReceipt: wrap(whatsappReceipt),
-  createOrder: wrap(createOrder), listOrders: wrap(listOrders), getOrder: wrap(getOrder), markOrderPaid: wrap(markOrderPaid), fulfillOrderToSale: wrap(fulfillOrderToSale), createCart: wrap(createCart), addCartItem: wrap(addCartItem), checkout: wrap(checkout), cancelOrder: wrap(cancelOrder), refundOrder: wrap(refundOrder),
+  createOrder: wrap(createOrder), listOrders: wrap(listOrders), listOrderChannels: wrap(listOrderChannels), getOrder: wrap(getOrder), markOrderPaid: wrap(markOrderPaid), fulfillOrderToSale: wrap(fulfillOrderToSale), createCart: wrap(createCart), addCartItem: wrap(addCartItem), checkout: wrap(checkout), cancelOrder: wrap(cancelOrder), refundOrder: wrap(refundOrder),
   createReturn: wrap(createReturn), listReturns: wrap(listReturns), approveReturn: wrap(approveReturn), rejectReturn: wrap(rejectReturn), receiveReturn: wrap(receiveReturn),
   createRefund: wrap(createRefund), listRefunds: wrap(listRefunds), approveRefund: wrap(approveRefund), postRefund: wrap(postRefund),
   listPromotions: wrap(listPromotions), createPromotion: wrap(createPromotion), updatePromotion: wrap(updatePromotion), applyPromotionPreview: wrap(applyPromotionPreview),

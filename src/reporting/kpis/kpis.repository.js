@@ -1,4 +1,5 @@
 const { pool } = require("../../db/pool");
+const { listQuery } = require('../../shared/db/listPage');
 
 async function listDefinitions({ orgId, status = null, limit = 100, offset = 0 }) {
   const params = [orgId];
@@ -7,12 +8,7 @@ async function listDefinitions({ orgId, status = null, limit = 100, offset = 0 }
     params.push(status);
     where += ` AND status=$${params.length}`;
   }
-  params.push(limit);
-  params.push(offset);
-  const { rows } = await pool.query(
-    `SELECT * FROM kpi_definitions ${where} ORDER BY code LIMIT $${params.length - 1} OFFSET $${params.length}`,
-    params
-  );
+  const { rows } = await listQuery(pool, `SELECT * FROM kpi_definitions ${where} ORDER BY code`, params, { key: 'id', search: ['code', 'name'], status: 'status', limit, offset });
   return rows;
 }
 
@@ -180,14 +176,7 @@ async function listValues({ orgId, periodId, limit = 200, offset = 0 }) {
     params.push(periodId);
     where += ` AND period_id=$${params.length}`;
   }
-  params.push(limit);
-  params.push(offset);
-  const { rows } = await pool.query(
-    `SELECT * FROM kpi_values ${where} ORDER BY as_of_date DESC, created_at DESC LIMIT $${
-      params.length - 1
-    } OFFSET $${params.length}`,
-    params
-  );
+  const { rows } = await listQuery(pool, `SELECT * FROM kpi_values ${where} ORDER BY as_of_date DESC, created_at DESC`, params, { key: 'id', limit, offset });
   return rows;
 }
 

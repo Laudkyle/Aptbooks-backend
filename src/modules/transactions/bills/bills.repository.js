@@ -1,4 +1,6 @@
 const { pool } = require("../../../db/pool");
+const { listQuery } = require('../../../shared/db/listPage');
+const { billOutstanding } = require('../../../shared/db/openBalances');
 const { insertLineTaxDetails } = require("../../../shared/tax/multiTax");
 
 async function nextBillNo(client, orgId) {
@@ -165,18 +167,13 @@ async function listBills({ orgId, query }) {
   if (query?.status) { where.push(`b.status=$${i++}`); params.push(query.status); }
   if (query?.vendorId) { where.push(`b.vendor_id=$${i++}`); params.push(query.vendorId); }
 
-  const { rows } = await pool.query(
+  const { rows } = await listQuery(pool,
     `SELECT b.*, bp.name AS vendor_name, bp.code AS vendor_code,
-            ap.outstanding AS outstanding,
-            COALESCE(ap.outstanding, b.net_settlement_total, b.total) AS amount_due
+            ${billOutstanding} AS outstanding
        FROM bills b
        LEFT JOIN business_partners bp ON bp.id=b.vendor_id AND bp.organization_id=b.organization_id
-       LEFT JOIN reporting_ap_open_items ap
-         ON ap.organization_id=b.organization_id AND ap.bill_id=b.id
-      WHERE ${where.join(" AND ")} ORDER BY b.bill_date DESC, b.created_at DESC`,
-    params
-  );
-  return rows;
+      WHERE ${where.join(" AND ")} ORDER BY b.bill_date DESC, b.created_at DESC`, params, { key: 'b.id', search: ['b.bill_no', 'bp.name', 'b.memo'], status: 'b.status' });
+  return rows.map((row) => ({ ...row, amount_due: row.outstanding ?? row.net_settlement_total ?? row.total }));
 }
 
 module.exports = { nextBillNo, insertBill, insertBillLine, getBillById, getBillLines, listBills };

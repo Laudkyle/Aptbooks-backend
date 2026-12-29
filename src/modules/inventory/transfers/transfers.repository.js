@@ -1,4 +1,5 @@
 const { pool } = require('../../../db/pool');
+const { listQuery } = require('../../../shared/db/listPage');
 
 async function insertHeader(client, orgId, payload) {
   const { rows } = await client.query(
@@ -27,15 +28,12 @@ async function listRequests(orgId, query = {}, client = null) {
   const params = [orgId];
   const where = ['r.organization_id=$1'];
   if (query.status) { params.push(query.status); where.push(`r.status=$${params.length}`); }
-  const { rows } = await db.query(
-    `SELECT r.*, sw.code AS source_warehouse_code, dw.code AS dest_warehouse_code
+  const { rows } = await listQuery(db, `SELECT r.*, sw.code AS source_warehouse_code, dw.code AS dest_warehouse_code
        FROM inventory_transfer_requests r
        JOIN warehouses sw ON sw.id=r.source_warehouse_id
        JOIN warehouses dw ON dw.id=r.dest_warehouse_id
       WHERE ${where.join(' AND ')}
-      ORDER BY r.request_date DESC, r.created_at DESC`,
-    params
-  );
+      ORDER BY r.request_date DESC, r.created_at DESC`, params, { key: 'r.id', search: ['sw.code', 'dw.code', 'r.memo'], status: 'r.status' });
   return rows;
 }
 

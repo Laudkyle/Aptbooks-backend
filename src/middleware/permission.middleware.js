@@ -54,6 +54,12 @@ function requireAnyPermission(permissionCodes, prefixes = []) {
     if (!codes.length) return next(new AppError(403, "Forbidden"));
     const { id: userId, organization_id: orgId } = req.user;
 
+    // Read with the sign-in check of this same request.
+    if (Array.isArray(req.permissionCodes)) {
+      const allowed = req.permissionCodes.some((code) => codes.includes(code) || prefixes.some((prefix) => code.startsWith(prefix)));
+      return next(allowed ? undefined : new AppError(403, "Forbidden"));
+    }
+
     try {
       const { rows } = await pool.query(
         `

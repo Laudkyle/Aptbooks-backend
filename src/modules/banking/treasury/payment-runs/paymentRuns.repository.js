@@ -1,21 +1,19 @@
 
 const { pool } = require("../../../../db/pool");
+const { listQuery } = require('../../../../shared/db/listPage');
 
 async function list(orgId, filters = {}) {
   const params = [orgId];
   const where = ["pr.organization_id=$1"];
   if (filters.status) { params.push(filters.status); where.push(`pr.status=$${params.length}`); }
   if (filters.bankAccountId) { params.push(filters.bankAccountId); where.push(`pr.bank_account_id=$${params.length}`); }
-  const { rows } = await pool.query(
-    `SELECT pr.*, ba.code AS bank_account_code, ba.name AS bank_account_name,
+  const { rows } = await listQuery(pool, `SELECT pr.*, ba.code AS bank_account_code, ba.name AS bank_account_name,
             COALESCE((SELECT SUM(prl.amount) FROM payment_run_lines prl WHERE prl.payment_run_id = pr.id), 0) AS total_amount,
             COALESCE((SELECT COUNT(*) FROM payment_run_lines prl WHERE prl.payment_run_id = pr.id), 0) AS line_count
        FROM payment_runs pr
        JOIN bank_accounts ba ON ba.id = pr.bank_account_id
       WHERE ${where.join(' AND ')}
-      ORDER BY pr.created_at DESC`,
-    params
-  );
+      ORDER BY pr.created_at DESC`, params, { key: 'pr.id', search: ['pr.code', 'ba.name', 'pr.memo'], status: 'pr.status' });
   return rows;
 }
 

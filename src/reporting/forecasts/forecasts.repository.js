@@ -1,4 +1,5 @@
 const { pool } = require("../../db/pool");
+const { listQuery } = require('../../shared/db/listPage');
 
 // ============================
 // Existing Functions
@@ -137,19 +138,12 @@ async function listForecasts({ orgId, limit = 100, offset = 0, status }) {
     params.push(status);
     where += ` AND status=$${params.length}`;
   }
-  params.push(limit);
-  params.push(offset);
 
-  const { rows } = await pool.query(
-    `
+  const { rows } = await listQuery(pool, `
     SELECT id, name, currency_code, fiscal_year, status, created_at, updated_at
     FROM forecasts
     ${where}
-    ORDER BY created_at DESC
-    LIMIT $${params.length - 1} OFFSET $${params.length}
-    `,
-    params
-  );
+    ORDER BY created_at DESC`, params, { key: 'id', search: ['name', 'fiscal_year'], status: 'status', limit, offset });
   return rows;
 }
 

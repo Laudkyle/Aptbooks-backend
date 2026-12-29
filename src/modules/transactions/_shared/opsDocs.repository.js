@@ -1,4 +1,5 @@
 const { pool } = require("../../../db/pool");
+const { listQuery } = require('../../../shared/db/listPage');
 const { insertLineTaxDetails } = require("../../../shared/tax/multiTax");
 
 async function nextDocumentNo(client, orgId, moduleCode, prefix) {
@@ -253,7 +254,7 @@ async function listDocuments({ orgId, moduleCode, query = {} }) {
     params.push(query.employeeId);
   }
 
-  const { rows } = await pool.query(
+  const { rows } = await listQuery(pool,
     `
     SELECT d.*, p.name AS partner_name,
            doc.workflow_state_code,
@@ -263,9 +264,7 @@ async function listDocuments({ orgId, moduleCode, query = {} }) {
  LEFT JOIN documents doc ON doc.id = d.workflow_document_id AND doc.organization_id = d.organization_id
      WHERE ${where.join(" AND ")}
   ORDER BY d.document_date DESC, d.created_at DESC
-    `,
-    params
-  );
+    `, params, { key: 'd.id', search: ['d.document_no', 'p.name', 'd.memo'], status: 'd.status' });
 
   return rows;
 }

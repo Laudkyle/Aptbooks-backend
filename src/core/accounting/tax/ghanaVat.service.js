@@ -1,4 +1,5 @@
 const { pool } = require('../../../db/pool');
+const { listQuery } = require('../../../shared/db/listPage');
 const { withTransaction } = require('../../../db/tx');
 const { AppError } = require('../../../shared/errors/AppError');
 const journalIF = require('../../../interfaces/journalPosting.interface');
@@ -406,7 +407,7 @@ async function listImportedServices({orgId,query={}}){
   if(query.status){where.push(`t.status=$${i++}`);params.push(query.status);}
   if(query.fromDate){where.push(`t.service_date >= $${i++}::date`);params.push(query.fromDate);}
   if(query.toDate){where.push(`t.service_date <= $${i++}::date`);params.push(query.toDate);}
-  const {rows}=await pool.query(`SELECT t.*,bp.name AS supplier_name,tc.code AS tax_code FROM imported_service_transactions t LEFT JOIN business_partners bp ON bp.id=t.supplier_id LEFT JOIN tax_codes tc ON tc.id=t.tax_code_id WHERE ${where.join(' AND ')} ORDER BY t.service_date DESC,t.created_at DESC`,params);
+  const {rows}=await listQuery(pool, `SELECT t.*,bp.name AS supplier_name,tc.code AS tax_code FROM imported_service_transactions t LEFT JOIN business_partners bp ON bp.id=t.supplier_id LEFT JOIN tax_codes tc ON tc.id=t.tax_code_id WHERE ${where.join(' AND ')} ORDER BY t.service_date DESC,t.created_at DESC`, params, { key: 't.id', search: ['bp.name', 't.description'], status: 't.status' });
   return rows;
 }
 

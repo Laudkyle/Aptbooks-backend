@@ -7,6 +7,8 @@ const { errorMiddleware } = require("./middleware/error.middleware");
 const { notFoundMiddleware } = require("./middleware/notFound.middleware");
 const { auditMiddleware } = require("./middleware/audit.middleware");
 const { requestIdMiddleware } = require("./middleware/requestId.middleware");
+const { compressResponse } = require("./middleware/compressResponse.middleware");
+const { pageRequest } = require("./shared/db/listPage");
 const { requestSafetyMiddleware } = require("./shared/http/requestValidation");
 const { rejectTenantSpoofing } = require("./middleware/tenantHeader.middleware");
 const { globalRateLimit, authRateLimit } = require("./middleware/rateLimit.middleware");
@@ -93,7 +95,7 @@ const corsOptions = {
     "x-api-key",
     "traceparent"
   ],
-  exposedHeaders: ["x-request-id", "x-trace-id", "traceparent", "x-ratelimit-limit", "x-ratelimit-remaining", "x-ratelimit-reset"]
+  exposedHeaders: ["x-request-id", "x-trace-id", "traceparent", "x-ratelimit-limit", "x-ratelimit-remaining", "x-ratelimit-reset", "x-paging"]
 };
 
 app.use(cors(corsOptions));
@@ -112,6 +114,7 @@ app.use(express.json({
   }
 }));
 
+app.use(compressResponse);
 app.use(requestIdMiddleware);
 app.use(tracingMiddleware({ sampleRatio: env.TRACE_SAMPLE_RATIO }));
 app.use(httpMetricsMiddleware);
@@ -121,6 +124,7 @@ app.use(httpMetricsMiddleware);
 app.use("/", metricsRouter);
 app.use(requestSafetyMiddleware);
 app.use(rejectTenantSpoofing);
+app.use(pageRequest);
 app.use(globalRateLimit);
 
 

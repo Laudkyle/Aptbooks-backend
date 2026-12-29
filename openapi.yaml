@@ -7211,6 +7211,14 @@ paths:
       responses:
         "200": { description: OK }
 
+  /modules/commerce/orders/channels:
+    get:
+      tags: ["Commerce"]
+      summary: "GET /modules/commerce/orders/channels"
+      description: "Permission: commerce.orders.read or commerce.orders.manage"
+      responses:
+        "200": { description: OK }
+
   /modules/commerce/orders/{id}:
     get:
       tags: ["Commerce"]
@@ -12876,7 +12884,7 @@ paths:
     post:
       tags: ["Reports"]
       summary: "POST /reporting/reports/{reportId}/run"
-      description: "Permission: reporting.reports.read or reporting.reports.manage"
+      description: "Permission: reporting.reports.read or reporting.reports.manage, and reporting.management.read or reporting.management.manage"
       deprecated: true
       parameters:
         - { in: path, name: reportId, required: true, schema: { type: string } }
@@ -12887,7 +12895,7 @@ paths:
     get:
       tags: ["Reports"]
       summary: "GET /reporting/reports/{reportId}/runs"
-      description: "Permission: reporting.reports.read or reporting.reports.manage"
+      description: "Permission: reporting.reports.read or reporting.reports.manage, and reporting.management.read or reporting.management.manage"
       deprecated: true
       parameters:
         - { in: path, name: reportId, required: true, schema: { type: string } }
@@ -13041,7 +13049,7 @@ paths:
     post:
       tags: ["Saved Reports"]
       summary: "POST /reporting/saved-reports/{reportId}/run"
-      description: "Permission: reporting.reports.read or reporting.reports.manage"
+      description: "Permission: reporting.reports.read or reporting.reports.manage, and reporting.management.read or reporting.management.manage"
       parameters:
         - { in: path, name: reportId, required: true, schema: { type: string } }
       responses:
@@ -13051,7 +13059,7 @@ paths:
     get:
       tags: ["Saved Reports"]
       summary: "GET /reporting/saved-reports/{reportId}/runs"
-      description: "Permission: reporting.reports.read or reporting.reports.manage"
+      description: "Permission: reporting.reports.read or reporting.reports.manage, and reporting.management.read or reporting.management.manage"
       parameters:
         - { in: path, name: reportId, required: true, schema: { type: string } }
       responses:

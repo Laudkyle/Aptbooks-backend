@@ -1,4 +1,5 @@
 const { pool } = require("../../db/pool");
+const { listQuery } = require('../../shared/db/listPage');
 const { AppError } = require("../../shared/errors/AppError");
 const Decimal = require("decimal.js");
 const journalPosting = require("../../interfaces/journalPosting.interface");
@@ -436,10 +437,8 @@ async function listContracts({ orgId, query }) {
       GROUP BY organization_id, contract_id
     ) sch ON sch.organization_id=c.organization_id AND sch.contract_id=c.id
     WHERE ${where.join(' AND ')}
-    ORDER BY c.created_at DESC
-    LIMIT ${limit} OFFSET ${offset}`;
-
-  const { rows } = await pool.query(sql, params);
+    ORDER BY c.created_at DESC`;
+  const { rows } = await listQuery(pool, sql, params, { key: 'c.id', search: ['c.code', 'bp.name'], status: 'c.status', limit, offset });
   return rows;
 }
 

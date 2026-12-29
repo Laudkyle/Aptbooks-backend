@@ -1,4 +1,5 @@
 const { pool } = require("../../../db/pool");
+const { listQuery } = require('../../../shared/db/listPage');
 const { AppError } = require("../../../shared/errors/AppError");
 const journalIF = require("../../../interfaces/journalPosting.interface");
 const periodIF = require("../../../interfaces/periodManagement.interface");
@@ -646,8 +647,7 @@ async function listTaxLedgerEntries({ orgId, query = {} }) {
     )`);
   }
 
-  const { rows } = await pool.query(
-    `SELECT tle.*, tc.code AS tax_code, tc.name AS tax_code_name, bp.name AS partner_name,
+  const { rows } = await listQuery(pool, `SELECT tle.*, tc.code AS tax_code, tc.name AS tax_code_name, bp.name AS partner_name,
             ROUND(tle.taxable_amount * tle.sign_factor,2)::text AS signed_taxable_amount,
             ROUND(tle.tax_amount * tle.sign_factor,2)::text AS signed_tax_amount,
             ROUND(tle.recoverable_amount * tle.sign_factor,2)::text AS signed_recoverable_amount,
@@ -656,9 +656,7 @@ async function listTaxLedgerEntries({ orgId, query = {} }) {
        LEFT JOIN tax_codes tc ON tc.id=tle.tax_code_id
        LEFT JOIN business_partners bp ON bp.id=tle.partner_id
       WHERE ${where.join(' AND ')}
-      ORDER BY tle.document_date DESC, tle.document_no, tle.line_no, tle.created_at`,
-    params
-  );
+      ORDER BY tle.document_date DESC, tle.document_no, tle.line_no, tle.created_at`, params, { key: 'tle.id', search: ['tle.document_no', 'bp.name', 'tc.code'] });
   return rows;
 }
 
@@ -1277,8 +1275,7 @@ async function listPartnerTaxProfiles({ orgId, query = {} }) {
     params.push(query.jurisdictionId);
   }
 
-  const { rows } = await pool.query(
-    `SELECT tpp.*,
+  const { rows } = await listQuery(pool, `SELECT tpp.*,
             bp.name AS partner_name,
             bp.type AS partner_type,
             bp.code AS partner_code,
@@ -1287,9 +1284,7 @@ async function listPartnerTaxProfiles({ orgId, query = {} }) {
        FROM tax_partner_profiles tpp
        JOIN business_partners bp ON bp.id = tpp.partner_id AND bp.organization_id = tpp.organization_id
      WHERE ${where.join(" AND ")}
-     ORDER BY tpp.created_at DESC`,
-    params,
-  );
+     ORDER BY tpp.created_at DESC`, params, { key: 'tpp.id', search: ['bp.name', 'bp.code', 'tpp.legal_name'] });
   return rows;
 }
 
@@ -1715,12 +1710,9 @@ async function listTaxReturns({ orgId, query = {} }) {
     params.push(query.jurisdictionId);
   }
 
-  const { rows } = await pool.query(
-    `SELECT * FROM tax_returns
+  const { rows } = await listQuery(pool, `SELECT * FROM tax_returns
      WHERE ${where.join(" AND ")}
-     ORDER BY to_date DESC, created_at DESC`,
-    params,
-  );
+     ORDER BY to_date DESC, created_at DESC`, params, { key: 'id', search: ['tax_type'], status: 'status' });
   return rows;
 }
 
@@ -2691,16 +2683,13 @@ async function listWithholdingRemittances({ orgId, query = {} }) {
     params.push(query.status);
     where.push(`r.status=$${params.length}`);
   }
-  const { rows } = await pool.query(
-    `SELECT r.*, bp.name AS authority_partner_name, tc.code AS tax_code, tj.code AS jurisdiction_code
+  const { rows } = await listQuery(pool, `SELECT r.*, bp.name AS authority_partner_name, tc.code AS tax_code, tj.code AS jurisdiction_code
      FROM withholding_remittances r
      LEFT JOIN business_partners bp ON bp.id = r.authority_partner_id
      LEFT JOIN tax_codes tc ON tc.id = r.tax_code_id
      LEFT JOIN tax_jurisdictions tj ON tj.id = r.jurisdiction_id
      WHERE ${where.join(" AND ")}
-     ORDER BY r.remittance_date DESC, r.created_at DESC`,
-    params,
-  );
+     ORDER BY r.remittance_date DESC, r.created_at DESC`, params, { key: 'r.id', search: ['r.remittance_no', 'r.reference', 'bp.name'], status: 'r.status' });
   return rows;
 }
 
@@ -3017,10 +3006,7 @@ async function listWithholdingCertificates({ orgId, query = {} }) {
     params.push(query.status);
     where.push(`c.status=$${params.length}`);
   }
-  const { rows } = await pool.query(
-    `SELECT c.*, bp.name AS customer_name, tc.code AS tax_code, tj.code AS jurisdiction_code FROM withholding_certificates c LEFT JOIN business_partners bp ON bp.id = c.customer_id LEFT JOIN tax_codes tc ON tc.id = c.tax_code_id LEFT JOIN tax_jurisdictions tj ON tj.id = c.jurisdiction_id WHERE ${where.join(" AND ")} ORDER BY c.certificate_date DESC, c.created_at DESC`,
-    params,
-  );
+  const { rows } = await listQuery(pool, `SELECT c.*, bp.name AS customer_name, tc.code AS tax_code, tj.code AS jurisdiction_code FROM withholding_certificates c LEFT JOIN business_partners bp ON bp.id = c.customer_id LEFT JOIN tax_codes tc ON tc.id = c.tax_code_id LEFT JOIN tax_jurisdictions tj ON tj.id = c.jurisdiction_id WHERE ${where.join(" AND ")} ORDER BY c.certificate_date DESC, c.created_at DESC`, params, { key: 'c.id', search: ['c.certificate_no', 'bp.name'], status: 'c.status' });
   return rows;
 }
 

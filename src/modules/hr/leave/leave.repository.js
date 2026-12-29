@@ -1,4 +1,5 @@
 const { pool } = require("../../../db/pool");
+const { listQuery } = require('../../../shared/db/listPage');
 
 function q(client) { return client || pool; }
 
@@ -187,8 +188,7 @@ async function listLeaveRequests(orgId, query = {}) {
   if (query.from_date) { params.push(query.from_date); where += ` AND lr.start_date >= $${params.length}`; }
   if (query.to_date) { params.push(query.to_date); where += ` AND lr.end_date <= $${params.length}`; }
 
-  const r = await pool.query(
-    `
+  const r = await listQuery(pool, `
       SELECT lr.*,
              e.employee_no, e.first_name, e.last_name,
              lt.code AS leave_type_code, lt.name AS leave_type_name
@@ -197,9 +197,7 @@ async function listLeaveRequests(orgId, query = {}) {
       JOIN hr_leave_types lt ON lt.id=lr.leave_type_id
       ${where}
       ORDER BY lr.created_at DESC
-    `,
-    params
-  );
+    `, params, { key: 'lr.id', search: ['e.employee_no', "e.first_name || ' ' || e.last_name", 'lt.name'], status: 'lr.status' });
   return r.rows;
 }
 

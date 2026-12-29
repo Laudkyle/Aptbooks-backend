@@ -1,4 +1,5 @@
 const { pool } = require("../../../../db/pool");
+const { listQuery } = require('../../../../shared/db/listPage');
 
 async function nextReceiptNo(client, orgId) {
   await client.query(
@@ -216,7 +217,7 @@ async function listCustomerReceipts({ orgId, query }) {
     params.push(query.customerId); 
   }
 
-  const { rows } = await pool.query(
+  const { rows } = await listQuery(pool,
     `SELECT 
       cr.*,
       bp.name as customer_name,
@@ -227,9 +228,7 @@ async function listCustomerReceipts({ orgId, query }) {
      LEFT JOIN business_partners bp ON cr.customer_id = bp.id
      LEFT JOIN business_partner_addresses addr ON bp.id = addr.partner_id AND addr.is_primary = TRUE
      WHERE ${where.join(" AND ")}
-     ORDER BY cr.receipt_date DESC, cr.created_at DESC`,
-    params
-  );
+     ORDER BY cr.receipt_date DESC, cr.created_at DESC`, params, { key: 'cr.id', search: ['cr.receipt_no', 'bp.name', 'cr.memo'], status: 'cr.status' });
   return rows;
 }
 module.exports = {

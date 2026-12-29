@@ -1,4 +1,5 @@
 const { pool } = require('../../../db/pool');
+const { listQuery } = require('../../../shared/db/listPage');
 function db(client){return client||pool;}
 
 async function createStatement(orgId,createdBy,payload,client=null){
@@ -15,13 +16,12 @@ async function getStatement(orgId,statementId,client=null,forUpdate=false){
    WHERE s.organization_id=$1 AND s.id=$2${lock}`,[orgId,statementId]); return rows[0]||null;
 }
 async function listStatementLines(orgId,statementId,{limit=200,offset=0,matched}={},client=null){
- const params=[orgId,statementId]; let matchedClause=''; if(typeof matched==='boolean'){params.push(matched);matchedClause=` AND l.matched=$${params.length}`;} params.push(limit,offset);
- const {rows}=await db(client).query(`SELECT l.*,m.journal_entry_id AS match_journal_entry_id,je.entry_no AS match_journal_entry_no,
+ const params=[orgId,statementId]; let matchedClause=''; if(typeof matched==='boolean'){params.push(matched);matchedClause=` AND l.matched=$${params.length}`;} const {rows}=await listQuery(db(client), `SELECT l.*,m.journal_entry_id AS match_journal_entry_id,je.entry_no AS match_journal_entry_no,
    m.matched_amount AS match_amount,m.matched_at AS match_at,m.matched_by AS match_by
    FROM bank_statement_lines l JOIN bank_statements s ON s.id=l.statement_id
    LEFT JOIN bank_matches m ON m.bank_statement_line_id=l.id LEFT JOIN journal_entries je ON je.id=m.journal_entry_id AND je.organization_id=s.organization_id
    WHERE s.organization_id=$1 AND s.id=$2${matchedClause}
-   ORDER BY l.txn_date DESC,l.created_at DESC LIMIT $${params.length-1} OFFSET $${params.length}`,params); return rows;
+   ORDER BY l.txn_date DESC,l.created_at DESC`, params, { key: 'l.id', search: ['l.description', 'l.reference'], limit, offset }); return rows;
 }
 async function addLines(orgId,bankAccountId,statementId,lines,userId,client=null){
  const conn=db(client),results=[];
@@ -75,5 +75,5 @@ async function getControl(orgId,statementId,client=null){
 }
 async function markValidated(orgId,statementId,userId,control,client=null){const {rows}=await db(client).query(`UPDATE bank_statements SET status='validated',line_count=$3,control_difference=$4,validated_at=NOW(),validated_by=$5,updated_at=NOW() WHERE organization_id=$1 AND id=$2 RETURNING *`,[orgId,statementId,control.line_count,control.control_difference,userId||null]);return rows[0]||null;}
 async function markLocked(orgId,statementId,userId,client=null){const {rows}=await db(client).query(`UPDATE bank_statements SET status='locked',locked_at=NOW(),locked_by=$3,updated_at=NOW() WHERE organization_id=$1 AND id=$2 RETURNING *`,[orgId,statementId,userId||null]);return rows[0]||null;}
-async function listStatements(orgId){const {rows}=await pool.query(`SELECT s.*,ba.code AS bank_account_code,ba.name AS bank_account_name,ba.currency_code FROM bank_statements s JOIN bank_accounts ba ON ba.id=s.bank_account_id AND ba.organization_id=s.organization_id WHERE s.organization_id=$1 ORDER BY s.statement_date DESC LIMIT 500`,[orgId]);return rows;}
+async function listStatements(orgId){const {rows}=await listQuery(pool, `SELECT s.*,ba.code AS bank_account_code,ba.name AS bank_account_name,ba.currency_code FROM bank_statements s JOIN bank_accounts ba ON ba.id=s.bank_account_id AND ba.organization_id=s.organization_id WHERE s.organization_id=$1 ORDER BY s.statement_date DESC`, [orgId], { key: 's.id', search: ['ba.code', 'ba.name', 's.statement_date'], limit: 500 });return rows;}
 module.exports={createStatement,getStatement,listStatementLines,addLines,matchLine,unmatchLine,getControl,markValidated,markLocked,listStatements};

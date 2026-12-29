@@ -1,4 +1,5 @@
 const { pool } = require('../../../db/pool');
+const { listQuery } = require('../../../shared/db/listPage');
 
 async function getBalanceSnapshot(db, orgId, warehouseId, itemId) {
   const { rows } = await db.query(
@@ -28,15 +29,12 @@ async function listReservations(orgId, query = {}, client = null) {
   if (query.status) { params.push(query.status); where.push(`r.status=$${params.length}`); }
   if (query.warehouseId) { params.push(query.warehouseId); where.push(`r.warehouse_id=$${params.length}`); }
   if (query.itemId) { params.push(query.itemId); where.push(`r.item_id=$${params.length}`); }
-  const { rows } = await db.query(
-    `SELECT r.*, w.code AS warehouse_code, i.sku, i.name AS item_name
+  const { rows } = await listQuery(db, `SELECT r.*, w.code AS warehouse_code, i.sku, i.name AS item_name
        FROM inventory_reservations r
        JOIN warehouses w ON w.id=r.warehouse_id
        JOIN inventory_items i ON i.id=r.item_id
       WHERE ${where.join(' AND ')}
-      ORDER BY r.created_at DESC`,
-    params
-  );
+      ORDER BY r.created_at DESC`, params, { key: 'r.id', search: ['i.sku', 'i.name', 'w.code'], status: 'r.status' });
   return rows;
 }
 

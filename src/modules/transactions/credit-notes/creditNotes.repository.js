@@ -1,4 +1,5 @@
 const { insertLineTaxDetails } = require("../../../shared/tax/multiTax");
+const { listQuery } = require('../../../shared/db/listPage');
 const { AppError } = require("../../../shared/errors/AppError");
 const { refundedAmountSql } = require("../_shared/refundSources.service");
 
@@ -252,7 +253,7 @@ async function list({ orgId, query, client }) {
     if (!query?.status) where.push(`cn.status='issued'`);
   }
 
-  const { rows } = await client.query(
+  const { rows } = await listQuery(client,
     `SELECT 
       cn.*,
       bp.name as customer_name,
@@ -271,10 +272,7 @@ async function list({ orgId, query, client }) {
          AND cna.credit_note_id = cn.id
      ) app ON TRUE
      WHERE ${where.join(" AND ")}
-     ORDER BY cn.credit_note_date DESC, cn.created_at DESC
-     LIMIT 200`,
-    params
-  );
+     ORDER BY cn.credit_note_date DESC, cn.created_at DESC`, params, { key: 'cn.id', search: ['cn.credit_note_no', 'bp.name', 'cn.memo'], status: 'cn.status', limit: 200 });
   return rows;
 }
 async function setIssued({ orgId, id, periodId, journalEntryId, actorUserId, client }) {

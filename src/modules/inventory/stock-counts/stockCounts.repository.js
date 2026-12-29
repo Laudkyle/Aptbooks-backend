@@ -1,4 +1,5 @@
 const { pool } = require("../../../db/pool");
+const { listQuery } = require('../../../shared/db/listPage');
 
 function dbOf(client = null) {
   return client || pool;
@@ -22,16 +23,13 @@ async function listStockCounts(orgId, query = {}, client = null) {
   let i = 2;
   if (query.warehouseId) { where.push(`sc.warehouse_id=$${i++}`); params.push(query.warehouseId); }
   if (query.status) { where.push(`sc.status=$${i++}`); params.push(query.status); }
-  const { rows } = await db.query(
-    `SELECT sc.*,
+  const { rows } = await listQuery(db, `SELECT sc.*,
             w.code AS warehouse_code,
             w.name AS warehouse_name
      FROM inventory_stock_counts sc
      JOIN warehouses w ON w.id=sc.warehouse_id
      WHERE ${where.join(' AND ')}
-     ORDER BY sc.count_date DESC, sc.created_at DESC`,
-    params
-  );
+     ORDER BY sc.count_date DESC, sc.created_at DESC`, params, { key: 'sc.id', search: ['w.code', 'w.name', 'sc.memo'], status: 'sc.status' });
   return rows;
 }
 

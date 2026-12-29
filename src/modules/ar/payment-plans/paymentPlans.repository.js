@@ -1,8 +1,8 @@
 const { AppError } = require('../../../shared/errors/AppError');
+const { listQuery } = require('../../../shared/db/listPage');
 
 async function listPlans({ orgId, status, client }) {
-  const { rows } = await client.query(
-    `SELECT pp.*, COALESCE(inv.invoice_no, bl.bill_no) AS document_no,
+  const { rows } = await listQuery(client, `SELECT pp.*, COALESCE(inv.invoice_no, bl.bill_no) AS document_no,
             COALESCE(inv.currency_code, bl.currency_code) AS currency_code,
             p.name AS partner_name
        FROM payment_plans pp
@@ -10,9 +10,7 @@ async function listPlans({ orgId, status, client }) {
        LEFT JOIN bills bl ON pp.entity_type='bill' AND bl.id=pp.entity_id AND bl.organization_id=pp.organization_id
        LEFT JOIN business_partners p ON p.id=pp.partner_id AND p.organization_id=pp.organization_id
       WHERE pp.organization_id=$1 AND ($2::text IS NULL OR pp.status=$2)
-      ORDER BY pp.created_at DESC, pp.id DESC`,
-    [orgId, status || null]
-  );
+      ORDER BY pp.created_at DESC, pp.id DESC`, [orgId, status || null], { search: ['COALESCE(inv.invoice_no, bl.bill_no)', 'p.name'], status: 'pp.status' });
   return rows;
 }
 

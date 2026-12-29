@@ -132,6 +132,9 @@ async function postDraftJournal({ orgId, journalId, actorUserId, client: existin
   const managesTx = !existingClient;
   try {
     if (managesTx) await client.query('BEGIN');
+    // Taken first: rows written below point at the journal, and two posts that both hold
+    // such a pointer would each wait for the other when the journal is locked later.
+    await client.query('SELECT 1 FROM journal_entries WHERE organization_id=$1 AND id=$2 FOR UPDATE', [orgId, journalId]);
     const snapshot = await loadJournalSnapshot(client, { orgId, journalId });
     normalizePostingLines(snapshot.lines.map((line) => ({
       accountId: line.account_id, description: line.description, debit: line.debit, credit: line.credit,

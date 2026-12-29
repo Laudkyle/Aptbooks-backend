@@ -1,4 +1,5 @@
 const { pool } = require('../../../db/pool');
+const { listQuery } = require('../../../shared/db/listPage');
 const withholdingRepo = require('./ghanaWithholding.repository');
 const { withTransaction } = require('../../../db/tx');
 const { AppError } = require('../../../shared/errors/AppError');
@@ -332,14 +333,11 @@ async function listEvents({ orgId, query = {} }) {
   }
   if (query.fromDate) { params.push(query.fromDate); where.push(`e.event_date >= $${params.length}::date`); }
   if (query.toDate) { params.push(query.toDate); where.push(`e.event_date <= $${params.length}::date`); }
-  const { rows } = await pool.query(
-    `SELECT e.*,bp.name AS partner_name,tc.code AS tax_code,tc.name AS tax_code_name
+  const { rows } = await listQuery(pool, `SELECT e.*,bp.name AS partner_name,tc.code AS tax_code,tc.name AS tax_code_name
        FROM ghana_withholding_events e
        LEFT JOIN business_partners bp ON bp.id=e.partner_id
        LEFT JOIN tax_codes tc ON tc.id=e.tax_code_id
-      WHERE ${where.join(' AND ')} ORDER BY e.event_date DESC,e.created_at DESC LIMIT 1000`,
-    params,
-  );
+      WHERE ${where.join(' AND ')} ORDER BY e.event_date DESC,e.created_at DESC`, params, { key: 'e.id', search: ['bp.name', 'e.source_document_no', 'tc.code'], status: 'e.status', limit: 1000 });
   return rows;
 }
 
@@ -398,14 +396,11 @@ async function listCertificates({ orgId, query = {} }) {
   const where = ['c.organization_id=$1'];
   if (query.regime) { params.push(query.regime); where.push(`c.regime=$${params.length}`); }
   if (query.partnerId) { params.push(query.partnerId); where.push(`c.partner_id=$${params.length}`); }
-  const { rows } = await pool.query(
-    `SELECT c.*,bp.name AS partner_name,e.source_document_no,e.event_date
+  const { rows } = await listQuery(pool, `SELECT c.*,bp.name AS partner_name,e.source_document_no,e.event_date
        FROM ghana_withholding_certificates c
        LEFT JOIN business_partners bp ON bp.id=c.partner_id
        JOIN ghana_withholding_events e ON e.id=c.event_id
-      WHERE ${where.join(' AND ')} ORDER BY c.certificate_date DESC,c.created_at DESC`,
-    params,
-  );
+      WHERE ${where.join(' AND ')} ORDER BY c.certificate_date DESC,c.created_at DESC`, params, { key: 'c.id', search: ['c.certificate_no', 'bp.name', 'e.source_document_no'] });
   return rows;
 }
 
@@ -456,7 +451,7 @@ async function listReturns({ orgId, query = {} }) {
   const params = [orgId];
   const where = ['organization_id=$1'];
   if (query.regime) { params.push(query.regime); where.push(`regime=$${params.length}`); }
-  const { rows } = await pool.query(`SELECT * FROM ghana_withholding_returns WHERE ${where.join(' AND ')} ORDER BY period_end DESC,version_no DESC`, params);
+  const { rows } = await listQuery(pool, `SELECT * FROM ghana_withholding_returns WHERE ${where.join(' AND ')} ORDER BY period_end DESC,version_no DESC`, params, { key: 'id', status: 'status' });
   return rows;
 }
 

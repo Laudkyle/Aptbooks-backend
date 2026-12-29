@@ -1,4 +1,6 @@
 const { pool } = require("../../../db/pool");
+const { listQuery } = require('../../../shared/db/listPage');
+const { invoiceOutstanding } = require('../../../shared/db/openBalances');
 const { AppError } = require("../../../shared/errors/AppError");
 const { withTransaction } = require("../../../db/tx");
 
@@ -418,18 +420,13 @@ async function listInvoices({ orgId, query }) {
   if (query?.status) { where.push(`i.status=$${i++}`); params.push(query.status); }
   if (query?.customerId) { where.push(`i.customer_id=$${i++}`); params.push(query.customerId); }
 
-  const { rows } = await pool.query(
+  const { rows } = await listQuery(pool,
     `SELECT i.*, bp.name AS customer_name, bp.code AS customer_code,
-            ar.outstanding AS outstanding,
-            COALESCE(ar.outstanding, i.net_settlement_total, i.total) AS amount_due
+            ${invoiceOutstanding} AS outstanding
        FROM invoices i
        LEFT JOIN business_partners bp ON bp.id=i.customer_id AND bp.organization_id=i.organization_id
-       LEFT JOIN reporting_ar_open_items ar
-         ON ar.organization_id=i.organization_id AND ar.invoice_id=i.id
-      WHERE ${where.join(" AND ")} ORDER BY i.invoice_date DESC, i.created_at DESC`,
-    params
-  );
-  return rows;
+      WHERE ${where.join(" AND ")} ORDER BY i.invoice_date DESC, i.created_at DESC`, params, { key: 'i.id', search: ['i.invoice_no', 'bp.name', 'i.memo'], status: 'i.status' });
+  return rows.map((row) => ({ ...row, amount_due: row.outstanding ?? row.net_settlement_total ?? row.total }));
 }
 
 

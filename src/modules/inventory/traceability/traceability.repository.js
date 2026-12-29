@@ -1,4 +1,5 @@
 const { pool } = require('../../../db/pool');
+const { listQuery } = require('../../../shared/db/listPage');
 
 async function listBatches(orgId, query = {}, client = null) {
   const db = client || pool;
@@ -6,15 +7,12 @@ async function listBatches(orgId, query = {}, client = null) {
   const where = ['b.organization_id=$1'];
   if (query.warehouseId) { params.push(query.warehouseId); where.push(`b.warehouse_id=$${params.length}`); }
   if (query.itemId) { params.push(query.itemId); where.push(`b.item_id=$${params.length}`); }
-  const { rows } = await db.query(
-    `SELECT b.*, w.code AS warehouse_code, i.sku, i.name AS item_name
+  const { rows } = await listQuery(db, `SELECT b.*, w.code AS warehouse_code, i.sku, i.name AS item_name
        FROM inventory_batches b
        JOIN warehouses w ON w.id=b.warehouse_id
        JOIN inventory_items i ON i.id=b.item_id
       WHERE ${where.join(' AND ')}
-      ORDER BY b.updated_at DESC`,
-    params
-  );
+      ORDER BY b.updated_at DESC`, params, { key: 'b.id', search: ['b.batch_no', 'i.sku', 'i.name'] });
   return rows;
 }
 
@@ -24,15 +22,12 @@ async function listSerials(orgId, query = {}, client = null) {
   const where = ['s.organization_id=$1'];
   if (query.warehouseId) { params.push(query.warehouseId); where.push(`s.warehouse_id=$${params.length}`); }
   if (query.itemId) { params.push(query.itemId); where.push(`s.item_id=$${params.length}`); }
-  const { rows } = await db.query(
-    `SELECT s.*, i.sku, i.name AS item_name, w.code AS warehouse_code
+  const { rows } = await listQuery(db, `SELECT s.*, i.sku, i.name AS item_name, w.code AS warehouse_code
        FROM inventory_serial_numbers s
        JOIN inventory_items i ON i.id=s.item_id
        LEFT JOIN warehouses w ON w.id=s.warehouse_id
       WHERE ${where.join(' AND ')}
-      ORDER BY s.updated_at DESC`,
-    params
-  );
+      ORDER BY s.updated_at DESC`, params, { key: 's.id', search: ['s.serial_no', 'i.sku', 'i.name'], status: 's.status' });
   return rows;
 }
 

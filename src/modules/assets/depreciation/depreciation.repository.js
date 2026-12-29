@@ -1,4 +1,5 @@
 const { pool } = require("../../../db/pool");
+const { listQuery } = require('../../../shared/db/listPage');
 const { AppError } = require("../../../shared/errors/AppError");
 
 function db(client) { return client || pool; }
@@ -51,15 +52,14 @@ async function listSchedules({ orgId, query, client = null }) {
     where.push(`s.effective_start_date <= $${i++}::date`); params.push(query.effectiveOnDate);
     where.push(`(s.effective_end_date IS NULL OR s.effective_end_date >= $${i++}::date)`); params.push(query.effectiveOnDate);
   }
-  const { rows } = await db(client).query(
-    `SELECT s.*, a.code AS asset_code, a.name AS asset_name, a.status AS asset_status,
+  const { rows } = await listQuery(db(client), `SELECT s.*, a.code AS asset_code, a.name AS asset_name, a.status AS asset_status,
             a.cost, a.salvage_value, a.in_service_date, a.disposed_date, a.disposed_at,
             c.code AS category_code, c.name AS category_name
        FROM asset_depreciation_schedules s
        JOIN fixed_assets a ON a.id=s.asset_id AND a.organization_id=s.organization_id
        JOIN asset_categories c ON c.id=a.category_id AND c.organization_id=a.organization_id
       WHERE ${where.join(" AND ")}
-      ORDER BY a.code ASC, COALESCE(s.component_code,'') ASC, s.effective_start_date DESC, s.created_at DESC`, params);
+      ORDER BY a.code ASC, COALESCE(s.component_code,'') ASC, s.effective_start_date DESC, s.created_at DESC`, params, { key: 's.id', search: ['a.code', 'a.name'], status: 's.status' });
   return rows;
 }
 

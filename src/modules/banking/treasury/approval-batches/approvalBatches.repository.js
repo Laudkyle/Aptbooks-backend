@@ -1,14 +1,12 @@
 
 const { pool } = require('../../../../db/pool');
+const { listQuery } = require('../../../../shared/db/listPage');
 
 async function list(orgId) {
-  const { rows } = await pool.query(
-    `SELECT pab.*, COALESCE((SELECT COUNT(*) FROM payment_approval_batch_items bi WHERE bi.batch_id = pab.id), 0) AS item_count
+  const { rows } = await listQuery(pool, `SELECT pab.*, COALESCE((SELECT COUNT(*) FROM payment_approval_batch_items bi WHERE bi.batch_id = pab.id), 0) AS item_count
        FROM payment_approval_batches pab
       WHERE organization_id=$1
-      ORDER BY created_at DESC`,
-    [orgId]
-  );
+      ORDER BY created_at DESC`, [orgId], { key: 'pab.id', search: ['pab.batch_no'], status: 'pab.status' });
   return rows;
 }
 

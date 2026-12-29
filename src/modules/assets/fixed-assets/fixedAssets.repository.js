@@ -1,4 +1,5 @@
 const { pool } = require("../../../db/pool");
+const { listQuery } = require('../../../shared/db/listPage');
 
 function db(client) { return client || pool; }
 
@@ -32,8 +33,7 @@ async function listAssets({ orgId, query, client = null }) {
     params.push(`%${query.q}%`);
     i++;
   }
-  const { rows } = await db(client).query(
-    `SELECT a.*, ac.name AS category_name, ac.code AS category_code,
+  const { rows } = await listQuery(db(client), `SELECT a.*, ac.name AS category_name, ac.code AS category_code,
             ol.code AS location_code, ol.name AS location_name,
             od.code AS department_code, od.name AS department_name,
             cc.code AS cost_center_code, cc.name AS cost_center_name,
@@ -55,7 +55,7 @@ async function listAssets({ orgId, query, client = null }) {
           WHERE e.organization_id=a.organization_id AND e.asset_id=a.id AND e.event_type='revaluation'
        ) rev ON TRUE
       WHERE ${where.join(" AND ")}
-      ORDER BY a.created_at DESC`, params);
+      ORDER BY a.created_at DESC`, params, { key: 'a.id', search: ['a.code', 'a.name', 'a.asset_tag', 'a.serial_number'], status: 'a.status' });
   return rows;
 }
 

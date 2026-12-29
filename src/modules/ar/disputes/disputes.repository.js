@@ -1,4 +1,5 @@
 const { AppError } = require('../../../shared/errors/AppError');
+const { listQuery } = require('../../../shared/db/listPage');
 
 async function listReasonCodes({ orgId, client }) {
   const { rows } = await client.query(
@@ -28,8 +29,7 @@ async function deleteReasonCode({ orgId, code, client }) {
 }
 
 async function listDisputes({ orgId, status, client }) {
-  const { rows } = await client.query(
-    `SELECT d.*, rc.code AS reason_code,
+  const { rows } = await listQuery(client, `SELECT d.*, rc.code AS reason_code,
             COALESCE(inv.invoice_no, bl.bill_no) AS document_no,
             COALESCE(inv.currency_code, bl.currency_code) AS currency_code,
             p.name AS partner_name
@@ -39,9 +39,7 @@ async function listDisputes({ orgId, status, client }) {
        LEFT JOIN bills bl ON d.entity_type='bill' AND bl.id=d.entity_id AND bl.organization_id=d.organization_id
        LEFT JOIN business_partners p ON p.id=d.partner_id AND p.organization_id=d.organization_id
       WHERE d.organization_id=$1 AND ($2::text IS NULL OR d.status=$2)
-      ORDER BY d.opened_at DESC, d.id DESC`,
-    [orgId, status || null]
-  );
+      ORDER BY d.opened_at DESC, d.id DESC`, [orgId, status || null], { search: ['COALESCE(inv.invoice_no, bl.bill_no)', 'p.name'], status: 'd.status' });
   return rows;
 }
 

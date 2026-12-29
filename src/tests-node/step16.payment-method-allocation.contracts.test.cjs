@@ -42,8 +42,6 @@ test('receipt and vendor payment may resolve mapped account or accept an explici
 test('invoice and bill selection APIs expose live open balances', () => {
   const invoices = read('src/modules/transactions/invoices/invoices.service.js');
   const bills = read('src/modules/transactions/bills/bills.repository.js');
-  assert.match(invoices, /LEFT JOIN reporting_ar_open_items ar/);
-  assert.match(invoices, /ar\.outstanding AS outstanding/);
-  assert.match(bills, /LEFT JOIN reporting_ap_open_items ap/);
-  assert.match(bills, /ap\.outstanding AS outstanding/);
+  assert.match(invoices, /\$\{invoiceOutstanding\} AS outstanding/);
+  assert.match(bills, /\$\{billOutstanding\} AS outstanding/);
 });

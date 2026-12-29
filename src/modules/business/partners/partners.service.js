@@ -1,4 +1,5 @@
 const { pool } = require("../../../db/pool");
+const { listQuery } = require('../../../shared/db/listPage');
 const { AppError } = require("../../../shared/errors/AppError");
 
 async function assertAccountBelongsToOrg({ orgId, accountId, fieldName }) {
@@ -79,10 +80,8 @@ async function listPartners({ orgId, query }) {
   if (query?.type) { where.push(`type=$${i++}`); params.push(query.type); }
   if (query?.status) { where.push(`status=$${i++}`); params.push(query.status); }
 
-  const { rows } = await pool.query(
-    `SELECT * FROM business_partners WHERE ${where.join(" AND ")} ORDER BY created_at DESC`,
-    params
-  );
+  const { rows } = await listQuery(pool,
+    `SELECT * FROM business_partners WHERE ${where.join(" AND ")} ORDER BY created_at DESC`, params, { key: 'id', search: ['name', 'code', 'email', 'phone'] });
 
   return rows;
 }

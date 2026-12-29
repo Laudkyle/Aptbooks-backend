@@ -1,4 +1,5 @@
 const { pool } = require("../../../db/pool");
+const { listQuery } = require('../../../shared/db/listPage');
 const { AppError } = require("../../../shared/errors/AppError");
 const logger = require("../../../config/logger");
 
@@ -1068,10 +1069,8 @@ async function listRuns({ orgId, query }) {
 
   const limit = Math.min(Number(query?.limit || 50), 200);
   const offset = Math.max(Number(query?.offset || 0), 0);
-  params.push(limit, offset);
 
-  const { rows } = await pool.query(
-    `
+  const { rows } = await listQuery(pool, `
     SELECT
       ar.*,
       r.code AS rule_code,
@@ -1084,11 +1083,7 @@ async function listRuns({ orgId, query }) {
     JOIN accrual_rules r ON r.id = ar.accrual_rule_id
     LEFT JOIN accrual_run_postings ap ON ap.accrual_run_id = ar.id
     WHERE ${where.join(" AND ")}
-    ORDER BY ar.as_of_date DESC, ar.created_at DESC
-    LIMIT $${i++} OFFSET $${i++}
-    `,
-    params
-  );
+    ORDER BY ar.as_of_date DESC, ar.created_at DESC`, params, { key: 'ar.id', search: ['r.code', 'r.name'], status: 'ar.status', limit, offset });
 
   return rows;
 }

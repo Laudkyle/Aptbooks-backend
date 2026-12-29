@@ -2,6 +2,7 @@ const {
   pool, AppError, toDecimal, toISODate,
   recordLeaseEvent, assertPostableAccount, getValidCurrencyCode, getLeaseBase, getLeaseSnapshot,
 } = require('./common');
+const { listQuery } = require('../../../shared/db/listPage');
 
 async function getSettings({ orgId, client = pool }) {
   const { rows } = await client.query(
@@ -77,15 +78,14 @@ async function listLeases({ orgId, query }) {
   const limit = Math.min(Number(query?.limit || 50), 200); const offset = Math.max(Number(query?.offset || 0), 0);
   const status = query?.status; const where = ['organization_id=$1']; const params = [orgId];
   if (status) { params.push(status); where.push(`status=$${params.length}`); }
-  const { rows } = await pool.query(`SELECT l.id, l.code, l.name, l.status, l.commencement_date, l.term_months, l.payment_amount, l.payments_per_year, l.annual_discount_rate, l.payment_timing,
+  const { rows } = await listQuery(pool, `SELECT l.id, l.code, l.name, l.status, l.commencement_date, l.term_months, l.payment_amount, l.payments_per_year, l.annual_discount_rate, l.payment_timing,
       l.workflow_document_id, l.submitted_at, l.approved_at, l.initial_recognition_date, l.initial_recognition_journal_id, l.created_at, l.updated_at,
       l.recognition_model, l.is_short_term_lease, l.is_low_value_lease,
       c.currency_code, c.contract_reference
     FROM leases l
     LEFT JOIN lease_contracts c ON c.lease_id = l.id AND c.organization_id = l.organization_id
     WHERE ${where.map((clause) => clause.replace(/\borganization_id\b/g, 'l.organization_id').replace(/\bstatus\b/g, 'l.status')).join(' AND ')}
-    ORDER BY l.created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
-  [...params, limit, offset]);
+    ORDER BY l.created_at DESC`, params, { key: 'l.id', search: ['l.code', 'l.name', 'c.contract_reference'], status: 'l.status', limit, offset });
   return { items: rows, limit, offset };
 }
 

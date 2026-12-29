@@ -1,4 +1,5 @@
 const { pool } = require("../../../db/pool");
+const { listQuery } = require('../../../shared/db/listPage');
 const { AppError } = require("../../../shared/errors/AppError");
 const { parseDecimalToBigInt, bigIntToDecimalString, divideAndRoundHalfUp } = require("../../../shared/utils/money");
 const { enqueueEvent } = require("../../../modules/webhooks/webhooks.service");
@@ -1545,10 +1546,8 @@ async function listJournals({ orgId, filters = {}, limit = 100, offset = 0 }) {
     params.push(filters.to);
   }
 
-  params.push(limit);
-  params.push(offset);
 
-  const { rows } = await pool.query(
+  const { rows } = await listQuery(pool,
     `
     SELECT id, entry_no, journal_entry_type_id,
            (SELECT code FROM journal_entry_types jet WHERE jet.id=journal_entries.journal_entry_type_id) AS journal_entry_type,
@@ -1559,11 +1558,7 @@ async function listJournals({ orgId, filters = {}, limit = 100, offset = 0 }) {
            created_at, updated_at, updated_by
     FROM journal_entries
     WHERE ${where.join(" AND ")}
-    ORDER BY entry_date DESC, created_at DESC
-    LIMIT $${i++} OFFSET $${i++}
-    `,
-    params
-  );
+    ORDER BY entry_date DESC, created_at DESC`, params, { key: 'id', search: ['entry_no', 'memo'], status: 'status', limit, offset });
   return rows;
 }
 

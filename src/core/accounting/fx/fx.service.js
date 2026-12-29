@@ -1,4 +1,5 @@
 const { pool } = require("../../../db/pool");
+const { listQuery } = require('../../../shared/db/listPage');
 const { enqueueEvent } = require("../../../modules/webhooks/webhooks.service");
 const { AppError } = require("../../../shared/errors/AppError");
 const { writeAudit } = require("../../foundation/audit-logs/audit.service");
@@ -133,10 +134,12 @@ async function listRates({ orgId, rateTypeCode, fromCurrency, toCurrency, fromDa
     params.push(toDate);
     sql += ` AND er.effective_date <= $${params.length}`;
   }
-  params.push(Math.min(Number(limit) || 500, 1000));
-  sql += ` ORDER BY er.effective_date DESC LIMIT $${params.length}`;
+  sql += ' ORDER BY er.effective_date DESC';
 
-  const { rows } = await pool.query(sql, params);
+  const { rows } = await listQuery(pool, sql, params, {
+    key: 'er.id', search: ['ert.code', 'er.from_currency', 'er.to_currency', 'er.effective_date'],
+    limit: Math.min(Number(limit) || 500, 1000)
+  });
   return rows;
 }
 

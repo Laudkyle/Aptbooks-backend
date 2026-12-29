@@ -3,6 +3,7 @@ const { AppError } = require("../../shared/errors/AppError");
 const { pool } = require("../../db/pool");
 const { withTransaction } = require("../../db/tx");
 const { trialBalance: trialBalanceSvc } = require("../../core/accounting/ledger/balances.service");
+const { ledgerTotalsSource } = require("../../core/accounting/ledger/ledgerTotals");
 const repo = require("./financialStatements.repository");
 const { getBaseCurrencyCode } = require("../../shared/db/organization");
 const { decimal, moneyDecimal, moneyString, netForStatement, buildTree, computeStatementTree } = require("./statementMath");
@@ -66,6 +67,7 @@ async function fetchTbMap({ orgId, periodId, mode }) {
     const listPeriods = mode === "ytd" ? listPeriodsForYtd : listPeriodsAsOf;
     const periodIds = await listPeriods({ orgId, periodId });
     if (!periodIds.length) return new Map();
+    const totals = await ledgerTotalsSource({ orgId });
     const { rows } = await pool.query(
       `
       WITH posted_activity AS (
@@ -73,7 +75,7 @@ async function fetchTbMap({ orgId, periodId, mode }) {
           account_id,
           SUM(debit_total) AS debit_total,
           SUM(credit_total) AS credit_total
-        FROM accounting_posted_ledger_totals
+        FROM ${totals}
         WHERE organization_id = $1
           AND period_id = ANY($2::uuid[])
         GROUP BY account_id

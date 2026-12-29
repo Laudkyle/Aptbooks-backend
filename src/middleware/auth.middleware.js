@@ -62,8 +62,16 @@ async function authRequired(req, _res, next) {
       throw new AppError(401, "Session must be renewed");
     }
 
-    const { rows } = await pool.query(
-      `SELECT u.id, u.email, u.organization_id, u.status, u.is_system, u.auth_version
+    // The token is verified, so its organization can already be the tenant of this
+    // query. It reads the permissions too: every route asks for them next.
+    const { rows } = await runWithTenant(payload.organization_id, () => pool.query(
+      `SELECT u.id, u.email, u.organization_id, u.status, u.is_system, u.auth_version,
+              ARRAY(SELECT DISTINCT p.code
+                      FROM user_roles ur
+                      JOIN roles r ON r.id=ur.role_id
+                      JOIN role_permissions rp ON rp.role_id=r.id
+                      JOIN permissions p ON p.id=rp.permission_id
+                     WHERE ur.user_id=u.id AND r.organization_id=$2) AS permission_codes
          FROM users u
          JOIN user_organizations uo
            ON uo.user_id=u.id AND uo.organization_id=$2
@@ -71,7 +79,7 @@ async function authRequired(req, _res, next) {
           AND u.organization_id=$2
         LIMIT 1`,
       [payload.id, payload.organization_id]
-    );
+    ));
     const user = rows[0];
     if (!user || user.is_system || user.status !== "active") {
       throw new AppError(401, "Session is no longer active");
@@ -87,6 +95,7 @@ async function authRequired(req, _res, next) {
       organization_id: user.organization_id,
       auth_version: Number(user.auth_version),
     };
+    req.permissionCodes = user.permission_codes;
     return runWithTenant(user.organization_id, () => next());
   } catch (e) {
     return next(e instanceof AppError ? e : new AppError(401, "Invalid token"));

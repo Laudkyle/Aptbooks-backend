@@ -172,6 +172,9 @@ router.get('/pos/sales/:id/receipt', requirePermission('pos.sale.read'), async (
 router.get('/orders', requirePermission('commerce.orders.read'), async (req, res, next) => {
   try { res.json(await svc.listOrders({ orgId: orgId(req), query: req.query })); } catch (e) { next(e); }
 });
+router.get('/orders/channels', requirePermission('commerce.orders.read'), async (req, res, next) => {
+  try { res.json(await svc.listOrderChannels({ orgId: orgId(req) })); } catch (e) { next(e); }
+});
 router.get('/orders/:id', requirePermission('commerce.orders.read'), async (req, res, next) => {
   try { res.json(await svc.getOrder({ orgId: orgId(req), orderId: req.params.id })); } catch (e) { next(e); }
 });
