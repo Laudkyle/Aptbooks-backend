@@ -1,4 +1,5 @@
 const { pool } = require("../../../../db/pool");
+const { listQuery } = require('../../../../shared/db/listPage');
 
 async function nextPaymentNo(client, orgId) {
   await client.query(
@@ -59,7 +60,7 @@ async function listVendorPayments({ orgId, query }) {
     params.push(query.vendor_id); 
   }
 
-  const { rows } = await pool.query(
+  const { rows } = await listQuery(pool,
     `SELECT 
       vp.*,
       bp.name as vendor_name,
@@ -75,9 +76,7 @@ async function listVendorPayments({ orgId, query }) {
      LEFT JOIN payment_methods pm ON vp.payment_method_id = pm.id
      LEFT JOIN chart_of_accounts coa ON vp.cash_account_id = coa.id
      WHERE ${where.join(" AND ")} 
-     ORDER BY vp.payment_date DESC, vp.created_at DESC`,
-    params
-  );
+     ORDER BY vp.payment_date DESC, vp.created_at DESC`, params, { key: 'vp.id', search: ['vp.payment_no', 'bp.name'], status: 'vp.status' });
   return rows;
 }
 

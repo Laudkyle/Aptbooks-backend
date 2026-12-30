@@ -733,6 +733,12 @@ async function run() {
       [user.id, roleId]
     );
 
+    // Signing in checks this membership, so without it the seeded admin is locked out.
+    await client.query(
+      `INSERT INTO user_organizations(user_id, organization_id) VALUES ($1,$2) ON CONFLICT DO NOTHING`,
+      [user.id, orgId]
+    );
+
     // 4) Minimal COA skeleton
     const typeMap = await getAccountTypeMap();
 
